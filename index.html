@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Souboj cukroví 2026</title>
+<style>
+  :root {
+    --cream: #fbf5ec;
+    --paper: #ffffff;
+    --red: #b3262d;
+    --red-dark: #8c1c22;
+    --green: #2f5d3a;
+    --gold: #d9a441;
+    --ink: #3a2a20;
+    --muted: #8a7a6c;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    background-image: radial-gradient(circle at 10% 10%, rgba(179,38,45,.06) 0 120px, transparent 121px),
+                      radial-gradient(circle at 90% 85%, rgba(47,93,58,.07) 0 160px, transparent 161px);
+    background-attachment: fixed;
+  }
+  .app { max-width: 520px; margin: 0 auto; min-height: 100%; padding: 20px 18px 40px; display: flex; flex-direction: column; }
+  .screen { display: none; flex-direction: column; flex: 1; animation: fade .35s ease; }
+  .screen.active { display: flex; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h1 { font-family: Georgia, "Times New Roman", serif; color: var(--red); font-size: 34px; line-height: 1.1; margin: 8px 0 12px; text-align: center; }
+  h2 { font-family: Georgia, serif; color: var(--green); font-size: 24px; margin: 28px 0 12px; }
+  p.lead { font-size: 18px; line-height: 1.5; text-align: center; margin: 0 0 24px; }
+  .hero { font-size: 64px; text-align: center; margin-top: 24px; }
+
+  label { font-size: 18px; font-weight: 600; display: block; margin-bottom: 8px; }
+  .field { position: relative; }
+  input[type=text] {
+    width: 100%; font-size: 20px; padding: 16px 18px; border-radius: 16px;
+    border: 2px solid #e5d8c6; background: var(--paper); color: var(--ink); outline: none;
+  }
+  input[type=text]:focus { border-color: var(--green); }
+  .suggest {
+    position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; background: var(--paper);
+    border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.12); overflow: hidden; z-index: 5;
+  }
+  .suggest button { display: block; width: 100%; text-align: left; font-size: 18px; padding: 14px 18px; border: 0; background: none; color: var(--ink); }
+  .suggest button:active, .suggest button:hover { background: #f4ece0; }
+  .hint { color: var(--muted); font-size: 15px; margin-top: 10px; min-height: 20px; }
+
+  .btn {
+    display: block; width: 100%; font-size: 20px; font-weight: 700; padding: 18px; border: 0; border-radius: 18px;
+    background: var(--red); color: #fff; margin-top: 24px; box-shadow: 0 4px 0 var(--red-dark); cursor: pointer;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-dark); }
+  .btn:disabled { background: #d9cbbb; box-shadow: none; }
+  .btn.secondary { background: var(--paper); color: var(--green); box-shadow: 0 0 0 2px var(--green) inset; }
+
+  /* Duel */
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .count { font-weight: 700; color: var(--green); font-size: 16px; }
+  .undo { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 8px 0; cursor: pointer; }
+  .undo:disabled { visibility: hidden; }
+  .progress { height: 10px; background: #eadfce; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, var(--green), #4f8a5c); border-radius: 99px; transition: width .3s; }
+  .question { font-family: Georgia, serif; font-size: 24px; text-align: center; margin: 4px 0 14px; color: var(--red); }
+
+  .cards { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .vs { text-align: center; font-weight: 800; color: var(--gold); font-size: 18px; margin: -4px 0; }
+  .card {
+    background: var(--paper); border-radius: var(--radius); border: 3px solid transparent; padding: 0; overflow: hidden;
+    box-shadow: 0 6px 18px rgba(80,50,20,.10); cursor: pointer; display: flex; flex-direction: column; text-align: center;
+    transition: transform .15s, border-color .15s; font: inherit; color: inherit; width: 100%;
+  }
+  .card:active { transform: scale(.98); }
+  .card.picked { border-color: var(--green); transform: scale(1.02); }
+  .card.lost { opacity: .4; }
+  .photo { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; font-size: 56px; position: relative; }
+  .photo .ph { position: absolute; bottom: 6px; right: 10px; font-size: 11px; color: rgba(0,0,0,.35); }
+  .name { font-size: 20px; font-weight: 700; padding: 12px 14px 16px; line-height: 1.25; }
+
+  @media (min-width: 700px) {
+    .app { max-width: 860px; }
+    .cards { flex-direction: row; align-items: stretch; }
+    .vs { align-self: center; margin: 0 4px; }
+    .card { flex: 1; }
+    .photo { aspect-ratio: 4 / 3; }
+  }
+
+  /* Results */
+  .rank { list-style: none; padding: 0; margin: 0; }
+  .rank li { display: flex; align-items: center; gap: 12px; background: var(--paper); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(80,50,20,.06); }
+  .rank .pos { width: 32px; text-align: center; font-weight: 800; font-size: 18px; color: var(--muted); }
+  .rank li:nth-child(1) .pos, .rank li:nth-child(2) .pos, .rank li:nth-child(3) .pos { font-size: 24px; }
+  .rank .thumb { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .rank .nm { font-size: 17px; font-weight: 600; flex: 1; }
+  .tabs { display: flex; background: #eadfce; border-radius: 14px; padding: 4px; margin: 18px 0 14px; }
+  .tabs button { flex: 1; border: 0; background: none; font-size: 16px; font-weight: 700; padding: 12px; border-radius: 10px; color: var(--muted); }
+  .tabs button.on { background: var(--paper); color: var(--red); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+  .twin { background: var(--green); color: #fff; border-radius: var(--radius); padding: 20px; text-align: center; margin-top: 8px; }
+  .twin .big { font-size: 28px; font-family: Georgia, serif; margin: 6px 0; }
+  .twin.opp { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px #eadfce inset; }
+  .demo { font-size: 13px; color: var(--muted); text-align: center; margin-top: 14px; }
+  .snow { position: fixed; top: -20px; color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.15); pointer-events: none; animation: fall linear forwards; z-index: 10; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 1. Welcome -->
+  <section class="screen active" id="s-welcome">
+    <div class="hero">🍪🎄🍪</div>
+    <h1>Souboj cukroví 2026</h1>
+    <p class="lead">Ukážu ti vždy dvě cukroví a&nbsp;ty klepneš na to, které ti chutná víc.<br><strong>Žádné „obě jsou dobré“</strong> – musíš si vybrat!</p>
+    <label for="name">Jak ti říkají?</label>
+    <div class="field">
+      <input type="text" id="name" autocomplete="off" placeholder="Tvoje jméno">
+      <div class="suggest" id="suggest" hidden></div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <button class="btn" id="start" disabled>Jdeme na to!</button>
+  </section>
+
+  <!-- 2. Duel -->
+  <section class="screen" id="s-duel">
+    <div class="top">
+      <span class="count" id="count"></span>
+      <button class="undo" id="undo">↩ Vrátit poslední volbu</button>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="question">Které ti chutná víc?</div>
+    <div class="cards">
+      <button class="card" id="cardA"></button>
+      <div class="vs">— nebo —</div>
+      <button class="card" id="cardB"></button>
+    </div>
+  </section>
+
+  <!-- 3. Results -->
+  <section class="screen" id="s-results">
+    <h1>Hotovo! 🎉</h1>
+    <p class="lead" id="thanks"></p>
+    <div class="tabs">
+      <button class="on" data-tab="mine">Moje pořadí</button>
+      <button data-tab="family">Rodinné pořadí</button>
+    </div>
+    <ol class="rank" id="rank"></ol>
+    <h2>Tvoje chuťové dvojče</h2>
+    <div class="twin" id="twin"></div>
+    <div class="twin opp" id="opp" style="margin-top:12px"></div>
+    <p class="demo">Prototyp: rodinné výsledky a&nbsp;dvojče jsou zatím vymyšlená data.</p>
+    <button class="btn secondary" id="again">Zkusit znovu (jen v prototypu)</button>
+  </section>
+
+</div>
+
+<script>
+// ---- Data (placeholder: last year's cookies) ----
+const COOKIES = [
+  { id: 'liskoo',  name: 'Lískooříškové rožky',               emoji: '🥐', hue: 30 },
+  { id: 'amar',    name: 'Amaretti',                          emoji: '🍪', hue: 40 },
+  { id: 'pist',    name: 'Pistáciové plněné kuličky',         emoji: '🟢', hue: 95 },
+  { id: 'koko',    name: 'Kokosové stromečky',                emoji: '🎄', hue: 130 },
+  { id: 'aras',    name: 'Arašídové oválky',                  emoji: '🥜', hue: 35 },
+  { id: 'vanil',   name: 'Vanilkové rohlíčky',                emoji: '🌙', hue: 48 },
+  { id: 'isl',     name: 'Išlské dortíčky',                   emoji: '🍫', hue: 20 },
+  { id: 'kakao',   name: 'Kakaové kuličky s whiskey a višněmi', emoji: '🍒', hue: 355 },
+  { id: 'pern',    name: 'Perníky s povidlím',                emoji: '⭐', hue: 25 },
+  { id: 'kosic',   name: 'Košíčky s vlašskými ořechy a rumem', emoji: '🧺', hue: 28 },
+  { id: 'mak',     name: 'Makové cukroví s citronovou polevou', emoji: '🍋', hue: 55 },
+  { id: 'lin',     name: 'Linecké cukroví',                   emoji: '❤️', hue: 5 },
+];
+const FAMILY = ['Babička', 'Děda', 'Ondra', 'Jana', 'Petr', 'Lucka', 'Tomáš', 'Markéta', 'Honza', 'Eliška', 'Strejda Pavel', 'Teta Věra'];
+const APPEARANCES = 3; // each cookie appears 3x per voter
+
+const $ = s => document.querySelector(s);
+const bg = c => `linear-gradient(135deg, hsl(${c.hue} 70% 88%), hsl(${c.hue} 55% 75%))`;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---- Pair schedule: every cookie appears exactly 3x, no repeated pair, no cookie twice in a row ----
+function makeSchedule() {
+  const n = COOKIES.length;
+  for (let attempt = 0; attempt < 5000; attempt++) {
+    const pool = shuffle([...Array(n).keys()].flatMap(i => Array(APPEARANCES).fill(i)));
+    const pairs = [], seen = new Set(); let ok = true;
+    for (let k = 0; k < pool.length; k += 2) {
+      const a = pool[k], b = pool[k + 1], key = Math.min(a, b) + '-' + Math.max(a, b);
+      if (a === b || seen.has(key)) { ok = false; break; }
+      seen.add(key); pairs.push([a, b]);
+    }
+    if (!ok) continue;
+    // order so consecutive duels share no cookie
+    for (let t = 0; t < 200; t++) {
+      shuffle(pairs);
+      if (pairs.every((p, i) => i === 0 || !p.some(x => pairs[i - 1].includes(x)))) return pairs;
+    }
+  }
+  throw new Error('schedule failed');
+}
+
+// ---- Bradley–Terry scores (with a light prior so 3 duels/cookie gives sensible order) ----
+function scores(votes) {
+  const n = COOKIES.length, games = votes.map(v => [v.winner, v.loser]);
+  let s = Array(n).fill(1);
+  for (let it = 0; it < 100; it++) {
+    s = s.map((si, i) => {
+      let wins = 0.5, denom = 1 / (si + 1); // prior: half a win vs. a virtual average cookie
+      games.forEach(([a, b]) => {
+        if (a === i) { wins++; denom += 1 / (si + s[b]); }
+        if (b === i) { denom += 1 / (si + s[a]); }
+      });
+      return wins / denom;
+    });
+  }
+  return s;
+}
+const order = s => s.map((v, i) => i).sort((a, b) => s[b] - s[a]);
+
+function spearman(a, b) {
+  const rank = s => { const r = []; order(s).forEach((i, pos) => r[i] = pos); return r; };
+  const ra = rank(a), rb = rank(b), n = a.length;
+  const d2 = ra.reduce((acc, r, i) => acc + (r - rb[i]) ** 2, 0);
+  return 1 - (6 * d2) / (n * (n * n - 1));
+}
+
+// ---- Fake family (demo only) ----
+const base = COOKIES.map(() => Math.random() * 2);
+const fakeVoters = FAMILY.map(name => {
+  const taste = base.map(b => b + (Math.random() - .5) * 3);
+  const votes = makeSchedule().map(([a, b]) => {
+    const pa = 1 / (1 + Math.exp(taste[b] - taste[a]));
+    return Math.random() < pa ? { winner: a, loser: b } : { winner: b, loser: a };
+  });
+  return { name, votes };
+});
+
+// ---- State ----
+let player = '', schedule = [], step = 0, votes = [];
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); window.scrollTo(0, 0); }
+
+// Welcome: hidden-list autocomplete
+const nameEl = $('#name'), sugEl = $('#suggest'), startEl = $('#start'), hintEl = $('#hint');
+nameEl.addEventListener('input', () => {
+  const v = nameEl.value.trim();
+  startEl.disabled = v.length < 2;
+  const lower = v.toLocaleLowerCase('cs');
+  const hits = v.length >= 2 ? FAMILY.filter(n => n.toLocaleLowerCase('cs').startsWith(lower) && n !== v) : [];
+  sugEl.innerHTML = hits.map(h => `<button type="button">${h}</button>`).join('');
+  sugEl.hidden = hits.length === 0;
+  hintEl.textContent = '';
+});
+sugEl.addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  nameEl.value = e.target.textContent; sugEl.hidden = true; startEl.disabled = false;
+  hintEl.textContent = 'Ahoj! 👋';
+});
+startEl.addEventListener('click', () => {
+  player = nameEl.value.trim(); schedule = makeSchedule(); step = 0; votes = [];
+  renderDuel(); show('s-duel');
+});
+
+// Duel
+function cardHTML(c) {
+  return `<div class="photo" style="background:${bg(c)}">${c.emoji}<span class="ph">fotka bude doplněna</span></div><div class="name">${c.name}</div>`;
+}
+let busy = false;
+function renderDuel() {
+  const [a, b] = schedule[step];
+  const A = $('#cardA'), B = $('#cardB');
+  A.className = B.className = 'card';
+  A.innerHTML = cardHTML(COOKIES[a]); B.innerHTML = cardHTML(COOKIES[b]);
+  A.dataset.i = a; B.dataset.i = b;
+  $('#count').textContent = `Souboj ${step + 1} z ${schedule.length}`;
+  $('#bar').style.width = `${(step / schedule.length) * 100}%`;
+  $('#undo').disabled = step === 0;
+}
+function pick(winEl, loseEl) {
+  if (busy) return; busy = true;
+  winEl.classList.add('picked'); loseEl.classList.add('lost');
+  votes[step] = { winner: +winEl.dataset.i, loser: +loseEl.dataset.i };
+  setTimeout(() => {
+    busy = false; step++;
+    if (step < schedule.length) renderDuel(); else finish();
+  }, 380);
+}
+$('#cardA').addEventListener('click', () => pick($('#cardA'), $('#cardB')));
+$('#cardB').addEventListener('click', () => pick($('#cardB'), $('#cardA')));
+$('#undo').addEventListener('click', () => { if (!busy && step > 0) { step--; votes.length = step; renderDuel(); } });
+document.addEventListener('keydown', e => {
+  if (!$('#s-duel').classList.contains('active')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') pick($('#cardA'), $('#cardB'));
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') pick($('#cardB'), $('#cardA'));
+});
+
+// Results
+let mine, family;
+function renderRank(s) {
+  const medals = ['🥇', '🥈', '🥉'];
+  $('#rank').innerHTML = order(s).map((i, pos) => {
+    const c = COOKIES[i];
+    return `<li><span class="pos">${medals[pos] || pos + 1}</span><span class="thumb" style="background:${bg(c)}">${c.emoji}</span><span class="nm">${c.name}</span></li>`;
+  }).join('');
+}
+function finish() {
+  $('#bar').style.width = '100%';
+  mine = scores(votes);
+  family = scores([...votes, ...fakeVoters.flatMap(v => v.votes)]);
+  const sims = fakeVoters.map(v => ({ name: v.name, r: spearman(mine, scores(v.votes)) })).sort((a, b) => b.r - a.r);
+  const pct = r => Math.round((r + 1) * 50);
+  const top = COOKIES[order(mine)[0]].name;
+  $('#thanks').innerHTML = `Díky, ${player}! Tvůj favorit je<br><strong>${top}</strong>.`;
+  $('#twin').innerHTML = `Chutná ti skoro to samé co<div class="big">${sims[0].name}</div>shoda ${pct(sims[0].r)} %`;
+  const last = sims[sims.length - 1];
+  $('#opp').innerHTML = `🙃 Na chuť jste úplně jinde s<div class="big">${last.name}</div>shoda jen ${pct(last.r)} %`;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
+  renderRank(mine); show('s-results'); snow();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  renderRank(b.dataset.tab === 'mine' ? mine : family);
+}));
+$('#again').addEventListener('click', () => { nameEl.value = ''; startEl.disabled = true; show('s-welcome'); });
+
+function snow() {
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement('div');
+    f.className = 'snow'; f.textContent = Math.random() < .5 ? '❄' : '✦';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = 10 + Math.random() * 16 + 'px';
+    f.style.animationDuration = 3 + Math.random() * 4 + 's';
+    f.style.animationDelay = Math.random() * 2 + 's';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 9000);
+  }
+}
+</script>
+</body>
+</html>
