@@ -8,6 +8,15 @@ clumsy generic ranking tool used in previous years.
 Personal, non-commercial project. Repo: `karo-liina/cookie-duel` (personal GitHub).
 Vercel and Supabase accounts are registered on the owner's personal email.
 
+## Local setup (owner's Mac)
+
+- Local copy: `/Users/karolina/cookie-duel` (open this folder in VS Code so the
+  session reads this file, not the owner's work repo).
+- The Mac's GitHub CLI has two accounts: the work account is **active** and the
+  personal `karo-liina` account is secondary. This repo is pinned to the personal
+  one via `git config credential.username karo-liina` — so pull/push here just
+  work; never run `gh auth switch` for this project.
+
 ## Working with the owner
 
 - The owner is a **designer, not a programmer**. They make the product/UX
