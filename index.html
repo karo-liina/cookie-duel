@@ -159,20 +159,22 @@
 </div>
 
 <script>
-// ---- Data (placeholder: last year's cookies) ----
+// ---- Data: this year's 14 cookies (placeholder images until photos arrive) ----
 const COOKIES = [
-  { id: 'liskoo',  name: 'Lískooříškové rožky',               emoji: '🥐', hue: 30 },
-  { id: 'amar',    name: 'Amaretti',                          emoji: '🍪', hue: 40 },
-  { id: 'pist',    name: 'Pistáciové plněné kuličky',         emoji: '🟢', hue: 95 },
-  { id: 'koko',    name: 'Kokosové stromečky',                emoji: '🎄', hue: 130 },
-  { id: 'aras',    name: 'Arašídové oválky',                  emoji: '🥜', hue: 35 },
-  { id: 'vanil',   name: 'Vanilkové rohlíčky',                emoji: '🌙', hue: 48 },
-  { id: 'isl',     name: 'Išlské dortíčky',                   emoji: '🍫', hue: 20 },
-  { id: 'kakao',   name: 'Kakaové kuličky s whiskey a višněmi', emoji: '🍒', hue: 355 },
-  { id: 'pern',    name: 'Perníky s povidlím',                emoji: '⭐', hue: 25 },
-  { id: 'kosic',   name: 'Košíčky s vlašskými ořechy a rumem', emoji: '🧺', hue: 28 },
-  { id: 'mak',     name: 'Makové cukroví s citronovou polevou', emoji: '🍋', hue: 55 },
-  { id: 'lin',     name: 'Linecké cukroví',                   emoji: '❤️', hue: 5 },
+  { id: 'vanil',   name: 'Vanilkové rohlíčky',            emoji: '🌙', hue: 48 },
+  { id: 'mak',     name: 'Makové formičkové cukroví',     emoji: '🧁', hue: 230 },
+  { id: 'amar',    name: 'Amaretti',                      emoji: '🍪', hue: 40 },
+  { id: 'pern',    name: 'Perníčky s povidlím',           emoji: '⭐', hue: 25 },
+  { id: 'orroz',   name: 'Ořechové rožky',                emoji: '🥐', hue: 32 },
+  { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', emoji: '✨', hue: 350 },
+  { id: 'isl',     name: 'Išlské dortíčky',               emoji: '🍫', hue: 20 },
+  { id: 'pariz',   name: 'Pařížské cinnamon latté',       emoji: '☕', hue: 15 },
+  { id: 'linar',   name: 'Linecké arašídové',             emoji: '🥜', hue: 38 },
+  { id: 'stol',    name: 'Štoličky',                      emoji: '🍬', hue: 300 },
+  { id: 'orkos',   name: 'Ořechové košíčky',              emoji: '🧺', hue: 28 },
+  { id: 'pist',    name: 'Pistáciové bliss balls',        emoji: '🟢', hue: 95 },
+  { id: 'koko',    name: 'Kokosové stromečky',            emoji: '🎄', hue: 130 },
+  { id: 'komp',    name: 'Kompostové kuličky',            emoji: '🌱', hue: 80 },
 ];
 const FAMILY = ['Babička', 'Děda', 'Ondra', 'Jana', 'Petr', 'Lucka', 'Tomáš', 'Markéta', 'Honza', 'Eliška', 'Strejda Pavel', 'Teta Věra'];
 const APPEARANCES = 3; // each cookie appears 3x per voter
@@ -194,7 +196,7 @@ function makeSchedule() {
     }
     if (!ok) continue;
     // order so consecutive duels share no cookie
-    for (let t = 0; t < 200; t++) {
+    for (let t = 0; t < 1000; t++) {
       shuffle(pairs);
       if (pairs.every((p, i) => i === 0 || !p.some(x => pairs[i - 1].includes(x)))) return pairs;
     }
