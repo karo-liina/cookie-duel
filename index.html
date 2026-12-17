@@ -26,7 +26,7 @@
                       radial-gradient(circle at 90% 85%, rgba(47,93,58,.07) 0 160px, transparent 161px);
     background-attachment: fixed;
   }
-  .app { max-width: 520px; margin: 0 auto; min-height: 100%; padding: 20px 18px 40px; display: flex; flex-direction: column; }
+  .app { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 20px 18px 40px; display: flex; flex-direction: column; }
   .screen { display: none; flex-direction: column; flex: 1; animation: fade .35s ease; }
   .screen.active { display: flex; }
   @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -68,26 +68,30 @@
   .progress > div { height: 100%; background: linear-gradient(90deg, var(--green), #4f8a5c); border-radius: 99px; transition: width .3s; }
   .question { font-family: Georgia, serif; font-size: 24px; text-align: center; margin: 4px 0 14px; color: var(--red); }
 
-  .cards { display: flex; flex-direction: column; gap: 12px; flex: 1; }
-  .vs { text-align: center; font-weight: 800; color: var(--gold); font-size: 18px; margin: -4px 0; }
+  /* The duel screen is exactly one screen tall; the two cards split the leftover height,
+     so both always fit on a phone without scrolling. The photo area absorbs the difference. */
+  #s-duel { height: calc(100vh - 60px); height: calc(100dvh - 60px); }
+  .cards { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+  .vs { text-align: center; font-weight: 800; color: var(--gold); font-size: 18px; margin: -4px 0; flex: none; }
   .card {
     background: var(--paper); border-radius: var(--radius); border: 3px solid transparent; padding: 0; overflow: hidden;
-    box-shadow: 0 6px 18px rgba(80,50,20,.10); cursor: pointer; display: flex; flex-direction: column; text-align: center;
-    transition: transform .15s, border-color .15s; font: inherit; color: inherit; width: 100%;
+    box-shadow: 0 6px 18px rgba(80,50,20,.10); cursor: pointer; display: flex; flex-direction: column; align-items: stretch;
+    text-align: center; transition: transform .15s, border-color .15s; font: inherit; color: inherit; width: 100%;
+    flex: 1 1 0; min-height: 0;
   }
   .card:active { transform: scale(.98); }
   .card.picked { border-color: var(--green); transform: scale(1.02); }
   .card.lost { opacity: .4; }
-  .photo { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; font-size: 56px; position: relative; }
+  .photo { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 56px; position: relative; }
   .photo .ph { position: absolute; bottom: 6px; right: 10px; font-size: 11px; color: rgba(0,0,0,.35); }
-  .name { font-size: 20px; font-weight: 700; padding: 12px 14px 16px; line-height: 1.25; }
+  .name { flex: none; width: 100%; font-size: 20px; font-weight: 700; padding: 12px 14px 14px; line-height: 1.25; }
 
   @media (min-width: 700px) {
     .app { max-width: 860px; }
-    .cards { flex-direction: row; align-items: stretch; }
+    #s-duel { height: auto; }
+    .cards { flex: none; flex-direction: row; align-items: stretch; }
+    .photo { flex: none; aspect-ratio: 4 / 3; }
     .vs { align-self: center; margin: 0 4px; }
-    .card { flex: 1; }
-    .photo { aspect-ratio: 4 / 3; }
   }
 
   /* Results */
@@ -180,6 +184,9 @@ const FAMILY = ['Babička', 'Děda', 'Ondra', 'Jana', 'Petr', 'Lucka', 'Tomáš'
 const APPEARANCES = 3; // each cookie appears 3x per voter
 
 const $ = s => document.querySelector(s);
+// Names are typed by people, so never insert them into the page as raw HTML.
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const sameName = (a, b) => a.trim().toLocaleLowerCase('cs') === b.trim().toLocaleLowerCase('cs');
 const bg = c => `linear-gradient(135deg, hsl(${c.hue} 70% 88%), hsl(${c.hue} 55% 75%))`;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -252,10 +259,13 @@ nameEl.addEventListener('input', () => {
   startEl.disabled = v.length < 2;
   const lower = v.toLocaleLowerCase('cs');
   const hits = v.length >= 2 ? FAMILY.filter(n => n.toLocaleLowerCase('cs').startsWith(lower) && n !== v) : [];
-  sugEl.innerHTML = hits.map(h => `<button type="button">${h}</button>`).join('');
+  sugEl.innerHTML = hits.map(h => `<button type="button">${esc(h)}</button>`).join('');
   sugEl.hidden = hits.length === 0;
   hintEl.textContent = '';
 });
+// Enter on the keyboard starts too; tapping elsewhere closes the suggestions.
+nameEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !startEl.disabled) { sugEl.hidden = true; startEl.click(); } });
+document.addEventListener('click', e => { if (!e.target.closest('.field')) sugEl.hidden = true; });
 sugEl.addEventListener('click', e => {
   if (e.target.tagName !== 'BUTTON') return;
   nameEl.value = e.target.textContent; sugEl.hidden = true; startEl.disabled = false;
@@ -312,13 +322,15 @@ function finish() {
   $('#bar').style.width = '100%';
   mine = scores(votes);
   family = scores([...votes, ...fakeVoters.flatMap(v => v.votes)]);
-  const sims = fakeVoters.map(v => ({ name: v.name, r: spearman(mine, scores(v.votes)) })).sort((a, b) => b.r - a.r);
+  // never compare you with yourself (e.g. when your name is also in the list)
+  const others = fakeVoters.filter(v => !sameName(v.name, player));
+  const sims = others.map(v => ({ name: v.name, r: spearman(mine, scores(v.votes)) })).sort((a, b) => b.r - a.r);
   const pct = r => Math.round((r + 1) * 50);
   const top = COOKIES[order(mine)[0]].name;
-  $('#thanks').innerHTML = `Díky, ${player}! Tvůj favorit je<br><strong>${top}</strong>.`;
-  $('#twin').innerHTML = `Chutná ti skoro to samé co<div class="big">${sims[0].name}</div>shoda ${pct(sims[0].r)} %`;
+  $('#thanks').innerHTML = `Díky, ${esc(player)}! Tvůj favorit je<br><strong>${esc(top)}</strong>.`;
+  $('#twin').innerHTML = `Chutná ti skoro to samé co<div class="big">${esc(sims[0].name)}</div>shoda ${pct(sims[0].r)} %`;
   const last = sims[sims.length - 1];
-  $('#opp').innerHTML = `🙃 Na chuť jste úplně jinde s<div class="big">${last.name}</div>shoda jen ${pct(last.r)} %`;
+  $('#opp').innerHTML = `🙃 Na chuť jste úplně jinde s<div class="big">${esc(last.name)}</div>shoda jen ${pct(last.r)} %`;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
   renderRank(mine); show('s-results'); snow();
 }

@@ -71,12 +71,30 @@ continue after launch.
 - Works offline, **does not save votes yet**. Family ranking and taste twin use
   **fake demo voters** (`fakeVoters`), and the name list `FAMILY` is placeholder.
 - Cookie images are placeholders: colour gradient + emoji per cookie
-  ("fotka bude doplněna"). Cards use a 16:9 photo area on mobile, 4:3 on desktop.
+  ("fotka bude doplněna").
+- **Duel layout**: on phones the duel screen is exactly one screen tall
+  (`100dvh`) and the two cards split the leftover height; the photo area
+  absorbs the difference (so real photos must be cropped with `object-fit:
+  cover`). Desktop (≥700px): cards side by side with a fixed 4:3 photo.
 - Visual style: cream background, Christmas red `#b3262d`, dark green
   `#2f5d3a`, gold accent, Georgia serif headings, snow animation on results.
-  **Owner has not yet reviewed the prototype** (no browser was available in the
-  first session) — get their feedback on look, card size on phone (both cards
-  should fit without scrolling), and photo crop.
+  **Owner has not yet reviewed the prototype** — get their feedback on look,
+  card size on phone, and photo crop.
+- **Tested 2026-12-18** (headless Chromium via Playwright, iPhone 14 / iPhone SE
+  / desktop sizes): full flow name → 21 duels → results, undo, results toggle,
+  no JS errors; schedule verified (21 duels, each cookie 3×, no repeated pair,
+  no cookie twice in a row); both cards fit on phone without scrolling.
+  Fixed in that pass: photo area was shrunk into the card's top-left corner and
+  names weren't centred (flex children of `<button>` weren't stretching); taste
+  twin could be yourself if your name is in the list; typed names were inserted
+  as raw HTML (now escaped via `esc()`); Enter key now starts; suggestions close
+  on outside tap. Not yet tested on a real iPhone/Android.
+- Local preview: `python3 -m http.server 8765` in the repo folder, then open
+  http://127.0.0.1:8765/.
+- Design questions to raise in review: the results screen's "Moje / Rodinné
+  pořadí" toggle is tab-like (decision 6 says no tabs); the "↩ Vrátit poslední
+  volbu" undo link (Pub Meeple's Undo was a pain point, but undo for a mis-tap
+  seems useful).
 
 ## This year's cookies (2026)
 
