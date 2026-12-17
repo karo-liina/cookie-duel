@@ -119,6 +119,24 @@ Not yet known which 3 are new (two rows in the owner's list were flagged:
 Makové formičkové cukroví, Ořechové rožky — unconfirmed meaning).
 Open question: add a one-line description under each name (e.g. ingredients)?
 
+## ▶ Resume here (paused 2026-12-18, night)
+
+Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
+**3 Vercel ← next** · 4 phone design review · 5 photos · 6 Supabase (real votes,
+real family ranking + twin, soft "already voted") · 7 real family names ·
+8 final phone test + owner view to see results / clear test votes.
+Check in with the owner between steps; after each step update this file, commit
+and push to `main`.
+
+- **Step 3 starts with:** Vercel is **not connected yet** — give click-by-click
+  steps (vercel.com → log in with the personal account → Add New → Project →
+  Import `karo-liina/cookie-duel`; may need "Adjust GitHub App Permissions" to
+  grant the repo; Framework preset "Other", no build command → Deploy), then
+  confirm the `*.vercel.app` link shows the current prototype.
+- Open questions to remind the owner of when relevant: which 3 cookies are new
+  (no photo; photos by Dec 21)? one-line description under each name? keep the
+  "chuťový protipól"? Plus the two design questions under "Current state".
+
 ## Plan / next steps
 
 1. Owner connects Vercel to this repo (dashboard → Add New → Project → Import
