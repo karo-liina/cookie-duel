@@ -177,8 +177,9 @@ Keksář on the **welcome screen**, to read up before voting. Filter use cases
 (owner): a parent checking **which cookies contain alcohol** (fine for kids /
 try with caution) — so that tag must be complete; curiosity about which are
 **naturally flourless**. **Everything is baked with gluten-free flour**, so
-no gluten filter (say it once at the top instead). Being designed
-(brainstorm in progress).
+no gluten filter (say it once at the top instead). **Design approved
+2026-12-18:** `docs/superpowers/specs/2026-12-18-keksar-design.md` (approach:
+a 4th screen inside `index.html`, `#keksar` link). Build after/alongside step 6.
 
 ## ▶ Resume here (updated 2026-12-18, step 5 photos in progress)
 

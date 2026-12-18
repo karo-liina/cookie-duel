@@ -1,6 +1,6 @@
 # Keksář: design
 
-Date: 2026-12-18 · Status: waiting for the owner's approval
+Date: 2026-12-18 · Status: approved by the owner (2026-12-18)
 
 ## Why
 
