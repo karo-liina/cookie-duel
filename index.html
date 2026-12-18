@@ -211,8 +211,8 @@
   .rank .thumb img { filter: drop-shadow(0 2px 2px rgba(70,40,15,.25)); }
   .rank .thumb svg { height: 76%; filter: none; }
   .rank .nm { font-size: 18px; font-weight: 700; flex: 1; }
+  [hidden] { display: none !important; }
   .note { font-size: 16px; color: var(--muted); text-align: center; margin: 10px 0 0; }
-  .demo { font-size: 15px; color: var(--muted); text-align: center; margin-top: 18px; text-wrap: balance; }
 
   /* Always regular (lining) figures in headings and medals. Kept after the `font:` shorthands
      above, which would otherwise reset it. */
@@ -261,18 +261,18 @@
     <div class="twig done" id="hero2"></div>
     <h1>Hotovo!</h1>
     <p class="lead" id="thanks">Díky za hlasování!</p>
+    <p class="note" id="unsent" hidden>Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál.</p>
     <div class="tabs">
       <button class="on" data-tab="mine">Moje pořadí</button>
       <button data-tab="family">Rodinné pořadí</button>
     </div>
     <div class="podium" id="podium"></div>
     <p class="note" id="voters" hidden></p>
-    <div class="twin" id="twin"></div>
-    <div class="twin opp" id="opp"></div>
-    <h2>Další místa</h2>
+    <div class="twin" id="twin" hidden></div>
+    <div class="twin opp" id="opp" hidden></div>
+    <p class="note" id="twinNote" hidden>Chuťové dvojče se ukáže, až bude hlasovat víc lidí.</p>
+    <h2 id="moreHead">Další místa</h2>
     <ol class="rank" id="rank"></ol>
-    <p class="demo">Prototyp: rodinné výsledky a&nbsp;dvojče jsou zatím vymyšlená data.</p>
-    <button class="btn secondary" id="again">Zkusit znovu (jen v prototypu)</button>
   </section>
 
 </div>
@@ -380,17 +380,6 @@ function spearman(a, b) {
   return 1 - (6 * d2) / (n * (n * n - 1));
 }
 
-// ---- Fake family (demo only) ----
-const base = COOKIES.map(() => Math.random() * 2);
-const fakeVoters = FAMILY.map(name => {
-  const taste = base.map(b => b + (Math.random() - .5) * 3);
-  const votes = makeSchedule().map(([a, b]) => {
-    const pa = 1 / (1 + Math.exp(taste[b] - taste[a]));
-    return Math.random() < pa ? { winner: a, loser: b } : { winner: b, loser: a };
-  });
-  return { name, votes };
-});
-
 // ---- State ----
 let player = '', schedule = [], step = 0, votes = [];
 const BALLOT_SIZE = COOKIES.length * APPEARANCES / 2; // 21
@@ -478,9 +467,50 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') pick($('#cardB'), $('#cardA'));
 });
 
+// ---- Saved votes (Supabase) ----
+// The public key may only read and add ballots (see supabase/schema.sql), so it is safe in the page.
+const SUPA_URL = 'https://gulqhwnrvranstkjntqe.supabase.co';
+const SUPA_KEY = 'sb_publishable_UveKoFxV_5HbCw5F9RTqoQ_hZi0ykTt';
+async function supa(path, opts = {}) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+  const headers = { apikey: SUPA_KEY, ...(SUPA_KEY.startsWith('eyJ') ? { Authorization: `Bearer ${SUPA_KEY}` } : {}), ...opts.headers };
+  try { return await fetch(`${SUPA_URL}/rest/v1/${path}`, { ...opts, headers, signal: ctl.signal }); }
+  catch { return null; }           // offline, timeout, server asleep: the caller shows a calm fallback
+  finally { clearTimeout(timer); }
+}
+async function loadBallots() {
+  const r = await supa('ballots?select=client_id,name,votes&order=created_at');
+  if (!r || !r.ok) return null;
+  try { const rows = await r.json(); return Array.isArray(rows) ? rows : null; } catch { return null; }
+}
+async function sendBallot(b) {
+  const r = await supa('ballots', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                                    body: JSON.stringify({ client_id: b.client_id, name: b.name, votes: b.votes }) });
+  return !!r && (r.status === 201 || r.status === 409); // 409 = already saved earlier (the reply got lost)
+}
+// This phone's finished ballot. Kept in memory too, so it is still sent when storage is blocked.
+let myBallot = null, sending = null;
+function flushPending() {
+  if (!myBallot || myBallot.sent) return Promise.resolve();
+  return sending ??= sendBallot(myBallot).then(ok => {
+    if (ok) { myBallot.sent = true; store.set('cd.ballot', myBallot); }
+    $('#unsent').hidden = myBallot.sent;
+    sending = null;
+  });
+}
+
 // Results: top 3 as a podium with pictures, then taste twin, then places 4–14
-let mine, family;
+let mine, family, familyVoters = 0, famTab = false; // family: undefined = loading, null = couldn't load
 function renderRank(s, isFamily) {
+  const voters = $('#voters');
+  voters.hidden = !isFamily;
+  if (!s) { // family ranking not here (yet)
+    $('#podium').innerHTML = $('#rank').innerHTML = ''; $('#moreHead').hidden = true;
+    voters.textContent = s === null ? 'Rodinné pořadí se teď nepodařilo načíst.' : 'Načítám rodinné pořadí…';
+    return;
+  }
+  $('#moreHead').hidden = false;
+  voters.textContent = `Počet hlasujících: ${familyVoters}`;
   // remember where each cookie sat, so switching views can slide them to their new place
   const before = {};
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => before[el.dataset.id] = el.getBoundingClientRect());
@@ -493,8 +523,6 @@ function renderRank(s, isFamily) {
     const c = COOKIES[i];
     return `<li data-id="${c.id}"><span class="pos">${k + 4}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></li>`;
   }).join('');
-  $('#voters').hidden = !isFamily;
-  $('#voters').textContent = `Počet hlasujících: ${fakeVoters.length + 1}`;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => {
     const was = before[el.dataset.id]; if (!was) return;
@@ -505,32 +533,58 @@ function renderRank(s, isFamily) {
                { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => el.style.zIndex = '';
   });
 }
+// others: [{name, votes}] (never you), or null when the family data couldn't load.
+function renderTwins(others) {
+  const tw = $('#twin'), op = $('#opp'), note = $('#twinNote');
+  tw.hidden = op.hidden = note.hidden = true;
+  if (!others) return;
+  if (!others.length) { note.hidden = false; return; }
+  const sims = others.map(v => ({ name: v.name, r: spearman(mine, scores(v.votes)) })).sort((a, b) => b.r - a.r);
+  const pct = r => Math.round((r + 1) * 50);
+  // Names always stand on their own (nominative), so Czech grammar works for any name or nickname.
+  const twin = sims[0], last = sims[sims.length - 1];
+  tw.innerHTML = `<div class="lbl">Tvoje chuťové dvojče</div><div class="big">${esc(twin.name)}</div>shoda ${pct(twin.r)} %`;
+  tw.hidden = false;
+  if (others.length < 2) return; // with one other voter, twin and opposite would be the same person
+  op.innerHTML = `<div class="lbl">Tvůj chuťový protipól</div><div class="big">${esc(last.name)}</div>shoda jen ${pct(last.r)} %`;
+  op.hidden = false;
+}
+async function refreshFamily() {
+  const rows = await loadBallots();
+  if (!rows) { if (family === undefined) family = null; } // keep the last good family ranking if we had one
+  else {
+    const others = rows.filter(r => r && Array.isArray(r.votes) && r.client_id !== myBallot?.client_id)
+                       .map(r => ({ name: String(r.name ?? ''), votes: fromWire(r.votes) }));
+    family = scores([...votes, ...others.flatMap(o => o.votes)]);
+    familyVoters = others.length + 1; // you count once, sent or not
+    renderTwins(others);
+  }
+  if (famTab) renderRank(family, true);
+}
 function finish() {
-  store.set('cd.ballot', { client_id: crypto.randomUUID(), name: player, votes: toWire(votes), sent: false });
+  myBallot = { client_id: crypto.randomUUID(), name: player, votes: toWire(votes), sent: false };
+  store.set('cd.ballot', myBallot);
   store.del('cd.progress');
   showResults();
 }
 function showResults() {
   $('#hero2').innerHTML = twigSVG(BALLOT_SIZE, BALLOT_SIZE);
-  mine = scores(votes);
-  family = scores([...votes, ...fakeVoters.flatMap(v => v.votes)]);
-  // never compare you with yourself (e.g. when your name is also in the list)
-  const others = fakeVoters.filter(v => !sameName(v.name, player));
-  const sims = others.map(v => ({ name: v.name, r: spearman(mine, scores(v.votes)) })).sort((a, b) => b.r - a.r);
-  const pct = r => Math.round((r + 1) * 50);
-  // Names always stand on their own (nominative), so Czech grammar works for any name or nickname.
-  const twin = sims[0], last = sims[sims.length - 1];
-  $('#twin').innerHTML = `<div class="lbl">Tvoje chuťové dvojče</div><div class="big">${esc(twin.name)}</div>shoda ${pct(twin.r)} %`;
-  $('#opp').innerHTML = `<div class="lbl">Tvůj chuťový protipól</div><div class="big">${esc(last.name)}</div>shoda jen ${pct(last.r)} %`;
+  mine = scores(votes); family = undefined; famTab = false;
+  renderTwins(null);
+  $('#unsent').hidden = true;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
   renderRank(mine, false); show('s-results'); snow();
+  return flushPending().then(refreshFamily); // send first, so the family ranking already includes you
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  const fam = b.dataset.tab === 'family';
-  renderRank(fam ? family : mine, fam);
+  famTab = b.dataset.tab === 'family';
+  renderRank(famTab ? family : mine, famTab);
 }));
-$('#again').addEventListener('click', () => { nameEl.value = ''; startEl.disabled = true; hintEl.textContent = ''; show('s-welcome'); });
+// Back online, or back to this tab later: send a waiting vote and show the latest family ranking.
+const resultsOpen = () => $('#s-results').classList.contains('active');
+addEventListener('online', () => { if (resultsOpen()) flushPending().then(refreshFamily); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && resultsOpen()) flushPending().then(refreshFamily); });
 
 // Red-and-white striped bow (from the tree moodboard) on the #1 cookie
 const BOW = '<svg class="bow" viewBox="0 0 64 56" aria-hidden="true"><defs><pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="7" height="7" fill="#fff"/><rect width="3.4" height="7" fill="#c41f2e"/></pattern></defs>' +
@@ -563,7 +617,7 @@ function boot() {
     votes = votes.slice(0, step);
     renderDuel(); show('s-duel');
   } else if (b && Array.isArray(b.votes)) {
-    player = b.name; votes = fromWire(b.votes);
+    myBallot = b; player = b.name; votes = fromWire(b.votes);
     showResults();
   }
 }

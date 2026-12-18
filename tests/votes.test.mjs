@@ -24,6 +24,17 @@ async function vote(page, n) {
   }
 }
 const noErrors = page => eq(page.errors, [], 'page errors');
+async function until(fn, ms = 8000, what = 'condition') {
+  for (const end = Date.now() + ms; Date.now() < end; await new Promise(r => setTimeout(r, 100))) if (await fn()) return;
+  throw new Error('timed out waiting for ' + what);
+}
+// A believable finished ballot for someone else, built in the page from the real cookie list.
+const ballotFor = (page, name) => page.evaluate(n => ({
+  client_id: crypto.randomUUID(), name: n,
+  votes: makeSchedule().map(([a, b]) => [COOKIES[a].id, COOKIES[b].id]),
+}), name);
+const visible = (page, sel) => page.$eval(sel, el => !el.hidden && el.offsetParent !== null).catch(() => false);
+const familyTab = page => page.click('.tabs button[data-tab="family"]');
 
 // ---- Task 1: device memory, tap guard, transition ----
 
@@ -84,6 +95,94 @@ test('finishing stores the ballot', async url => {
   eq(b.sent, false, 'not sent while offline');
   eq(b.name, 'Testík', 'name');
   eq(await local(page, 'cd.progress'), null, 'progress cleared');
+  noErrors(page);
+});
+
+// ---- Task 2: saving ballots, real results ----
+
+test('sends the finished ballot', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await begin(page, url); await vote(page, 21);
+  await until(() => state.posts.length === 1, 8000, 'one POST');
+  eq(state.posts[0].votes.length, 21, 'pairs sent');
+  eq(state.posts[0].name, 'Testík', 'name sent');
+  await until(async () => (await local(page, 'cd.ballot')).sent === true, 4000, 'sent flag');
+  await page.waitForTimeout(500);
+  eq(state.posts.length, 1, 'exactly one POST');
+  noErrors(page);
+});
+
+test('family uses real ballots', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await page.goto(url);
+  state.rows = [await ballotFor(page, 'Babička'), await ballotFor(page, 'Děda')];
+  await begin(page, url); await vote(page, 21);
+  await familyTab(page);
+  await until(async () => (await page.textContent('#voters')) === 'Počet hlasujících: 3', 6000, 'voter count 3');
+  assert(!(await page.content()).includes('fakeVoters'), 'fake voters removed');
+  assert(!(await page.$('.demo')) && !(await page.$('#again')), 'prototype note and button removed');
+  noErrors(page);
+});
+
+test('twin cards by voter count', async url => {
+  for (const [n, twin, opp, note] of [[0, false, false, true], [1, true, false, false], [2, true, true, false]]) {
+    const { page, state } = await launch({ state: { down: false } });
+    await page.goto(url);
+    state.rows = [];
+    for (const nm of ['Babička', 'Děda'].slice(0, n)) state.rows.push(await ballotFor(page, nm));
+    await begin(page, url); await vote(page, 21);
+    await until(() => state.posts.length === 1, 8000, 'POST');
+    await page.waitForTimeout(600);
+    eq([await visible(page, '#twin'), await visible(page, '#opp'), await visible(page, '#twinNote')], [twin, opp, note], `${n} other voters: twin/opp/note`);
+    if (note) eq(await page.textContent('#twinNote'), 'Chuťové dvojče se ukáže, až bude hlasovat víc lidí.', 'note text');
+    if (n === 1) assert((await page.textContent('#twin')).includes('Babička'), 'twin is the one other voter');
+    noErrors(page);
+  }
+});
+
+test('signal drops at the end', async url => {
+  const { page, state } = await launch({ state: { down: true } });
+  await begin(page, url); await vote(page, 21);
+  await until(() => visible(page, '#unsent'), 9000, 'unsent line');
+  eq(await page.textContent('#unsent'), 'Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál.', 'unsent text');
+  eq([await visible(page, '#twin'), await visible(page, '#opp')], [false, false], 'twins hidden');
+  await familyTab(page);
+  eq(await page.textContent('#voters'), 'Rodinné pořadí se teď nepodařilo načíst.', 'family failure note');
+  state.down = false;
+  await page.reload();
+  await until(() => state.posts.length === 1, 8000, 'POST after signal returns');
+  await until(async () => !(await visible(page, '#unsent')), 4000, 'unsent line gone');
+  await page.waitForTimeout(500);
+  eq(state.posts.length, 1, 'sent exactly once');
+  noErrors(page);
+});
+
+test('lost reply is not a double', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await page.goto(url);
+  const mine = await ballotFor(page, 'Testík');
+  state.rows = [mine];                       // the save arrived, but the phone never heard back
+  await page.evaluate(b => localStorage.setItem('cd.ballot', JSON.stringify({ ...b, sent: false })), mine);
+  await page.reload();
+  await until(() => state.posts.length === 1, 8000, 'retry POST');
+  await until(async () => (await local(page, 'cd.ballot')).sent === true, 4000, '409 counts as sent');
+  await familyTab(page);
+  await until(async () => (await page.textContent('#voters')) === 'Počet hlasujících: 1', 4000, 'counted once');
+  noErrors(page);
+});
+
+test('unknown cookie id is skipped', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await page.goto(url);
+  const odd = await ballotFor(page, 'Teta');
+  odd.votes[0] = ['zmizele', 'amar'];
+  const mine = await ballotFor(page, 'Testík');
+  state.rows = [mine, odd];
+  await page.evaluate(b => localStorage.setItem('cd.ballot', JSON.stringify({ ...b, sent: true })), mine);
+  await page.reload();
+  await familyTab(page);
+  await until(async () => (await page.textContent('#voters')) === 'Počet hlasujících: 2', 6000, 'family with odd ballot');
+  eq(await page.$$eval('#podium [data-id], #rank [data-id]', els => els.length), 14, 'all 14 cookies ranked');
   noErrors(page);
 });
 
