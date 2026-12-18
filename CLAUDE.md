@@ -68,12 +68,35 @@ continue after launch.
 - Taste twin: **Spearman correlation** between personal score vectors, shown
   as "shoda X %" ((r+1)*50).
 
-## Current state (prototype)
+## Current state
 
 - `index.html` — single self-contained file (HTML+CSS+JS, no build step, no
   dependencies). Three screens: welcome/name → duels → results.
-- Works offline, **does not save votes yet**. Family ranking and taste twin use
-  **fake demo voters** (`fakeVoters`), and the name list `FAMILY` is placeholder.
+- **Real votes (step 6, 2026-12-19):** finished ballots (all 21 duels) are
+  saved to **Supabase** (owner's personal account, project `cookie-duel`,
+  region Central EU / Frankfurt). Called with plain `fetch` to the REST API;
+  `SUPA_URL` + the **publishable** key sit in `index.html` (public by design).
+  Table `ballots` (`client_id` uuid unique, `name`, `votes` = 21
+  `[winnerId, loserId]` cookie-id pairs) — schema in `supabase/schema.sql`;
+  the public key may only **read and insert** (update/delete refused, checked
+  on the real DB). Family ranking, voter count, twin/opposite come from all
+  ballots (0 others → "Chuťové dvojče se ukáže…", 1 other → twin only).
+  The phone keeps `cd.progress` (unfinished ballot → resumes at the same duel)
+  and `cd.ballot` (finished; unsent ones retry on load / `online`, a 409
+  duplicate counts as sent). Returning phone → straight to results. Typing a
+  name that already voted asks "Tohle jméno už hlasovalo. Jsi to ty?"
+  (Ano → that person's results, also from a 2nd device). Results end with
+  "Hlasuje někdo další?" (shared phone; hidden until the vote is sent).
+  Tap guard: taps are ignored for 250 ms after a new pair appears.
+  Design/plan: `docs/superpowers/specs|plans/2026-12-19-real-votes*`.
+- **Clearing test votes:** Supabase dashboard → Table Editor → `ballots` →
+  tick the rows → Delete. (Not possible from the app, on purpose.)
+- **Tests:** `node tests/votes.test.mjs` (Playwright, fakes Supabase — never
+  touches the real DB; `tests/harness.mjs` is shared). `.vercelignore` keeps
+  `tests/`, `docs/`, `supabase/` off the live site.
+- Free Supabase projects pause after ~1 week without visits → dashboard →
+  Restore (votes wait on the phones meanwhile).
+- The name list `FAMILY` is still a placeholder (step 7).
 - **Photos are cut-outs** (PNG with a transparent background) in `photos/`, set
   per cookie with `photo: 'photos/…'`. Done so far (2026-12-18): Amaretti
   (`amaretti.png`), Rozhodně-ne-linecké hvězdičky (`hvezdicky.png`), Ořechové
@@ -181,12 +204,13 @@ no gluten filter (say it once at the top instead). **Design approved
 2026-12-18:** `docs/superpowers/specs/2026-12-18-keksar-design.md` (approach:
 a 4th screen inside `index.html`, `#keksar` link). Build after/alongside step 6.
 
-## ▶ Resume here (updated 2026-12-18, step 5 photos in progress)
+## ▶ Resume here (updated 2026-12-19, step 6 done; next: Keksář, photos, names)
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
 3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← in progress (3 of 14 in,
-collage look built)** · 6 Supabase (real votes,
-real family ranking + twin, soft "already voted") · 7 real family names ·
+collage look built)** · 6 Supabase ✅ (2026-12-19: real votes, real family
+ranking + twin, soft "already voted", progress on device, tap guard) ·
+then the Keksář (plan `docs/superpowers/plans/2026-12-18-keksar.md`) · 7 real family names ·
 8 final phone test + owner view to see results / clear test votes.
 Check in with the owner between steps; after each step update this file, commit
 and push to `main`.
@@ -210,8 +234,7 @@ and push to `main`.
   above). Owner checked it on their own phone (Samsung S24 FE): "looks nice,
   a good base to build further on". **Step 5 (photos) in progress:** collage look
   built with the first 3 cut-outs; waiting for the owner's phone check and the
-  remaining photos (the 3 new cookies by Dec 21). Not done yet (planned for step 6): save progress on the
-  device, short transition + tap guard between duels (double-tap risk).
+  remaining photos (the 3 new cookies by Dec 21).
 - Open questions to remind the owner of when relevant: photos by Dec 21
   (the 3 new cookies have none yet); higher-res cut-outs (~800px). Keksář (cookie atlas):
   design in progress (texts must come from the owner).
@@ -224,11 +247,8 @@ and push to `main`.
 3. Add real photos (owner uploads to repo, e.g. `photos/`; Claude optimises,
    renames, wires them in). Use compressed images (~800px wide, WebP/JPEG) so
    it loads fast on mobile data.
-4. Supabase (free tier, owner's personal account): table for voters and votes;
-   save each duel result; compute family ranking + taste twin from real data.
-   Keep it simple — the Supabase anon key in the frontend + row-level security
-   allowing insert/select is fine for a family app. Consider an owner-only way
-   to see/clear results.
+4. ✅ Supabase (2026-12-19) — see "Real votes" above. Still open (step 8):
+   an owner-only way to see/clear results (for now: the dashboard).
 5. Real name list for autocomplete (owner to provide; ~12 voters).
 6. Test run with 1–2 family members, then share the link (family group chat).
 

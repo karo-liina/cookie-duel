@@ -86,10 +86,11 @@
   .btn:disabled { background: #cfdad2; color: var(--muted); box-shadow: none; cursor: default; }
   .btn.secondary { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--ink) inset; }
   .btn.secondary:hover { background: #eef3ef; }
-  .voted { margin-top: 18px; }
+  .voted { margin-top: 18px; scroll-margin-bottom: 16px; }
   .voted p { font-size: 19px; font-weight: 700; text-align: center; margin: 0; }
   .voted .btn { margin-top: 14px; }
   .again { text-align: center; margin: 28px 0 0; }
+  #twinNote { margin-top: 16px; }
 
   /* Collage: every cookie is a cut-out photo on its own scrap of paper (a soft tint of the cookie's
      colour, --scrap), stuck down with red-and-white striped washi tape and a little crooked (--tilt).
@@ -453,6 +454,9 @@ startEl.addEventListener('click', async () => {
   if (!votedRow) return startVoting();
   sugEl.hidden = true; hintEl.textContent = '';
   votedEl.hidden = false; startEl.hidden = true;
+  // close the keyboard and bring both answers into view (small phones)
+  $('#votedYes').focus({ preventScroll: true });
+  votedEl.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
 $('#votedYes').addEventListener('click', () => {
   // it's you (maybe on another device): this phone now remembers your saved ballot

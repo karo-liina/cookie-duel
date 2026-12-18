@@ -215,6 +215,8 @@ Two families. Interface parts are soft and rounded (20px for the twin cards, 18p
 ### Buttons
 - **Primary:** full-width berry-red slab, white 21px bold label, 18px padding, berry lift shadow. Hover darkens to deep berry; press shrinks to 98%. Disabled: frost green-grey with muted text, no shadow.
 - **Secondary:** white with a 2px ink inset outline; hover goes faintly green.
+- **Already voted:** when a typed name has voted before, "Jdeme na to!" steps aside for a bold 19px question "Tohle jméno už hlasovalo. Jsi to ty?" with a primary "Ano, ukaž výsledky" and a secondary "Ne, jsem někdo jiný"; the keyboard closes and both answers scroll into view.
+- **Next voter link:** "Hlasuje někdo další?" at the very end of the results, styled exactly like the undo link (quiet, never a slab); shown only once this phone's vote is safely sent.
 - **Undo link:** muted bold text with a soft underline and a drawn back-arrow, at least 44px tall, hidden (keeps its space) when there is nothing to undo.
 
 ### Inputs / Fields
@@ -244,7 +246,10 @@ Round medals on the podium: #1 glossy berry red with white numeral, #2 gloss chr
 On reaching results, about 32 small gloss-chrome six-point stars and red berries drift down behind the content (never over it), then remove themselves.
 
 ### Motion
-Calm and quick, easing `cubic-bezier(.2,.8,.2,1)`: screens fade up 6px, the berry pops, cards press and grow, and switching "Moje / Rodinné" slides each cookie to its new place. With reduced motion turned on, the celebration, screen fade, berry pop and reranking slide are all switched off.
+Calm and quick, easing `cubic-bezier(.2,.8,.2,1)`: screens fade up 6px, each new duel pair fades in from 6px below (0.2s), the berry pops, cards press and grow, and switching "Moje / Rodinné" slides each cookie to its new place. With reduced motion turned on, the celebration, screen fade, card fade-in, berry pop and reranking slide are all switched off.
+
+### Quiet notes
+Calm muted 16px centred lines carry every waiting or failure state, never an alarm colour: "Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál." under the thanks, "Rodinné pořadí se teď nepodařilo načíst." in the family view, "Chuťové dvojče se ukáže, až bude hlasovat víc lidí." in place of the twin cards.
 
 ## Do's and Don'ts
 

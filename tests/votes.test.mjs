@@ -268,4 +268,17 @@ test('no next voter while unsent', async url => {
   noErrors(page);
 });
 
+test('already-voted buttons are on screen on a small phone', async url => {
+  const { page, state } = await launch({ viewport: { width: 375, height: 548 }, state: { down: false } });
+  await page.goto(url);
+  state.rows = [await ballotFor(page, 'Jana')];
+  await page.fill('#name', 'Jana'); await page.click('#start');
+  await until(() => visible(page, '#voted'), 6000, 'question');
+  await page.waitForTimeout(700);
+  const r = await page.$eval('#votedNo', el => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: innerHeight }; });
+  assert(r.top >= 0 && r.bottom <= r.h, `both answers visible (votedNo ${Math.round(r.top)}–${Math.round(r.bottom)} of ${r.h})`);
+  eq(await page.evaluate(() => document.activeElement.id), 'votedYes', 'keyboard closed, focus on the first answer');
+  noErrors(page);
+});
+
 run();
