@@ -119,28 +119,35 @@ Not yet known which 3 are new (two rows in the owner's list were flagged:
 Makové formičkové cukroví, Ořechové rožky — unconfirmed meaning).
 Open question: add a one-line description under each name (e.g. ingredients)?
 
-## ▶ Resume here (paused 2026-12-18, night)
+## ▶ Resume here (updated 2026-12-18, after step 3)
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
-**3 Vercel ← next** · 4 phone design review · 5 photos · 6 Supabase (real votes,
+3 Vercel ✅ · **4 phone design review ← next** · 5 photos · 6 Supabase (real votes,
 real family ranking + twin, soft "already voted") · 7 real family names ·
 8 final phone test + owner view to see results / clear test votes.
 Check in with the owner between steps; after each step update this file, commit
 and push to `main`.
 
-- **Step 3 starts with:** Vercel is **not connected yet** — give click-by-click
-  steps (vercel.com → log in with the personal account → Add New → Project →
-  Import `karo-liina/cookie-duel`; may need "Adjust GitHub App Permissions" to
-  grant the repo; Framework preset "Other", no build command → Deploy), then
-  confirm the `*.vercel.app` link shows the current prototype.
+- **Live site: https://cookie-duel.vercel.app** (Vercel account "kerolajna",
+  Hobby/free plan; project `cookie-duel` imported from `karo-liina/cookie-duel`,
+  preset "Other", no build). Every push to `main` redeploys automatically in
+  ~1 min — no Vercel action needed. Verified 2026-12-18: public (no login
+  wall), serves the same `index.html` as the repo.
+- Vercel's "onboard your agent" prompt (install Vercel CLI + plugin + MCP
+  globally) was deliberately **skipped**: this Mac is also the owner's work
+  machine and it isn't needed for git-push deploys. If the new-project screen
+  says "Cloning from GitHub", that's the wrong flow (makes a copy repo) — use
+  vercel.com/new → GitHub → Import.
+- **Step 4 starts with:** owner opens the live link on their phone and reviews
+  look, card size and the design questions under "Current state".
 - Open questions to remind the owner of when relevant: which 3 cookies are new
   (no photo; photos by Dec 21)? one-line description under each name? keep the
   "chuťový protipól"? Plus the two design questions under "Current state".
 
 ## Plan / next steps
 
-1. Owner connects Vercel to this repo (dashboard → Add New → Project → Import
-   `cookie-duel`, preset "Other", Deploy). `main` is the production branch.
+1. ✅ Vercel connected (2026-12-18): https://cookie-duel.vercel.app, `main` is
+   the production branch.
 2. Owner reviews prototype on phone → design iteration.
 3. Add real photos (owner uploads to repo, e.g. `photos/`; Claude optimises,
    renames, wires them in). Use compressed images (~800px wide, WebP/JPEG) so
