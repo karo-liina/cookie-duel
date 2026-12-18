@@ -95,10 +95,9 @@ continue after launch.
   on outside tap. Not yet tested on a real iPhone/Android.
 - Local preview: `python3 -m http.server 8765` in the repo folder, then open
   http://127.0.0.1:8765/.
-- Design questions to raise in review: the results screen's "Moje / Rodinné
-  pořadí" toggle is tab-like (decision 6 says no tabs); the "↩ Vrátit poslední
-  volbu" undo link (Pub Meeple's Undo was a pain point, but undo for a mis-tap
-  seems useful).
+- **Decided 2026-12-18 (owner):** keep the results screen's "Moje / Rodinné
+  pořadí" toggle (a simple 2-way switch is fine despite the "no tabs" rule) and
+  keep the "↩ Vrátit poslední volbu" undo link (for mis-taps).
 
 ## This year's cookies (2026)
 
@@ -146,7 +145,7 @@ and push to `main`.
   look, card size and the design questions under "Current state".
 - Open questions to remind the owner of when relevant: which 3 cookies are new
   (no photo; photos by Dec 21)? one-line description under each name? keep the
-  "chuťový protipól"? Plus the two design questions under "Current state".
+  "chuťový protipól"?
 
 ## Plan / next steps
 
