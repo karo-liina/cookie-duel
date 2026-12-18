@@ -186,4 +186,86 @@ test('unknown cookie id is skipped', async url => {
   noErrors(page);
 });
 
+// ---- Task 3: already-voted name, returning phone, next voter ----
+
+async function withMyBallot(page, url, state, sent = true) {
+  await page.goto(url);
+  const mine = await ballotFor(page, 'Testík');
+  state.rows.push(mine);
+  await page.evaluate(([b, s]) => localStorage.setItem('cd.ballot', JSON.stringify({ ...b, sent: s })), [mine, sent]);
+  await page.reload();
+  return mine;
+}
+
+test('returning phone opens results', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await withMyBallot(page, url, state);
+  eq(await active(page), 's-results', 'opens on results');
+  noErrors(page);
+});
+
+test('name already voted', async url => {
+  for (const answer of ['yes', 'no']) {
+    const { page, state } = await launch({ state: { down: false } });
+    await page.goto(url);
+    const jana = await ballotFor(page, 'Jana');
+    state.rows = [await ballotFor(page, 'Děda'), jana];
+    await page.fill('#name', '  jana ');
+    await page.click('#start');
+    await until(() => visible(page, '#voted'), 6000, 'already-voted question');
+    eq((await page.textContent('#voted p')).trim(), 'Tohle jméno už hlasovalo. Jsi to ty?', 'question');
+    eq(await active(page), 's-welcome', 'no duel started');
+    eq(await visible(page, '#start'), false, 'start button out of the way');
+    if (answer === 'yes') {
+      eq((await page.textContent('#votedYes')).trim(), 'Ano, ukaž výsledky', 'yes label');
+      await page.click('#votedYes');
+      await page.waitForSelector('#s-results.active');
+      const b = await local(page, 'cd.ballot');
+      eq([b.client_id, b.sent], [jana.client_id, true], 'phone now remembers that ballot');
+      await until(() => visible(page, '#twin'), 6000, 'twin');
+      assert((await page.textContent('#twin')).includes('Děda'), 'twin is someone else, not Jana');
+      await page.waitForTimeout(400);
+      eq(state.posts.length, 0, 'nothing re-sent');
+    } else {
+      eq((await page.textContent('#votedNo')).trim(), 'Ne, jsem někdo jiný', 'no label');
+      await page.click('#votedNo');
+      eq(await page.textContent('#hint'), 'Přidej ke jménu něco navíc, třeba příjmení.', 'hint');
+      eq(await page.evaluate(() => document.activeElement.id), 'name', 'focus back in the name box');
+      eq([await visible(page, '#voted'), await visible(page, '#start')], [false, true], 'question gone, start back');
+    }
+    noErrors(page);
+  }
+});
+
+test('someone else on this phone', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await withMyBallot(page, url, state);
+  await until(() => visible(page, '#another'), 6000, 'next-voter link');
+  eq((await page.textContent('#another')).trim(), 'Hlasuje někdo další?', 'link text');
+  await page.click('#another');
+  eq(await active(page), 's-welcome', 'welcome');
+  eq(await page.inputValue('#name'), '', 'empty name box');
+  assert(await local(page, 'cd.ballot'), 'old ballot kept until the next one is done');
+  await page.fill('#name', 'Druhý'); await page.click('#start');
+  await page.waitForSelector('#s-duel.active'); await page.waitForTimeout(280);
+  await vote(page, 21);
+  await until(async () => (await local(page, 'cd.ballot')).name === 'Druhý', 4000, 'new ballot replaces old');
+  noErrors(page);
+});
+
+test('server down at welcome', async url => {
+  const { page } = await launch({ state: { down: true } });
+  await begin(page, url, 'Jana');
+  eq(await count(page), 'Souboj 1 z 21', 'voting starts normally');
+  noErrors(page);
+});
+
+test('no next voter while unsent', async url => {
+  const { page, state } = await launch({ state: { down: true } });
+  await begin(page, url); await vote(page, 21);
+  await until(() => visible(page, '#unsent'), 9000, 'unsent line');
+  eq(await visible(page, '#another'), false, 'link hidden while the vote waits');
+  noErrors(page);
+});
+
 run();

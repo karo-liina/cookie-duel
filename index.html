@@ -86,6 +86,10 @@
   .btn:disabled { background: #cfdad2; color: var(--muted); box-shadow: none; cursor: default; }
   .btn.secondary { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--ink) inset; }
   .btn.secondary:hover { background: #eef3ef; }
+  .voted { margin-top: 18px; }
+  .voted p { font-size: 19px; font-weight: 700; text-align: center; margin: 0; }
+  .voted .btn { margin-top: 14px; }
+  .again { text-align: center; margin: 28px 0 0; }
 
   /* Collage: every cookie is a cut-out photo on its own scrap of paper (a soft tint of the cookie's
      colour, --scrap), stuck down with red-and-white striped washi tape and a little crooked (--tilt).
@@ -240,6 +244,11 @@
       <div class="suggest" id="suggest" hidden></div>
     </div>
     <div class="hint" id="hint"></div>
+    <div class="voted" id="voted" hidden>
+      <p>Tohle jméno už hlasovalo. Jsi to ty?</p>
+      <button class="btn" id="votedYes">Ano, ukaž výsledky</button>
+      <button class="btn secondary" id="votedNo">Ne, jsem někdo jiný</button>
+    </div>
     <button class="btn" id="start" disabled>Jdeme na to!</button>
   </section>
 
@@ -273,6 +282,7 @@
     <p class="note" id="twinNote" hidden>Chuťové dvojče se ukáže, až bude hlasovat víc lidí.</p>
     <h2 id="moreHead">Další místa</h2>
     <ol class="rank" id="rank"></ol>
+    <p class="again"><button class="undo" id="another" hidden>Hlasuje někdo další?</button></p>
   </section>
 
 </div>
@@ -408,6 +418,7 @@ function show(id) {
 // Welcome: hidden-list autocomplete
 const nameEl = $('#name'), sugEl = $('#suggest'), startEl = $('#start'), hintEl = $('#hint');
 nameEl.addEventListener('input', () => {
+  hideVoted();
   const v = nameEl.value.trim();
   startEl.disabled = v.length < 2;
   const lower = v.toLocaleLowerCase('cs');
@@ -424,9 +435,36 @@ sugEl.addEventListener('click', e => {
   nameEl.value = e.target.textContent; sugEl.hidden = true; startEl.disabled = false;
   hintEl.textContent = 'Ahoj!';
 });
-startEl.addEventListener('click', () => {
+function startVoting() {
   player = nameEl.value.trim(); schedule = makeSchedule(); step = 0; votes = [];
   saveProgress(); renderDuel(); show('s-duel');
+}
+// Soft double-vote check: if this name already voted, ask first. If the server can't answer, just start.
+let votedRow = null;
+const votedEl = $('#voted');
+function hideVoted() { votedEl.hidden = true; startEl.hidden = false; }
+startEl.addEventListener('click', async () => {
+  if (startEl.dataset.busy) return;
+  startEl.dataset.busy = 1; startEl.textContent = 'Moment…';
+  const rows = await loadBallots();
+  delete startEl.dataset.busy; startEl.textContent = 'Jdeme na to!';
+  const name = nameEl.value.trim();
+  votedRow = rows?.filter(r => r && typeof r.name === 'string' && Array.isArray(r.votes) && sameName(r.name, name)).pop();
+  if (!votedRow) return startVoting();
+  sugEl.hidden = true; hintEl.textContent = '';
+  votedEl.hidden = false; startEl.hidden = true;
+});
+$('#votedYes').addEventListener('click', () => {
+  // it's you (maybe on another device): this phone now remembers your saved ballot
+  myBallot = { client_id: votedRow.client_id, name: votedRow.name, votes: votedRow.votes, sent: true };
+  store.set('cd.ballot', myBallot);
+  player = myBallot.name; votes = fromWire(myBallot.votes);
+  hideVoted(); showResults();
+});
+$('#votedNo').addEventListener('click', () => {
+  hideVoted();
+  hintEl.textContent = 'Přidej ke jménu něco navíc, třeba příjmení.';
+  nameEl.focus();
 });
 
 // Duel
@@ -494,7 +532,7 @@ function flushPending() {
   if (!myBallot || myBallot.sent) return Promise.resolve();
   return sending ??= sendBallot(myBallot).then(ok => {
     if (ok) { myBallot.sent = true; store.set('cd.ballot', myBallot); }
-    $('#unsent').hidden = myBallot.sent;
+    $('#unsent').hidden = myBallot.sent; $('#another').hidden = !myBallot.sent;
     sending = null;
   });
 }
@@ -571,7 +609,7 @@ function showResults() {
   $('#hero2').innerHTML = twigSVG(BALLOT_SIZE, BALLOT_SIZE);
   mine = scores(votes); family = undefined; famTab = false;
   renderTwins(null);
-  $('#unsent').hidden = true;
+  $('#unsent').hidden = true; $('#another').hidden = !myBallot?.sent;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
   renderRank(mine, false); show('s-results'); snow();
   return flushPending().then(refreshFamily); // send first, so the family ranking already includes you
@@ -581,6 +619,11 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   famTab = b.dataset.tab === 'family';
   renderRank(famTab ? family : mine, famTab);
 }));
+// Shared phone: the next person starts fresh. This phone keeps the last ballot until the new one is done.
+$('#another').addEventListener('click', () => {
+  nameEl.value = ''; startEl.disabled = true; hintEl.textContent = ''; hideVoted();
+  show('s-welcome'); document.querySelectorAll('.snow').forEach(f => f.remove());
+});
 // Back online, or back to this tab later: send a waiting vote and show the latest family ranking.
 const resultsOpen = () => $('#s-results').classList.contains('active');
 addEventListener('online', () => { if (resultsOpen()) flushPending().then(refreshFamily); });
