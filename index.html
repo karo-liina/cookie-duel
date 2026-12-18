@@ -12,8 +12,10 @@
     --red-dark: #8c1c22;
     --green: #2f5d3a;
     --gold: #d9a441;
+    --gold-ink: #8a6416;   /* gold dark enough for text on cream (4.9:1) */
     --ink: #3a2a20;
-    --muted: #8a7a6c;
+    --muted: #6b5a4c;      /* secondary text: ≥5:1 on cream, white and the toggle track */
+    --line: #eadfce;
     --radius: 22px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -22,20 +24,28 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--cream);
     color: var(--ink);
-    background-image: radial-gradient(circle at 10% 10%, rgba(179,38,45,.06) 0 120px, transparent 121px),
-                      radial-gradient(circle at 90% 85%, rgba(47,93,58,.07) 0 160px, transparent 161px);
-    background-attachment: fixed;
   }
-  .app { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 20px 18px 40px; display: flex; flex-direction: column; }
-  .screen { display: none; flex-direction: column; flex: 1; animation: fade .35s ease; }
+  ::selection { background: rgba(179,38,45,.18); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+  .app {
+    max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+  }
+  .screen { display: none; flex-direction: column; flex: 1; animation: fade .35s ease-out; }
   .screen.active { display: flex; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: .5; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  h1 { font-family: Georgia, "Times New Roman", serif; color: var(--red); font-size: 34px; line-height: 1.1; margin: 8px 0 12px; text-align: center; }
-  h2 { font-family: Georgia, serif; color: var(--green); font-size: 24px; margin: 28px 0 12px; }
-  p.lead { font-size: 18px; line-height: 1.5; text-align: center; margin: 0 0 24px; }
-  .hero { font-size: 64px; text-align: center; margin-top: 24px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; color: var(--red); font-size: 34px; line-height: 1.1; margin: 8px 0 12px; text-align: center; text-wrap: balance; }
+  h2 { font-family: Georgia, serif; color: var(--green); font-size: 22px; margin: 30px 0 12px; }
+  p.lead { font-size: 18px; line-height: 1.5; text-align: center; margin: 0 0 24px; text-wrap: pretty; }
 
+  /* Welcome */
+  .hero { display: flex; justify-content: center; align-items: flex-end; gap: 2px; margin: 28px 0 8px; }
+  .hero svg { width: 56px; height: 56px; }
+  .hero svg:nth-child(2) { width: 84px; height: 84px; }
   label { font-size: 18px; font-weight: 600; display: block; margin-bottom: 8px; }
   .field { position: relative; }
   input[type=text] {
@@ -43,73 +53,115 @@
     border: 2px solid #e5d8c6; background: var(--paper); color: var(--ink); outline: none;
   }
   input[type=text]:focus { border-color: var(--green); }
+  input::placeholder { color: #7a6a5c; }
   .suggest {
     position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; background: var(--paper);
-    border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.12); overflow: hidden; z-index: 5;
+    border-radius: 14px; box-shadow: 0 8px 24px rgba(60,35,15,.16); overflow: hidden; z-index: 5;
   }
-  .suggest button { display: block; width: 100%; text-align: left; font-size: 18px; padding: 14px 18px; border: 0; background: none; color: var(--ink); }
+  .suggest button { display: block; width: 100%; text-align: left; font-size: 18px; padding: 14px 18px; border: 0; background: none; }
   .suggest button:active, .suggest button:hover { background: #f4ece0; }
-  .hint { color: var(--muted); font-size: 15px; margin-top: 10px; min-height: 20px; }
+  .hint { color: var(--muted); font-size: 16px; margin-top: 10px; min-height: 22px; }
 
   .btn {
     display: block; width: 100%; font-size: 20px; font-weight: 700; padding: 18px; border: 0; border-radius: 18px;
     background: var(--red); color: #fff; margin-top: 24px; box-shadow: 0 4px 0 var(--red-dark); cursor: pointer;
   }
   .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-dark); }
-  .btn:disabled { background: #d9cbbb; box-shadow: none; }
+  .btn:disabled { background: #e7dccd; color: #8f8072; box-shadow: none; }
   .btn.secondary { background: var(--paper); color: var(--green); box-shadow: 0 0 0 2px var(--green) inset; }
 
-  /* Duel */
-  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .count { font-weight: 700; color: var(--green); font-size: 16px; }
-  .undo { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 8px 0; cursor: pointer; }
-  .undo:disabled { visibility: hidden; }
-  .progress { height: 10px; background: #eadfce; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
-  .progress > div { height: 100%; background: linear-gradient(90deg, var(--green), #4f8a5c); border-radius: 99px; transition: width .3s; }
-  .question { font-family: Georgia, serif; font-size: 24px; text-align: center; margin: 4px 0 14px; color: var(--red); }
+  /* Placeholder until a real photo exists: warm cookie-toned background + a drawn star cookie */
+  .photo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .photo svg { height: 52%; max-height: 120px; width: auto; filter: drop-shadow(0 3px 4px rgba(80,45,15,.18)); }
+  .novinka {
+    position: absolute; top: 10px; left: 10px; z-index: 1; background: var(--gold); color: var(--ink);
+    font-size: 14px; font-weight: 700; padding: 5px 11px; border-radius: 99px; box-shadow: 0 2px 6px rgba(60,35,15,.18);
+  }
+  /* Name sits on the photo over a dark fade, so the photo gets the whole card */
+  .name {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; color: #fff; text-align: center;
+    font-size: 20px; font-weight: 700; line-height: 1.2; padding: 46px 14px 13px; text-wrap: balance;
+    text-shadow: 0 1px 3px rgba(0,0,0,.35);
+    background: linear-gradient(to top, rgba(40,22,10,.8) 0%, rgba(40,22,10,.66) 40%, rgba(40,22,10,.32) 72%, rgba(40,22,10,.1) 88%, rgba(40,22,10,0) 100%);
+  }
 
-  /* The duel screen is exactly one screen tall; the two cards split the leftover height,
-     so both always fit on a phone without scrolling. The photo area absorbs the difference. */
-  #s-duel { height: calc(100vh - 60px); height: calc(100dvh - 60px); }
-  .cards { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
-  .vs { text-align: center; font-weight: 800; color: var(--gold); font-size: 18px; margin: -4px 0; flex: none; }
+  /* Duel: fills the screen; the two cards share the leftover height but never get
+     flatter than ~1.8:1 (if a tiny phone with big text can't fit that, the page scrolls a bit
+     rather than squashing the photo into a strip). */
+  .app.duel #s-duel { flex: 1; }
+  .top { display: flex; align-items: center; gap: 12px; min-height: 24px; }
+  .count { font-weight: 700; color: var(--green); font-size: 16px; white-space: nowrap; }
+  .progress { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .progress > div { height: 100%; min-width: 8px; background: var(--green); border-radius: 99px; transition: width .3s ease-out; }
+  .question { font-family: Georgia, serif; font-size: 22px; text-align: center; margin: 8px 0 10px; color: var(--red); }
+  .cards { display: flex; flex-direction: column; flex: 1; container-type: inline-size; }
   .card {
-    background: var(--paper); border-radius: var(--radius); border: 3px solid transparent; padding: 0; overflow: hidden;
-    box-shadow: 0 6px 18px rgba(80,50,20,.10); cursor: pointer; display: flex; flex-direction: column; align-items: stretch;
-    text-align: center; transition: transform .15s, border-color .15s; font: inherit; color: inherit; width: 100%;
-    flex: 1 1 0; min-height: 0;
+    position: relative; flex: 1 1 0; min-height: 52vw; min-height: calc(100cqi / 1.8);
+    width: 100%; padding: 0; overflow: hidden; cursor: pointer;
+    border-radius: var(--radius); border: 3px solid var(--paper); background: var(--paper);
+    box-shadow: 0 6px 18px rgba(80,50,20,.12); transition: transform .15s ease-out, border-color .15s, opacity .15s;
   }
   .card:active { transform: scale(.98); }
-  .card.picked { border-color: var(--green); transform: scale(1.02); }
+  .card.picked { border-color: var(--green); transform: scale(1.02); box-shadow: 0 0 0 3px rgba(47,93,58,.25), 0 8px 22px rgba(47,93,58,.25); }
   .card.lost { opacity: .4; }
-  .photo { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 56px; position: relative; }
-  .photo .ph { position: absolute; bottom: 6px; right: 10px; font-size: 11px; color: rgba(0,0,0,.35); }
-  .name { flex: none; width: 100%; font-size: 20px; font-weight: 700; padding: 12px 14px 14px; line-height: 1.25; }
+  .vs {
+    position: relative; z-index: 2; flex: none; align-self: center; margin: -11px 0;
+    background: var(--cream); color: var(--gold-ink); border: 2px solid var(--gold);
+    font-size: 15px; font-weight: 800; line-height: 1; padding: 6px 14px; border-radius: 99px;
+  }
+  .undo {
+    flex: none; align-self: center; min-height: 44px; margin-top: 6px; padding: 0 18px;
+    border: 0; background: none; color: var(--muted); font-size: 17px; font-weight: 600; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(107,90,76,.4);
+  }
+  .undo:disabled { visibility: hidden; }
 
   @media (min-width: 700px) {
-    .app { max-width: 860px; }
-    #s-duel { height: auto; }
-    .cards { flex: none; flex-direction: row; align-items: stretch; }
-    .photo { flex: none; aspect-ratio: 4 / 3; }
-    .vs { align-self: center; margin: 0 4px; }
+    .app { max-width: 860px; padding-top: 28px; }
+    .cards { flex: none; flex-direction: row; align-items: center; gap: 0; container-type: normal; }
+    .card { flex: 1 1 0; min-height: 0; aspect-ratio: 4 / 3; }
+    .vs { margin: 0 -18px; }
+    .undo { margin-top: 18px; }
   }
 
   /* Results */
+  .tabs { display: flex; background: var(--line); border-radius: 14px; padding: 4px; margin: 4px 0 14px; }
+  .tabs button { flex: 1; min-height: 46px; border: 0; background: none; font-size: 16px; font-weight: 700; border-radius: 10px; color: var(--muted); cursor: pointer; }
+  .tabs button.on { background: var(--paper); color: var(--red); box-shadow: 0 2px 6px rgba(60,35,15,.1); }
+
+  .podium { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pod { position: relative; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; box-shadow: 0 4px 14px rgba(80,50,20,.12); }
+  .pod.first { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .pod .name { font-size: 16px; padding: 36px 10px 10px; }
+  .pod.first .name { font-size: 22px; padding-bottom: 14px; }
+  .pod .photo svg { height: 46%; }
+  .medal {
+    position: absolute; top: 8px; left: 8px; z-index: 1; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; font: 700 18px/1 Georgia, serif; color: var(--ink);
+    box-shadow: 0 2px 6px rgba(60,35,15,.25);
+  }
+  .first .medal { width: 42px; height: 42px; font-size: 22px; }
+  .m1 { background: var(--gold); } .m2 { background: #d5d7db; } .m3 { background: #d9a27a; }
+
+  .twin { background: var(--green); color: #fff; border-radius: var(--radius); padding: 18px 20px; text-align: center; margin-top: 12px; }
+  .twin .lbl { font-size: 16px; font-weight: 600; opacity: .92; }
+  .twin .big { font-size: 30px; font-family: Georgia, serif; margin: 4px 0 2px; overflow-wrap: anywhere; }
+  .twin.opp { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--line) inset; }
+
   .rank { list-style: none; padding: 0; margin: 0; }
-  .rank li { display: flex; align-items: center; gap: 12px; background: var(--paper); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(80,50,20,.06); }
-  .rank .pos { width: 32px; text-align: center; font-weight: 800; font-size: 18px; color: var(--muted); }
-  .rank li:nth-child(1) .pos, .rank li:nth-child(2) .pos, .rank li:nth-child(3) .pos { font-size: 24px; }
-  .rank .thumb { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .rank li { display: flex; align-items: center; gap: 12px; background: var(--paper); border-radius: 14px; padding: 6px 12px 6px 8px; margin-bottom: 6px; min-height: 52px; }
+  .rank .pos { width: 28px; text-align: center; font-weight: 800; font-size: 17px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rank .thumb { position: relative; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+  .rank .thumb svg { height: 70%; filter: none; }
   .rank .nm { font-size: 17px; font-weight: 600; flex: 1; }
-  .tabs { display: flex; background: #eadfce; border-radius: 14px; padding: 4px; margin: 18px 0 14px; }
-  .tabs button { flex: 1; border: 0; background: none; font-size: 16px; font-weight: 700; padding: 12px; border-radius: 10px; color: var(--muted); }
-  .tabs button.on { background: var(--paper); color: var(--red); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
-  .twin { background: var(--green); color: #fff; border-radius: var(--radius); padding: 20px; text-align: center; margin-top: 8px; }
-  .twin .big { font-size: 28px; font-family: Georgia, serif; margin: 6px 0; }
-  .twin.opp { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px #eadfce inset; }
-  .demo { font-size: 13px; color: var(--muted); text-align: center; margin-top: 14px; }
-  .snow { position: fixed; top: -20px; color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.15); pointer-events: none; animation: fall linear forwards; z-index: 10; }
+  .note { font-size: 15px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+  .demo { font-size: 14px; color: var(--muted); text-align: center; margin-top: 18px; text-wrap: balance; }
+
+  .snow { position: fixed; top: -24px; pointer-events: none; z-index: 10; animation: fall linear forwards;
+          text-shadow: 0 1px 3px rgba(80,50,20,.45); }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .screen { animation: none; } }
 </style>
 </head>
 <body>
@@ -117,12 +169,12 @@
 
   <!-- 1. Welcome -->
   <section class="screen active" id="s-welcome">
-    <div class="hero">🍪🎄🍪</div>
+    <div class="hero" id="hero" aria-hidden="true"></div>
     <h1>Souboj cukroví 2026</h1>
     <p class="lead">Ukážu ti vždy dvě cukroví a&nbsp;ty klepneš na to, které ti chutná víc.<br><strong>Žádné „obě jsou dobré“</strong> – musíš si vybrat!</p>
     <label for="name">Jak ti říkají?</label>
     <div class="field">
-      <input type="text" id="name" autocomplete="off" placeholder="Tvoje jméno">
+      <input type="text" id="name" autocomplete="off" enterkeyhint="go" placeholder="Tvoje jméno">
       <div class="suggest" id="suggest" hidden></div>
     </div>
     <div class="hint" id="hint"></div>
@@ -133,29 +185,31 @@
   <section class="screen" id="s-duel">
     <div class="top">
       <span class="count" id="count"></span>
-      <button class="undo" id="undo">↩ Vrátit poslední volbu</button>
+      <div class="progress"><div id="bar"></div></div>
     </div>
-    <div class="progress"><div id="bar"></div></div>
     <div class="question">Které ti chutná víc?</div>
     <div class="cards">
       <button class="card" id="cardA"></button>
-      <div class="vs">— nebo —</div>
+      <div class="vs" aria-hidden="true">nebo</div>
       <button class="card" id="cardB"></button>
     </div>
+    <button class="undo" id="undo">↩ Vrátit poslední volbu</button>
   </section>
 
   <!-- 3. Results -->
   <section class="screen" id="s-results">
     <h1>Hotovo! 🎉</h1>
-    <p class="lead" id="thanks"></p>
+    <p class="lead" id="thanks">Díky za hlasování!</p>
     <div class="tabs">
       <button class="on" data-tab="mine">Moje pořadí</button>
       <button data-tab="family">Rodinné pořadí</button>
     </div>
-    <ol class="rank" id="rank"></ol>
-    <h2>Tvoje chuťové dvojče</h2>
+    <div class="podium" id="podium"></div>
+    <p class="note" id="voters" hidden></p>
     <div class="twin" id="twin"></div>
-    <div class="twin opp" id="opp" style="margin-top:12px"></div>
+    <div class="twin opp" id="opp"></div>
+    <h2>Další místa</h2>
+    <ol class="rank" id="rank"></ol>
     <p class="demo">Prototyp: rodinné výsledky a&nbsp;dvojče jsou zatím vymyšlená data.</p>
     <button class="btn secondary" id="again">Zkusit znovu (jen v prototypu)</button>
   </section>
@@ -163,22 +217,25 @@
 </div>
 
 <script>
-// ---- Data: this year's 14 cookies (placeholder images until photos arrive) ----
+// ---- Data: this year's 14 cookies ----
+// tone = [hue, saturation] for the placeholder until a photo exists; photo = 'photos/…' once provided.
+// isNew = "Letošní novinka" badge. ⚠ Which 3 cookies are new is NOT confirmed yet —
+// the two below are only the rows the owner flagged; update when the owner confirms.
 const COOKIES = [
-  { id: 'vanil',   name: 'Vanilkové rohlíčky',            emoji: '🌙', hue: 48 },
-  { id: 'mak',     name: 'Makové formičkové cukroví',     emoji: '🧁', hue: 230 },
-  { id: 'amar',    name: 'Amaretti',                      emoji: '🍪', hue: 40 },
-  { id: 'pern',    name: 'Perníčky s povidlím',           emoji: '⭐', hue: 25 },
-  { id: 'orroz',   name: 'Ořechové rožky',                emoji: '🥐', hue: 32 },
-  { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', emoji: '✨', hue: 350 },
-  { id: 'isl',     name: 'Išlské dortíčky',               emoji: '🍫', hue: 20 },
-  { id: 'pariz',   name: 'Pařížské cinnamon latté',       emoji: '☕', hue: 15 },
-  { id: 'linar',   name: 'Linecké arašídové',             emoji: '🥜', hue: 38 },
-  { id: 'stol',    name: 'Štoličky',                      emoji: '🍬', hue: 300 },
-  { id: 'orkos',   name: 'Ořechové košíčky',              emoji: '🧺', hue: 28 },
-  { id: 'pist',    name: 'Pistáciové bliss balls',        emoji: '🟢', hue: 95 },
-  { id: 'koko',    name: 'Kokosové stromečky',            emoji: '🎄', hue: 130 },
-  { id: 'komp',    name: 'Kompostové kuličky',            emoji: '🌱', hue: 80 },
+  { id: 'vanil',   name: 'Vanilkové rohlíčky',            tone: [44, 60] },
+  { id: 'mak',     name: 'Makové formičkové cukroví',     tone: [215, 14], isNew: true },
+  { id: 'amar',    name: 'Amaretti',                      tone: [34, 48] },
+  { id: 'pern',    name: 'Perníčky s povidlím',           tone: [22, 45] },
+  { id: 'orroz',   name: 'Ořechové rožky',                tone: [30, 40], isNew: true },
+  { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', tone: [8, 42] },
+  { id: 'isl',     name: 'Išlské dortíčky',               tone: [16, 34] },
+  { id: 'pariz',   name: 'Pařížské cinnamon latté',       tone: [26, 38] },
+  { id: 'linar',   name: 'Linecké arašídové',             tone: [36, 52] },
+  { id: 'stol',    name: 'Štoličky',                      tone: [340, 22] },
+  { id: 'orkos',   name: 'Ořechové košíčky',              tone: [28, 36] },
+  { id: 'pist',    name: 'Pistáciové bliss balls',        tone: [82, 30] },
+  { id: 'koko',    name: 'Kokosové stromečky',            tone: [40, 22] },
+  { id: 'komp',    name: 'Kompostové kuličky',            tone: [30, 24] },
 ];
 const FAMILY = ['Babička', 'Děda', 'Ondra', 'Jana', 'Petr', 'Lucka', 'Tomáš', 'Markéta', 'Honza', 'Eliška', 'Strejda Pavel', 'Teta Věra'];
 const APPEARANCES = 3; // each cookie appears 3x per voter
@@ -187,8 +244,20 @@ const $ = s => document.querySelector(s);
 // Names are typed by people, so never insert them into the page as raw HTML.
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const sameName = (a, b) => a.trim().toLocaleLowerCase('cs') === b.trim().toLocaleLowerCase('cs');
-const bg = c => `linear-gradient(135deg, hsl(${c.hue} 70% 88%), hsl(${c.hue} 55% 75%))`;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---- Pictures: real photo if we have one, otherwise a drawn star cookie on a warm background ----
+const STAR = 'M50 11 L61.2 37.6 L89.9 40 L68.1 58.9 L74.7 87 L50 72 L25.3 87 L31.9 58.9 L10.1 40 L38.8 37.6 Z';
+function starCookie([h, s]) {
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR}" fill="hsl(${h} ${s}% 90%)" stroke="hsl(${h} ${s}% 38%)" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="55" r="9" fill="#b3262d"/><circle cx="47" cy="52" r="2.5" fill="#fff" opacity=".45"/></svg>`;
+}
+const bg = ([h, s]) => `linear-gradient(160deg, hsl(${h} ${s}% 88%), hsl(${h} ${s}% 74%))`;
+function photoHTML(c) {
+  return c.photo
+    ? `<div class="photo"><img src="${c.photo}" alt=""></div>`
+    : `<div class="photo" style="background:${bg(c.tone)}">${starCookie(c.tone)}</div>`;
+}
+$('#hero').innerHTML = [[8, 42], [44, 60], [30, 40]].map(starCookie).join('');
 
 // ---- Pair schedule: every cookie appears exactly 3x, no repeated pair, no cookie twice in a row ----
 function makeSchedule() {
@@ -250,7 +319,11 @@ const fakeVoters = FAMILY.map(name => {
 // ---- State ----
 let player = '', schedule = [], step = 0, votes = [];
 
-function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); window.scrollTo(0, 0); }
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  $('.app').classList.toggle('duel', id === 's-duel');
+  window.scrollTo(0, 0);
+}
 
 // Welcome: hidden-list autocomplete
 const nameEl = $('#name'), sugEl = $('#suggest'), startEl = $('#start'), hintEl = $('#hint');
@@ -258,10 +331,10 @@ nameEl.addEventListener('input', () => {
   const v = nameEl.value.trim();
   startEl.disabled = v.length < 2;
   const lower = v.toLocaleLowerCase('cs');
-  const hits = v.length >= 2 ? FAMILY.filter(n => n.toLocaleLowerCase('cs').startsWith(lower) && n !== v) : [];
+  const hits = v.length >= 2 ? FAMILY.filter(n => n.toLocaleLowerCase('cs').startsWith(lower) && !sameName(n, v)) : [];
   sugEl.innerHTML = hits.map(h => `<button type="button">${esc(h)}</button>`).join('');
   sugEl.hidden = hits.length === 0;
-  hintEl.textContent = '';
+  hintEl.textContent = FAMILY.some(n => sameName(n, v)) ? 'Ahoj! 👋' : '';
 });
 // Enter on the keyboard starts too; tapping elsewhere closes the suggestions.
 nameEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !startEl.disabled) { sugEl.hidden = true; startEl.click(); } });
@@ -278,7 +351,7 @@ startEl.addEventListener('click', () => {
 
 // Duel
 function cardHTML(c) {
-  return `<div class="photo" style="background:${bg(c)}">${c.emoji}<span class="ph">fotka bude doplněna</span></div><div class="name">${c.name}</div>`;
+  return photoHTML(c) + (c.isNew ? '<span class="novinka">Letošní novinka</span>' : '') + `<span class="name">${esc(c.name)}</span>`;
 }
 let busy = false;
 function renderDuel() {
@@ -309,14 +382,20 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') pick($('#cardB'), $('#cardA'));
 });
 
-// Results
+// Results: top 3 as a podium with pictures, then taste twin, then places 4–14
 let mine, family;
-function renderRank(s) {
-  const medals = ['🥇', '🥈', '🥉'];
-  $('#rank').innerHTML = order(s).map((i, pos) => {
+function renderRank(s, isFamily) {
+  const o = order(s);
+  $('#podium').innerHTML = o.slice(0, 3).map((i, pos) => {
     const c = COOKIES[i];
-    return `<li><span class="pos">${medals[pos] || pos + 1}</span><span class="thumb" style="background:${bg(c)}">${c.emoji}</span><span class="nm">${c.name}</span></li>`;
+    return `<div class="pod${pos === 0 ? ' first' : ''}">${photoHTML(c)}<span class="medal m${pos + 1}">${pos + 1}</span><span class="name">${esc(c.name)}</span></div>`;
   }).join('');
+  $('#rank').innerHTML = o.slice(3).map((i, k) => {
+    const c = COOKIES[i];
+    return `<li><span class="pos">${k + 4}</span><span class="thumb">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></li>`;
+  }).join('');
+  $('#voters').hidden = !isFamily;
+  $('#voters').textContent = `Počet hlasujících: ${fakeVoters.length + 1}`;
 }
 function finish() {
   $('#bar').style.width = '100%';
@@ -326,29 +405,31 @@ function finish() {
   const others = fakeVoters.filter(v => !sameName(v.name, player));
   const sims = others.map(v => ({ name: v.name, r: spearman(mine, scores(v.votes)) })).sort((a, b) => b.r - a.r);
   const pct = r => Math.round((r + 1) * 50);
-  const top = COOKIES[order(mine)[0]].name;
-  $('#thanks').innerHTML = `Díky, ${esc(player)}! Tvůj favorit je<br><strong>${esc(top)}</strong>.`;
-  $('#twin').innerHTML = `Chutná ti skoro to samé co<div class="big">${esc(sims[0].name)}</div>shoda ${pct(sims[0].r)} %`;
-  const last = sims[sims.length - 1];
-  $('#opp').innerHTML = `🙃 Na chuť jste úplně jinde s<div class="big">${esc(last.name)}</div>shoda jen ${pct(last.r)} %`;
+  // Names always stand on their own (nominative), so Czech grammar works for any name or nickname.
+  const twin = sims[0], last = sims[sims.length - 1];
+  $('#twin').innerHTML = `<div class="lbl">Tvoje chuťové dvojče</div><div class="big">${esc(twin.name)}</div>shoda ${pct(twin.r)} %`;
+  $('#opp').innerHTML = `<div class="lbl">Tvůj chuťový protipól 🙃</div><div class="big">${esc(last.name)}</div>shoda jen ${pct(last.r)} %`;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
-  renderRank(mine); show('s-results'); snow();
+  renderRank(mine, false); show('s-results'); snow();
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  renderRank(b.dataset.tab === 'mine' ? mine : family);
+  const fam = b.dataset.tab === 'family';
+  renderRank(fam ? family : mine, fam);
 }));
-$('#again').addEventListener('click', () => { nameEl.value = ''; startEl.disabled = true; show('s-welcome'); });
+$('#again').addEventListener('click', () => { nameEl.value = ''; startEl.disabled = true; hintEl.textContent = ''; show('s-welcome'); });
 
 function snow() {
-  for (let i = 0; i < 40; i++) {
+  const colors = ['#ffffff', '#ffffff', '#e3b85a'];
+  for (let i = 0; i < 32; i++) {
     const f = document.createElement('div');
-    f.className = 'snow'; f.textContent = Math.random() < .5 ? '❄' : '✦';
+    f.className = 'snow'; f.textContent = Math.random() < .6 ? '❄' : '✦';
+    f.style.color = colors[i % colors.length];
     f.style.left = Math.random() * 100 + 'vw';
-    f.style.fontSize = 10 + Math.random() * 16 + 'px';
-    f.style.animationDuration = 3 + Math.random() * 4 + 's';
-    f.style.animationDelay = Math.random() * 2 + 's';
-    document.body.appendChild(f); setTimeout(() => f.remove(), 9000);
+    f.style.fontSize = 12 + Math.random() * 16 + 'px';
+    f.style.animationDuration = 4 + Math.random() * 4 + 's';
+    f.style.animationDelay = Math.random() * 2.5 + 's';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 10000);
   }
 }
 </script>

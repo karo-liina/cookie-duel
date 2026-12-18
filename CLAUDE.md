@@ -74,12 +74,29 @@ continue after launch.
   dependencies). Three screens: welcome/name → duels → results.
 - Works offline, **does not save votes yet**. Family ranking and taste twin use
   **fake demo voters** (`fakeVoters`), and the name list `FAMILY` is placeholder.
-- Cookie images are placeholders: colour gradient + emoji per cookie
-  ("fotka bude doplněna").
-- **Duel layout**: on phones the duel screen is exactly one screen tall
-  (`100dvh`) and the two cards split the leftover height; the photo area
-  absorbs the difference (so real photos must be cropped with `object-fit:
-  cover`). Desktop (≥700px): cards side by side with a fixed 4:3 photo.
+- Cookie images are placeholders until photos arrive: a warm gradient per
+  cookie (`tone: [hue, sat]`) + a drawn SVG star cookie with jam (`starCookie()`;
+  emoji were dropped — they mislabelled the food). Set `photo: 'photos/…'` on a
+  cookie to show a real photo instead (`photoHTML()`). `isNew: true` shows a gold
+  "Letošní novinka" badge — currently set on Makové formičkové + Ořechové rožky
+  as a **guess**; fix when the owner confirms which 3 are new.
+- **Duel layout** (reworked 2026-12-18 after an Impeccable critique): the
+  photo fills the whole card and the cookie name sits on it over a dark fade;
+  count + progress bar share one row; "nebo" is a small badge between the
+  cards; undo is a 44px link *below* the cards (thumb reach). Cards share the
+  screen height but never get flatter than ~1.8:1 (`min-height: 100cqi/1.8`);
+  if a tiny phone with big text can't fit that, the page scrolls slightly
+  instead of squashing the photo. Measured photo shapes: iPhone SE Safari
+  1.78:1, iPhone 14 Safari 1.43:1, Messenger 1.33:1, Android 1.23:1, desktop
+  4:3 side by side. **Ask the owner for photos cropped ~3:2, cookie centred**
+  (displayed with `object-fit: cover`).
+- **Results layout**: toggle → podium (top 3 with pictures, #1 large) → taste
+  twin + opposite cards → "Další místa" 4–14 compact list. Family view shows
+  "Počet hlasujících: N".
+- **Czech grammar rule**: never put a name inside a sentence (Czech declines
+  names: "Díky, Ondro", "s Luckou" — impossible for free nicknames). Names
+  always stand alone, e.g. label "Tvoje chuťové dvojče" + name on its own line.
+- Muted text is `#6b5a4c` (≥5:1 everywhere); "nebo" text `#8a6416`.
 - Visual style: cream background, Christmas red `#b3262d`, dark green
   `#2f5d3a`, gold accent, Georgia serif headings, snow animation on results.
   **Owner has not yet reviewed the prototype** — get their feedback on look,
@@ -122,10 +139,10 @@ Not yet known which 3 are new (two rows in the owner's list were flagged:
 Makové formičkové cukroví, Ořechové rožky — unconfirmed meaning).
 Open question: add a one-line description under each name (e.g. ingredients)?
 
-## ▶ Resume here (updated 2026-12-18, after step 3)
+## ▶ Resume here (updated 2026-12-18, step 4 in progress)
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
-3 Vercel ✅ · **4 phone design review ← next** · 5 photos · 6 Supabase (real votes,
+3 Vercel ✅ · **4 phone design review ← in progress** · 5 photos · 6 Supabase (real votes,
 real family ranking + twin, soft "already voted") · 7 real family names ·
 8 final phone test + owner view to see results / clear test votes.
 Check in with the owner between steps; after each step update this file, commit
@@ -141,8 +158,14 @@ and push to `main`.
   machine and it isn't needed for git-push deploys. If the new-project screen
   says "Cloning from GitHub", that's the wrong flow (makes a copy repo) — use
   vercel.com/new → GitHub → Import.
-- **Step 4 starts with:** owner opens the live link on their phone and reviews
-  look, card size and the design questions under "Current state".
+- **Step 4 so far:** Impeccable critique run (25/36; archive in
+  `.impeccable/critique/`, git-ignored). Owner chose: keep cards stacked and
+  protect the photo; fix all 5 issues. Done: photo space, results podium +
+  twin up top, grammar-safe copy, darker muted text + 44px undo, SVG
+  placeholders + "Letošní novinka" badge, background discs removed, visible
+  snow. **Next:** owner reviews the new version on their real phone; then
+  step 5 (photos). Not done yet (planned for step 6): save progress on the
+  device, short transition + tap guard between duels (double-tap risk).
 - Open questions to remind the owner of when relevant: which 3 cookies are new
   (no photo; photos by Dec 21)? one-line description under each name? keep the
   "chuťový protipól"?
