@@ -55,6 +55,9 @@ family ranking, updated live).
 
 - Christmassy and homemade; personal, non-commercial, family humour.
 - The owner is a designer and makes the visual decisions.
+- Visual foundation (owner's decision, 2026-12-18): the owner's own Christmas-tree
+  moodboard: red-and-white stripes as an accent, gloss chrome/silver (never glitter),
+  red berries, eucalyptus leaves, matte mint glass (Glassor).
 
 ## Evidence on Hand
 

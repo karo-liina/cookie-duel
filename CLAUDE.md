@@ -96,22 +96,29 @@ continue after launch.
 - **Czech grammar rule**: never put a name inside a sentence (Czech declines
   names: "Díky, Ondro", "s Luckou" — impossible for free nicknames). Names
   always stand alone, e.g. label "Tvoje chuťové dvojče" + name on its own line.
-- **Visual style (restyled 2026-12-18, owner chose it):** the old cream +
-  Georgia look read "AI-generic". Now a Czech Christmas table: frost-blue
-  paper background `#dde9f1`, Prussian-blue ink `#1c3557` for all text, muted
-  `#3f5674` (≥5:1 everywhere), **vermilion `#c8402a` only for "your choice /
-  the action"** (button, picked card rim, round "nebo" seal), ochre `#e3a234`
-  (novinka badge, gold medal), fir `#2e6a4c` (taste-twin card). A subtle
-  **cibulák** (blue onion porcelain) band runs across the top (`.rim`, inline
-  SVG tile). Cards = photo inside a white paper rim. Flat colour; the only
-  gradient is the dark fade under cookie names. Fonts are **self-hosted** in
-  `fonts/`: **Vollkorn** (headings, "nebo", medals) and **Atkinson Hyperlegible
-  Next** (everything else, made for low vision). Vollkorn defaults to old-style
-  figures ("1" looks like "I"), so `lining-nums` is forced (after any `font:`
-  shorthand). Switching Moje/Rodinné slides each cookie to its new place.
-  Owner should not get: kitsch, dark/moody, or imported Christmas (Santa,
-  reindeer, candy canes). Design notes: `PRODUCT.md` (who it is for) and
-  `DESIGN.md` (colours, fonts, rules); direction contract in
+- **Visual style (2026-12-18, owner's own Christmas-tree moodboard):** the
+  first look (cream + Georgia) read "AI-generic"; a Czech cibulák version was
+  shipped briefly, then the owner brought their tree moodboard (red-and-white
+  stripes as accent, gloss chrome/silver — never glitter, red berries,
+  eucalyptus, matte mint Glassor glass) and picked **"Eukalyptus a jeřabiny"**:
+  pale eucalyptus-grey background `#e5ece7`, deep eucalyptus ink `#24392f`
+  for text, muted `#46604f` (≥4.8:1 everywhere), **berry red `#c41f2e` only
+  for "your choice / the action"** (button, picked rim, "nebo" berry, ripe
+  berries, #1 medal), leaf `#8fae9c`, Glassor mint `#cfe6df` (taste-twin card,
+  #3 medal), chrome gradient (#2 medal). **Signature:** the duel progress is a
+  eucalyptus twig with 21 berries (`twigSVG()`); each vote ripens the next
+  berry (it pops in); the fully ripe twig crowns the results. "nebo" is a
+  glossy berry with two leaves, sized in `em` so enlarged text fits. Photo
+  cards have white porcelain rims. Fonts are **self-hosted** in `fonts/`:
+  **Brygada 1918** (headings) + **Atkinson Hyperlegible Next** (everything
+  else, made for low vision). Results rows slide to their new place when
+  switching Moje/Rodinné. No emoji as icons (drawn SVG instead). The welcome
+  screen opens with a ripe berry sprig; the #1 cookie on the podium wears a
+  red-and-white striped bow (owner's choice for the stripe accent); the
+  results celebration is small gloss-chrome stars + berries falling *behind*
+  the content. Avoid: kitsch,
+  dark/moody, Santa/reindeer/candy canes. Design notes: `PRODUCT.md` (who it
+  is for) and `DESIGN.md` (colours, fonts, rules); direction contract in
   `.impeccable/surfaces/` (git-ignored).
 - **Tested 2026-12-18** (headless Chromium via Playwright, iPhone 14 / iPhone SE
   / desktop sizes): full flow name → 21 duels → results, undo, results toggle,
@@ -175,8 +182,8 @@ and push to `main`.
   protect the photo; fix all 5 issues. Done: photo space, results podium +
   twin up top, grammar-safe copy, darker muted text + 44px undo, SVG
   placeholders + "Letošní novinka" badge, background discs removed, visible
-  snow. Then a full restyle (cibulák band, frost blue, Vollkorn + Atkinson;
-  see Visual style above). **Next:** owner reviews the new version on their real phone; then
+  snow. Then a full restyle from the owner's tree moodboard (see Visual style
+  above). **Next:** owner reviews the new version on their real phone; then
   step 5 (photos). Not done yet (planned for step 6): save progress on the
   device, short transition + tap guard between duels (double-tap risk).
 - Open questions to remind the owner of when relevant: photos by Dec 21
