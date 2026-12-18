@@ -1,0 +1,73 @@
+// Tiny test kit: a local web server, a Playwright browser, and a fake Supabase.
+// No test ever talks to the real database: every *.supabase.co request is
+// intercepted, and the votes table is answered from `state` instead.
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT ?? '/Users/karolina/.npm/_npx/bbb8a2c4738e2b0c/node_modules/playwright');
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+export async function startServer(port = 8790) {
+  const proc = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+  const url = `http://127.0.0.1:${port}/`;
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(url)).ok) break; } catch {}
+    await new Promise(r => setTimeout(r, 100));
+  }
+  return { url, stop: () => proc.kill() };
+}
+
+// state: { rows: [...ballots], down: bool }. Records POST bodies in state.posts.
+export async function fakeSupabase(page, state) {
+  state.rows ??= []; state.posts ??= [];
+  await page.route(/supabase\.co/, route => route.abort()); // anything else: never reach the real server
+  await page.route(/supabase\.co\/rest\/v1\/ballots/, async route => {
+    if (state.down) return route.abort('internetdisconnected');
+    const req = route.request();
+    if (req.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state.rows) });
+    if (req.method() === 'POST') {
+      const b = JSON.parse(req.postData());
+      state.posts.push(b);
+      if (state.rows.some(r => r.client_id === b.client_id)) return route.fulfill({ status: 409, contentType: 'application/json', body: '{"code":"23505"}' });
+      state.rows.push(b);
+      return route.fulfill({ status: 201, body: '' });
+    }
+    return route.fulfill({ status: 405, body: '' });
+  });
+}
+
+let browser;
+export async function launch({ viewport = { width: 390, height: 664 }, reducedMotion = 'no-preference', initScript, state = { down: true } } = {}) {
+  browser ??= await chromium.launch();
+  const ctx = await browser.newContext({ viewport, reducedMotion });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  if (initScript) await page.addInitScript(initScript);
+  await fakeSupabase(page, state);
+  return { ctx, page, state };
+}
+
+const tests = [];
+export const test = (name, fn) => tests.push({ name, fn });
+export function assert(cond, msg) { if (!cond) throw new Error(msg); }
+export function eq(actual, expected, msg) {
+  const a = JSON.stringify(actual), e = JSON.stringify(expected);
+  if (a !== e) throw new Error(`${msg}: expected ${e}, got ${a}`);
+}
+
+export async function run() {
+  const server = await startServer();
+  const only = process.argv[2];
+  let failed = 0;
+  for (const t of tests) {
+    if (only && !t.name.includes(only)) continue;
+    try { await t.fn(server.url); console.log('PASS', t.name); }
+    catch (e) { failed++; console.log('FAIL', t.name, '—', e.message.split('\n')[0]); }
+  }
+  await browser?.close(); server.stop();
+  console.log(failed ? `${failed} failed` : 'all passed');
+  process.exit(failed ? 1 : 0);
+}

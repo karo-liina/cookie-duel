@@ -139,6 +139,8 @@
   /* Your choice straightens up and gets a berry-red outline */
   .card.picked { rotate: 0deg; transform: scale(1.02); box-shadow: 0 0 0 4px var(--red), 0 14px 28px rgba(196,31,46,.24); }
   .card.lost { opacity: .4; }
+  .card.enter { animation: cardIn .2s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes cardIn { from { opacity: 0; translate: 0 6px; } }
   /* "nebo" is simply written between the two scraps, like a handwritten note */
   .vs { flex: none; align-self: center; margin: 4px 0 6px; padding: 2px 10px 4px; font: italic 700 23px/1.1 var(--head); color: var(--ink); }
   .undo {
@@ -221,7 +223,7 @@
           filter: drop-shadow(0 1px 2px rgba(30,52,40,.5)); }
   .snow svg { display: block; width: 100%; height: 100%; }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .screen, .twig .pop { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .screen, .twig .pop, .card.enter { animation: none; } }
 </style>
 </head>
 <body>
@@ -391,6 +393,22 @@ const fakeVoters = FAMILY.map(name => {
 
 // ---- State ----
 let player = '', schedule = [], step = 0, votes = [];
+const BALLOT_SIZE = COOKIES.length * APPEARANCES / 2; // 21
+
+// The phone remembers an unfinished ballot (cd.progress) and its finished one (cd.ballot).
+// Storage can be blocked (strict private mode): then nothing is remembered, but voting still works.
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+function saveProgress() { store.set('cd.progress', { name: player, schedule, step, votes }); }
+// Votes travel as cookie ids ("amar"), so reordering COOKIES can never scramble old ballots.
+const toWire = vs => vs.map(v => [COOKIES[v.winner].id, COOKIES[v.loser].id]);
+function fromWire(pairs) {
+  const idx = id => COOKIES.findIndex(c => c.id === id);
+  return pairs.map(([w, l]) => ({ winner: idx(w), loser: idx(l) })).filter(v => v.winner >= 0 && v.loser >= 0);
+}
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -419,21 +437,22 @@ sugEl.addEventListener('click', e => {
 });
 startEl.addEventListener('click', () => {
   player = nameEl.value.trim(); schedule = makeSchedule(); step = 0; votes = [];
-  renderDuel(); show('s-duel');
+  saveProgress(); renderDuel(); show('s-duel');
 });
 
 // Duel
 function cardHTML(c) {
   return '<span class="tape"></span>' + (c.isNew ? '<span class="novinka">Letošní novinka</span>' : '') + photoHTML(c) + `<span class="name">${esc(c.name)}</span>`;
 }
-let busy = false;
+let busy = false, readyAt = 0; // readyAt: ignore taps until the new pair has been on screen a moment
 COOKIES.forEach(c => { if (c.photo) new Image().src = c.photo; }); // load photos early so duels don't wait
 $('#hero').innerHTML = twigSVG(9, 9);
 
 function renderDuel(pop = -1) {
   const [a, b] = schedule[step];
   const A = $('#cardA'), B = $('#cardB');
-  A.className = B.className = 'card';
+  A.className = B.className = 'card enter';
+  readyAt = performance.now() + 250;
   A.innerHTML = cardHTML(COOKIES[a]); B.innerHTML = cardHTML(COOKIES[b]);
   A.style.cssText = scrap(COOKIES[a].tone); B.style.cssText = scrap(COOKIES[b].tone);
   A.dataset.i = a; B.dataset.i = b;
@@ -442,17 +461,17 @@ function renderDuel(pop = -1) {
   $('#undo').disabled = step === 0;
 }
 function pick(winEl, loseEl) {
-  if (busy) return; busy = true;
+  if (busy || performance.now() < readyAt) return; busy = true;
   winEl.classList.add('picked'); loseEl.classList.add('lost');
   votes[step] = { winner: +winEl.dataset.i, loser: +loseEl.dataset.i };
   setTimeout(() => {
     busy = false; step++;
-    if (step < schedule.length) renderDuel(step - 1); else finish();
+    if (step < schedule.length) { saveProgress(); renderDuel(step - 1); } else finish();
   }, 380);
 }
 $('#cardA').addEventListener('click', () => pick($('#cardA'), $('#cardB')));
 $('#cardB').addEventListener('click', () => pick($('#cardB'), $('#cardA')));
-$('#undo').addEventListener('click', () => { if (!busy && step > 0) { step--; votes.length = step; renderDuel(); } });
+$('#undo').addEventListener('click', () => { if (!busy && step > 0) { step--; votes.length = step; saveProgress(); renderDuel(); } });
 document.addEventListener('keydown', e => {
   if (!$('#s-duel').classList.contains('active')) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') pick($('#cardA'), $('#cardB'));
@@ -487,7 +506,12 @@ function renderRank(s, isFamily) {
   });
 }
 function finish() {
-  $('#hero2').innerHTML = twigSVG(schedule.length, schedule.length);
+  store.set('cd.ballot', { client_id: crypto.randomUUID(), name: player, votes: toWire(votes), sent: false });
+  store.del('cd.progress');
+  showResults();
+}
+function showResults() {
+  $('#hero2').innerHTML = twigSVG(BALLOT_SIZE, BALLOT_SIZE);
   mine = scores(votes);
   family = scores([...votes, ...fakeVoters.flatMap(v => v.votes)]);
   // never compare you with yourself (e.g. when your name is also in the list)
@@ -530,6 +554,20 @@ function snow() {
     document.body.appendChild(f); setTimeout(() => f.remove(), 10000);
   }
 }
+
+// ---- Start: continue where this phone left off ----
+function boot() {
+  const p = store.get('cd.progress'), b = store.get('cd.ballot');
+  if (p && Array.isArray(p.schedule) && p.schedule.length === BALLOT_SIZE && p.step < BALLOT_SIZE) {
+    ({ name: player, schedule, step, votes } = p);
+    votes = votes.slice(0, step);
+    renderDuel(); show('s-duel');
+  } else if (b && Array.isArray(b.votes)) {
+    player = b.name; votes = fromWire(b.votes);
+    showResults();
+  }
+}
+boot();
 </script>
 </body>
 </html>
