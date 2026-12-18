@@ -52,8 +52,8 @@ continue after launch.
    name that already voted is typed again ("Ondra už hlasoval, jsi to ty?").
    Accept that a second device could vote again — it's family.
 5. **Fun extras**: "chuťové dvojče" (taste twin = voter with most similar
-   personal ranking) and "chuťový protipól" (taste opposite). Owner has not yet
-   confirmed whether the taste opposite stays (might be too cheeky).
+   personal ranking) and "chuťový protipól" (taste opposite). **Both stay**
+   (owner confirmed 2026-12-18: the taste opposite is fun).
 6. Must be **dead simple for grandma** (smartphone + Facebook level). Big tap
    targets, nothing extra on screen, no navigation tabs.
 
@@ -162,7 +162,23 @@ Owner has photos of most from previous years; **3 are new** and get
 placeholders until the owner provides photos (**by Dec 21 at the latest**).
 The 3 new ones (confirmed 2026-12-18): Rozhodně-ne-linecké hvězdičky,
 Štoličky, Pařížské cinnamon latté.
-Open question: add a one-line description under each name (e.g. ingredients)?
+**No** one-line description under cookie names in the duels (owner, 2026-12-18).
+Instead, a separate **cookie atlas** feature is planned, named **"Keksář"**
+(owner's word: "keks" + -ář, like herbář/bestiář): every cookie with a
+description of how it's made and what it contains — no recipes for now.
+Opened **after voting, from the results screen** ("learn more about the
+individual cookies", e.g. to find out what that interesting flavour in the
+amaretti is). Owner picked layout **A "one long book"** (2026-12-18): one
+scrolling page with all 14 cookies (photo scrap, how it's made, ingredients),
+ordered **alphabetically**, with **filters by ingredient/characteristic tags**
+the owner will assign (e.g. nuts, alcohol, chocolate, naturally gluten-free).
+Tapping a cookie in the results jumps to its entry. Also a link to the
+Keksář on the **welcome screen**, to read up before voting. Filter use cases
+(owner): a parent checking **which cookies contain alcohol** (fine for kids /
+try with caution) — so that tag must be complete; curiosity about which are
+**naturally flourless**. **Everything is baked with gluten-free flour**, so
+no gluten filter (say it once at the top instead). Being designed
+(brainstorm in progress).
 
 ## ▶ Resume here (updated 2026-12-18, step 5 photos in progress)
 
@@ -196,8 +212,8 @@ and push to `main`.
   remaining photos (the 3 new cookies by Dec 21). Not done yet (planned for step 6): save progress on the
   device, short transition + tap guard between duels (double-tap risk).
 - Open questions to remind the owner of when relevant: photos by Dec 21
-  (the 3 new cookies have none yet)? one-line description under each name? keep the
-  "chuťový protipól"?
+  (the 3 new cookies have none yet); higher-res cut-outs (~800px). Keksář (cookie atlas):
+  design in progress (texts must come from the owner).
 
 ## Plan / next steps
 
