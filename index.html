@@ -5,166 +5,212 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Souboj cukroví 2026</title>
 <style>
+  /* Self-hosted fonts (served from /fonts, no Google request; Czech letters live in latin-ext) */
+  @font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fonts/atkinson-next-latin-ext.woff2) format("woff2"); font-weight: 400 700; font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fonts/atkinson-next-latin.woff2) format("woff2"); font-weight: 400 700; font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Vollkorn"; src: url(fonts/vollkorn-latin-ext.woff2) format("woff2"); font-weight: 700 900; font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Vollkorn"; src: url(fonts/vollkorn-latin.woff2) format("woff2"); font-weight: 700 900; font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+  /* Look: Czech Christmas table. Betlém print colours on frost-blue paper,
+     a cibulák (blue onion porcelain) rim along the top. Vermilion means only one
+     thing: your choice / the action to take. Flat colour, no gradients except the
+     dark fade under cookie names. */
   :root {
-    --cream: #fbf5ec;
+    --ground: #dde9f1;     /* frost-blue paper */
     --paper: #ffffff;
-    --red: #b3262d;
-    --red-dark: #8c1c22;
-    --green: #2f5d3a;
-    --gold: #d9a441;
-    --gold-ink: #8a6416;   /* gold dark enough for text on cream (4.9:1) */
-    --ink: #3a2a20;
-    --muted: #6b5a4c;      /* secondary text: ≥5:1 on cream, white and the toggle track */
-    --line: #eadfce;
-    --radius: 22px;
+    --ink: #1c3557;        /* Prussian blue: all text */
+    --muted: #3f5674;      /* secondary text, ≥5:1 on ground, white and the toggle track */
+    --red: #c8402a;        /* vermilion: choice + action only */
+    --red-dark: #a3321f;
+    --cobalt: #2f5aa8;     /* cibulák blue */
+    --fir: #2e6a4c;
+    --ochre: #e3a234;
+    --line: #c5d6e3;
+    --radius: 20px;
+    --head: "Vollkorn", Georgia, serif;
+    --text: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--cream);
-    color: var(--ink);
-  }
-  ::selection { background: rgba(179,38,45,.18); }
+  body { font-family: var(--text); background: var(--ground); color: var(--ink); }
+  ::selection { background: rgba(200,64,42,.22); }
   button { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* Cibulák rim: a white porcelain strip with a quiet cobalt onion-and-flower repeat */
+  .rim {
+    height: 36px; background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' viewBox='0 0 96 36'%3E%3Cg fill='%232f5aa8' opacity='.55'%3E%3Crect y='1' width='96' height='2'/%3E%3Crect y='5' width='96' height='1'/%3E%3Crect y='33' width='96' height='1'/%3E%3Cpath d='M22 9c7 4 9 11 5 17-2 3-8 3-10 0-4-6-2-13 5-17z'/%3E%3Ccircle cx='70' cy='20' r='3.2'/%3E%3Cg transform='translate(70 20)'%3E%3Cellipse cx='0' cy='-7' rx='2.2' ry='3.6'/%3E%3Cellipse cx='0' cy='7' rx='2.2' ry='3.6'/%3E%3Cellipse cx='-7' cy='0' rx='3.6' ry='2.2'/%3E%3Cellipse cx='7' cy='0' rx='3.6' ry='2.2'/%3E%3Cellipse cx='5' cy='-5' rx='2' ry='3.2' transform='rotate(45 5 -5)'/%3E%3Cellipse cx='-5' cy='5' rx='2' ry='3.2' transform='rotate(45 -5 5)'/%3E%3Cellipse cx='-5' cy='-5' rx='2' ry='3.2' transform='rotate(-45 -5 -5)'/%3E%3Cellipse cx='5' cy='5' rx='2' ry='3.2' transform='rotate(-45 5 5)'/%3E%3C/g%3E%3Cellipse cx='41' cy='17.5' rx='4' ry='1.8' transform='rotate(-30 41 17.5)'/%3E%3Cellipse cx='50' cy='24' rx='4' ry='1.8' transform='rotate(25 50 24)'/%3E%3Ccircle cx='90' cy='20' r='1.8'/%3E%3Ccircle cx='4' cy='20' r='1.8'/%3E%3C/g%3E%3Cg fill='none' stroke='%232f5aa8' stroke-width='1.5' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M29 21c6 6 12-6 19 0s9 2 12 0'/%3E%3Cpath d='M22 9V6'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 12v14M19 14c.3 4 .7 8 1.6 11.5M25 14c-.3 4-.7 8-1.6 11.5'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: round no-repeat; background-position: center;
+    box-shadow: 0 1px 2px rgba(28,53,87,.12), 0 3px 8px rgba(28,53,87,.08);
+  }
 
   .app {
-    max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
-    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    max-width: 520px; margin: 0 auto; min-height: calc(100vh - 36px); min-height: calc(100dvh - 36px);
+    padding: 14px 16px max(16px, env(safe-area-inset-bottom));
     display: flex; flex-direction: column;
   }
-  .screen { display: none; flex-direction: column; flex: 1; animation: fade .35s ease-out; }
+  .screen { display: none; flex-direction: column; flex: 1; animation: fade .35s cubic-bezier(.2,.8,.2,1); }
   .screen.active { display: flex; }
   @keyframes fade { from { opacity: .5; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  h1 { font-family: Georgia, "Times New Roman", serif; color: var(--red); font-size: 34px; line-height: 1.1; margin: 8px 0 12px; text-align: center; text-wrap: balance; }
-  h2 { font-family: Georgia, serif; color: var(--green); font-size: 22px; margin: 30px 0 12px; }
-  p.lead { font-size: 18px; line-height: 1.5; text-align: center; margin: 0 0 24px; text-wrap: pretty; }
+  h1 { font-family: var(--head); font-weight: 800; color: var(--ink); font-size: 36px; line-height: 1.08; letter-spacing: -.01em; margin: 8px 0 12px; text-align: center; text-wrap: balance; }
+  .rim.rule { height: 36px; border-radius: 10px; margin: 30px 0 -8px; box-shadow: 0 1px 2px rgba(28,53,87,.1); }
+  h2 { font-family: var(--head); font-weight: 800; color: var(--ink); font-size: 24px; margin: 32px 0 12px; }
+  p.lead { font-size: 19px; line-height: 1.5; text-align: center; margin: 0 0 24px; text-wrap: pretty; }
 
   /* Welcome */
-  .hero { display: flex; justify-content: center; align-items: flex-end; gap: 2px; margin: 28px 0 8px; }
+  .hero { display: flex; justify-content: center; align-items: flex-end; gap: 2px; margin: 24px 0 8px; }
   .hero svg { width: 56px; height: 56px; }
   .hero svg:nth-child(2) { width: 84px; height: 84px; }
-  label { font-size: 18px; font-weight: 600; display: block; margin-bottom: 8px; }
+  label { font-size: 19px; font-weight: 700; display: block; margin-bottom: 8px; }
   .field { position: relative; }
   input[type=text] {
-    width: 100%; font-size: 20px; padding: 16px 18px; border-radius: 16px;
-    border: 2px solid #e5d8c6; background: var(--paper); color: var(--ink); outline: none;
+    width: 100%; font: inherit; font-size: 20px; padding: 16px 18px; border-radius: 16px;
+    border: 2px solid #b4c8d8; background: var(--paper); color: var(--ink); outline: none; caret-color: var(--red);
   }
-  input[type=text]:focus { border-color: var(--green); }
-  input::placeholder { color: #7a6a5c; }
+  input[type=text]:focus { border-color: var(--ink); }
+  input::placeholder { color: #5a6d85; }
   .suggest {
     position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; background: var(--paper);
-    border-radius: 14px; box-shadow: 0 8px 24px rgba(60,35,15,.16); overflow: hidden; z-index: 5;
+    border-radius: 14px; box-shadow: 0 2px 4px rgba(28,53,87,.1), 0 10px 26px rgba(28,53,87,.16); overflow: hidden; z-index: 5;
   }
-  .suggest button { display: block; width: 100%; text-align: left; font-size: 18px; padding: 14px 18px; border: 0; background: none; }
-  .suggest button:active, .suggest button:hover { background: #f4ece0; }
-  .hint { color: var(--muted); font-size: 16px; margin-top: 10px; min-height: 22px; }
+  .suggest button { display: block; width: 100%; text-align: left; font-size: 19px; padding: 14px 18px; border: 0; background: none; cursor: pointer; }
+  .suggest button:active, .suggest button:hover { background: #eef4f8; }
+  .hint { color: var(--muted); font-size: 17px; margin-top: 10px; min-height: 22px; }
 
   .btn {
-    display: block; width: 100%; font-size: 20px; font-weight: 700; padding: 18px; border: 0; border-radius: 18px;
-    background: var(--red); color: #fff; margin-top: 24px; box-shadow: 0 4px 0 var(--red-dark); cursor: pointer;
+    display: block; width: 100%; font-size: 21px; font-weight: 700; padding: 18px; border: 0; border-radius: 18px;
+    background: var(--red); color: #fff; margin-top: 24px; cursor: pointer;
+    box-shadow: 0 2px 3px rgba(120,30,15,.25), 0 8px 18px rgba(200,64,42,.22); transition: transform .12s ease-out, background-color .15s;
   }
-  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-dark); }
-  .btn:disabled { background: #e7dccd; color: #8f8072; box-shadow: none; }
-  .btn.secondary { background: var(--paper); color: var(--green); box-shadow: 0 0 0 2px var(--green) inset; }
+  .btn:hover { background: var(--red-dark); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { background: #c9d7e2; color: var(--muted); box-shadow: none; cursor: default; }
+  .btn.secondary { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--ink) inset; }
+  .btn.secondary:hover { background: #eef4f8; }
 
-  /* Placeholder until a real photo exists: warm cookie-toned background + a drawn star cookie */
+  /* Placeholder until a real photo exists: flat cookie-toned colour + a drawn star cookie */
   .photo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
   .photo img { width: 100%; height: 100%; object-fit: cover; }
-  .photo svg { height: 52%; max-height: 120px; width: auto; filter: drop-shadow(0 3px 4px rgba(80,45,15,.18)); }
+  .photo svg { height: 52%; max-height: 120px; width: auto; filter: drop-shadow(0 3px 4px rgba(60,40,20,.18)); }
   .novinka {
-    position: absolute; top: 10px; left: 10px; z-index: 1; background: var(--gold); color: var(--ink);
-    font-size: 14px; font-weight: 700; padding: 5px 11px; border-radius: 99px; box-shadow: 0 2px 6px rgba(60,35,15,.18);
+    position: absolute; top: 10px; left: 10px; z-index: 1; background: var(--ochre); color: var(--ink);
+    font-size: 15px; font-weight: 700; padding: 5px 11px; border-radius: 99px; box-shadow: 0 2px 5px rgba(28,53,87,.2);
   }
-  /* Name sits on the photo over a dark fade, so the photo gets the whole card */
+  /* One name plate for every cookie: white bold name on a dark fade at the bottom of its picture */
   .name {
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; color: #fff; text-align: center;
-    font-size: 20px; font-weight: 700; line-height: 1.2; padding: 46px 14px 13px; text-wrap: balance;
+    font-size: 21px; font-weight: 700; line-height: 1.2; padding: 46px 14px 13px; text-wrap: balance;
     text-shadow: 0 1px 3px rgba(0,0,0,.35);
-    background: linear-gradient(to top, rgba(40,22,10,.8) 0%, rgba(40,22,10,.66) 40%, rgba(40,22,10,.32) 72%, rgba(40,22,10,.1) 88%, rgba(40,22,10,0) 100%);
+    background: linear-gradient(to top, rgba(16,30,52,.82) 0%, rgba(16,30,52,.66) 40%, rgba(16,30,52,.3) 72%, rgba(16,30,52,.08) 88%, rgba(16,30,52,0) 100%);
   }
 
-  /* Duel: fills the screen; the two cards share the leftover height but never get
-     flatter than ~1.8:1 (if a tiny phone with big text can't fit that, the page scrolls a bit
-     rather than squashing the photo into a strip). */
+  /* Duel: the two cards share the leftover height but never get flatter than ~1.8:1 */
   .app.duel #s-duel { flex: 1; }
   .top { display: flex; align-items: center; gap: 12px; min-height: 24px; }
-  .count { font-weight: 700; color: var(--green); font-size: 16px; white-space: nowrap; }
-  .progress { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
-  .progress > div { height: 100%; min-width: 8px; background: var(--green); border-radius: 99px; transition: width .3s ease-out; }
-  .question { font-family: Georgia, serif; font-size: 22px; text-align: center; margin: 8px 0 10px; color: var(--red); }
+  .count { font-weight: 700; color: var(--ink); font-size: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .progress { flex: 1; height: 10px; background: var(--paper); border-radius: 99px; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .progress > div { height: 100%; min-width: 10px; background: var(--ink); border-radius: 99px; transition: width .35s cubic-bezier(.2,.8,.2,1); }
+  .question { font-family: var(--head); font-weight: 800; font-size: 26px; line-height: 1.15; text-align: center; margin: 10px 0 12px; color: var(--ink); }
   .cards { display: flex; flex-direction: column; flex: 1; container-type: inline-size; }
+  /* Each card is a photo inside a white die-cut paper rim */
   .card {
     position: relative; flex: 1 1 0; min-height: 52vw; min-height: calc(100cqi / 1.8);
     width: 100%; padding: 0; overflow: hidden; cursor: pointer;
-    border-radius: var(--radius); border: 3px solid var(--paper); background: var(--paper);
-    box-shadow: 0 6px 18px rgba(80,50,20,.12); transition: transform .15s ease-out, border-color .15s, opacity .15s;
+    border-radius: var(--radius); border: 6px solid var(--paper); background: var(--paper);
+    box-shadow: 0 2px 3px rgba(28,53,87,.14), 0 10px 22px rgba(28,53,87,.12);
+    transition: transform .18s cubic-bezier(.2,.8,.2,1), border-color .15s, opacity .18s;
   }
+  .card .photo { border-radius: 14px; overflow: hidden; }
   .card:active { transform: scale(.98); }
-  .card.picked { border-color: var(--green); transform: scale(1.02); box-shadow: 0 0 0 3px rgba(47,93,58,.25), 0 8px 22px rgba(47,93,58,.25); }
+  .card.picked { border-color: var(--red); transform: scale(1.02); box-shadow: 0 3px 5px rgba(120,30,15,.2), 0 14px 28px rgba(200,64,42,.24); }
   .card.lost { opacity: .4; }
+  /* "nebo": a round vermilion seal pressed between the two cards */
   .vs {
-    position: relative; z-index: 2; flex: none; align-self: center; margin: -11px 0;
-    background: var(--cream); color: var(--gold-ink); border: 2px solid var(--gold);
-    font-size: 15px; font-weight: 800; line-height: 1; padding: 6px 14px; border-radius: 99px;
+    position: relative; z-index: 2; flex: none; align-self: center; margin: -18px 0;
+    font: 800 18px/1 var(--head); width: 3.3em; height: 3.3em; display: grid; place-items: center; border-radius: 50%;
+    background: var(--red); color: #fff; border: .22em solid var(--ground); padding-bottom: .15em;
   }
   .undo {
     flex: none; align-self: center; min-height: 44px; margin-top: 6px; padding: 0 18px;
-    border: 0; background: none; color: var(--muted); font-size: 17px; font-weight: 600; cursor: pointer;
-    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(107,90,76,.4);
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 0; background: none; color: var(--muted); font-size: 18px; font-weight: 700; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(63,86,116,.4);
   }
+  .undo svg { flex: none; }
   .undo:disabled { visibility: hidden; }
+
+  /* Short screens (e.g. iPhone SE with Safari's bars): tighten the chrome so the cards keep their space */
+  @media (max-height: 620px) {
+    .rim { height: 26px; background-size: auto 26px; }
+    .app { padding-top: 8px; min-height: calc(100vh - 26px); min-height: calc(100dvh - 26px); }
+    .question { font-size: 22px; margin: 4px 0 6px; }
+    .card { border-width: 5px; }
+    .vs { font-size: 15px; margin: -14px 0; }
+    .undo { margin-top: 0; }
+  }
 
   @media (min-width: 700px) {
     .app { max-width: 860px; padding-top: 28px; }
     .cards { flex: none; flex-direction: row; align-items: center; gap: 0; container-type: normal; }
     .card { flex: 1 1 0; min-height: 0; aspect-ratio: 4 / 3; }
-    .vs { margin: 0 -18px; }
+    .vs { margin: 0 -22px; }
     .undo { margin-top: 18px; }
   }
 
   /* Results */
   .tabs { display: flex; background: var(--line); border-radius: 14px; padding: 4px; margin: 4px 0 14px; }
-  .tabs button { flex: 1; min-height: 46px; border: 0; background: none; font-size: 16px; font-weight: 700; border-radius: 10px; color: var(--muted); cursor: pointer; }
-  .tabs button.on { background: var(--paper); color: var(--red); box-shadow: 0 2px 6px rgba(60,35,15,.1); }
+  .tabs button { flex: 1; min-height: 48px; border: 0; background: none; font-size: 17px; font-weight: 700; border-radius: 10px; color: var(--muted); cursor: pointer; }
+  .tabs button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(28,53,87,.12), 0 3px 8px rgba(28,53,87,.1); }
 
   .podium { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .pod { position: relative; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; box-shadow: 0 4px 14px rgba(80,50,20,.12); }
+  .pod { position: relative; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; border: 5px solid var(--paper); background: var(--paper);
+         box-shadow: 0 2px 3px rgba(28,53,87,.12), 0 8px 18px rgba(28,53,87,.1); }
+  .pod .photo { border-radius: 13px; overflow: hidden; }
   .pod.first { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-  .pod .name { font-size: 16px; padding: 36px 10px 10px; }
-  .pod.first .name { font-size: 22px; padding-bottom: 14px; }
+  .pod .name { font-size: 17px; padding: 36px 10px 10px; }
+  .pod.first .name { font-size: 23px; padding-bottom: 14px; }
   .pod .photo svg { height: 46%; }
   .medal {
-    position: absolute; top: 8px; left: 8px; z-index: 1; width: 34px; height: 34px; border-radius: 50%;
-    display: grid; place-items: center; font: 700 18px/1 Georgia, serif; color: var(--ink);
-    box-shadow: 0 2px 6px rgba(60,35,15,.25);
+    position: absolute; top: 8px; left: 8px; z-index: 1; width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; font: 800 19px/1 var(--head); color: var(--ink); padding-bottom: 2px;
+    box-shadow: 0 2px 5px rgba(28,53,87,.28);
   }
-  .first .medal { width: 42px; height: 42px; font-size: 22px; }
-  .m1 { background: var(--gold); } .m2 { background: #d5d7db; } .m3 { background: #d9a27a; }
+  .first .medal { width: 44px; height: 44px; font-size: 23px; }
+  .m1 { background: var(--ochre); } .m2 { background: #d3dde6; } .m3 { background: #dca57e; }
 
-  .twin { background: var(--green); color: #fff; border-radius: var(--radius); padding: 18px 20px; text-align: center; margin-top: 12px; }
-  .twin .lbl { font-size: 16px; font-weight: 600; opacity: .92; }
-  .twin .big { font-size: 30px; font-family: Georgia, serif; margin: 4px 0 2px; overflow-wrap: anywhere; }
-  .twin.opp { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--line) inset; }
+  .twin { background: var(--fir); color: #fff; border-radius: var(--radius); padding: 18px 20px; text-align: center; margin-top: 12px; font-size: 17px; }
+  .twin .lbl { font-weight: 700; }
+  .twin .big { font: 800 32px/1.15 var(--head); margin: 4px 0 2px; overflow-wrap: anywhere; }
+  .twin.opp { background: var(--paper); color: var(--ink); }
 
   .rank { list-style: none; padding: 0; margin: 0; }
-  .rank li { display: flex; align-items: center; gap: 12px; background: var(--paper); border-radius: 14px; padding: 6px 12px 6px 8px; margin-bottom: 6px; min-height: 52px; }
-  .rank .pos { width: 28px; text-align: center; font-weight: 800; font-size: 17px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .rank .thumb { position: relative; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+  .rank li { position: relative; display: flex; align-items: center; gap: 12px; background: var(--paper); border-radius: 14px; padding: 6px 12px 6px 6px; margin-bottom: 6px; min-height: 54px; }
+  .rank .pos { width: 28px; text-align: center; font: 800 19px/1 var(--head); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rank .thumb { position: relative; width: 42px; height: 42px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
   .rank .thumb svg { height: 70%; filter: none; }
-  .rank .nm { font-size: 17px; font-weight: 600; flex: 1; }
-  .note { font-size: 15px; color: var(--muted); text-align: center; margin: 10px 0 0; }
-  .demo { font-size: 14px; color: var(--muted); text-align: center; margin-top: 18px; text-wrap: balance; }
+  .rank .nm { font-size: 18px; font-weight: 700; flex: 1; }
+  .note { font-size: 16px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+  .demo { font-size: 15px; color: var(--muted); text-align: center; margin-top: 18px; text-wrap: balance; }
+
+  /* Vollkorn defaults to old-style figures (1 looks like I): use regular ones. Kept after the
+     `font:` shorthands above, which would otherwise reset it. */
+  body, h1, h2, .question, .vs, .medal, .rank .pos, .twin .big { font-variant-numeric: lining-nums tabular-nums; }
 
   .snow { position: fixed; top: -24px; pointer-events: none; z-index: 10; animation: fall linear forwards;
-          text-shadow: 0 1px 3px rgba(80,50,20,.45); }
+          filter: drop-shadow(0 1px 2px rgba(28,53,87,.5)); }
+  .snow svg { display: block; width: 100%; height: 100%; }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .snow { display: none; } .screen { animation: none; } }
 </style>
 </head>
 <body>
+<div class="rim" aria-hidden="true"></div>
 <div class="app">
 
   <!-- 1. Welcome -->
@@ -193,12 +239,13 @@
       <div class="vs" aria-hidden="true">nebo</div>
       <button class="card" id="cardB"></button>
     </div>
-    <button class="undo" id="undo">↩ Vrátit poslední volbu</button>
+    <button class="undo" id="undo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Vrátit poslední volbu</button>
   </section>
 
   <!-- 3. Results -->
   <section class="screen" id="s-results">
-    <h1>Hotovo! 🎉</h1>
+    <div class="hero" id="hero2" aria-hidden="true"></div>
+    <h1>Hotovo!</h1>
     <p class="lead" id="thanks">Díky za hlasování!</p>
     <div class="tabs">
       <button class="on" data-tab="mine">Moje pořadí</button>
@@ -208,6 +255,7 @@
     <p class="note" id="voters" hidden></p>
     <div class="twin" id="twin"></div>
     <div class="twin opp" id="opp"></div>
+    <div class="rim rule" aria-hidden="true"></div>
     <h2>Další místa</h2>
     <ol class="rank" id="rank"></ol>
     <p class="demo">Prototyp: rodinné výsledky a&nbsp;dvojče jsou zatím vymyšlená data.</p>
@@ -219,19 +267,18 @@
 <script>
 // ---- Data: this year's 14 cookies ----
 // tone = [hue, saturation] for the placeholder until a photo exists; photo = 'photos/…' once provided.
-// isNew = "Letošní novinka" badge. ⚠ Which 3 cookies are new is NOT confirmed yet —
-// the two below are only the rows the owner flagged; update when the owner confirms.
+// isNew = "Letošní novinka" badge (confirmed by the owner 2026-12-18).
 const COOKIES = [
   { id: 'vanil',   name: 'Vanilkové rohlíčky',            tone: [44, 60] },
-  { id: 'mak',     name: 'Makové formičkové cukroví',     tone: [215, 14], isNew: true },
+  { id: 'mak',     name: 'Makové formičkové cukroví',     tone: [215, 14] },
   { id: 'amar',    name: 'Amaretti',                      tone: [34, 48] },
   { id: 'pern',    name: 'Perníčky s povidlím',           tone: [22, 45] },
-  { id: 'orroz',   name: 'Ořechové rožky',                tone: [30, 40], isNew: true },
-  { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', tone: [8, 42] },
+  { id: 'orroz',   name: 'Ořechové rožky',                tone: [30, 40] },
+  { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', tone: [8, 42], isNew: true },
   { id: 'isl',     name: 'Išlské dortíčky',               tone: [16, 34] },
-  { id: 'pariz',   name: 'Pařížské cinnamon latté',       tone: [26, 38] },
+  { id: 'pariz',   name: 'Pařížské cinnamon latté',       tone: [26, 38], isNew: true },
   { id: 'linar',   name: 'Linecké arašídové',             tone: [36, 52] },
-  { id: 'stol',    name: 'Štoličky',                      tone: [340, 22] },
+  { id: 'stol',    name: 'Štoličky',                      tone: [340, 22], isNew: true },
   { id: 'orkos',   name: 'Ořechové košíčky',              tone: [28, 36] },
   { id: 'pist',    name: 'Pistáciové bliss balls',        tone: [82, 30] },
   { id: 'koko',    name: 'Kokosové stromečky',            tone: [40, 22] },
@@ -249,15 +296,15 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 // ---- Pictures: real photo if we have one, otherwise a drawn star cookie on a warm background ----
 const STAR = 'M50 11 L61.2 37.6 L89.9 40 L68.1 58.9 L74.7 87 L50 72 L25.3 87 L31.9 58.9 L10.1 40 L38.8 37.6 Z';
 function starCookie([h, s]) {
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR}" fill="hsl(${h} ${s}% 90%)" stroke="hsl(${h} ${s}% 38%)" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="55" r="9" fill="#b3262d"/><circle cx="47" cy="52" r="2.5" fill="#fff" opacity=".45"/></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR}" fill="hsl(${h} ${s}% 90%)" stroke="hsl(${h} ${s}% 38%)" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="55" r="9" fill="#a62b2b"/><circle cx="47" cy="52" r="2.5" fill="#fff" opacity=".45"/></svg>`;
 }
-const bg = ([h, s]) => `linear-gradient(160deg, hsl(${h} ${s}% 88%), hsl(${h} ${s}% 74%))`;
+const bg = ([h, s]) => `hsl(${h} ${s}% 82%)`;
 function photoHTML(c) {
   return c.photo
     ? `<div class="photo"><img src="${c.photo}" alt=""></div>`
     : `<div class="photo" style="background:${bg(c.tone)}">${starCookie(c.tone)}</div>`;
 }
-$('#hero').innerHTML = [[8, 42], [44, 60], [30, 40]].map(starCookie).join('');
+$('#hero').innerHTML = $('#hero2').innerHTML = [[8, 42], [44, 60], [30, 40]].map(starCookie).join('');
 
 // ---- Pair schedule: every cookie appears exactly 3x, no repeated pair, no cookie twice in a row ----
 function makeSchedule() {
@@ -334,7 +381,7 @@ nameEl.addEventListener('input', () => {
   const hits = v.length >= 2 ? FAMILY.filter(n => n.toLocaleLowerCase('cs').startsWith(lower) && !sameName(n, v)) : [];
   sugEl.innerHTML = hits.map(h => `<button type="button">${esc(h)}</button>`).join('');
   sugEl.hidden = hits.length === 0;
-  hintEl.textContent = FAMILY.some(n => sameName(n, v)) ? 'Ahoj! 👋' : '';
+  hintEl.textContent = FAMILY.some(n => sameName(n, v)) ? 'Ahoj!' : '';
 });
 // Enter on the keyboard starts too; tapping elsewhere closes the suggestions.
 nameEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !startEl.disabled) { sugEl.hidden = true; startEl.click(); } });
@@ -342,7 +389,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.field')) sugEl
 sugEl.addEventListener('click', e => {
   if (e.target.tagName !== 'BUTTON') return;
   nameEl.value = e.target.textContent; sugEl.hidden = true; startEl.disabled = false;
-  hintEl.textContent = 'Ahoj! 👋';
+  hintEl.textContent = 'Ahoj!';
 });
 startEl.addEventListener('click', () => {
   player = nameEl.value.trim(); schedule = makeSchedule(); step = 0; votes = [];
@@ -385,17 +432,29 @@ document.addEventListener('keydown', e => {
 // Results: top 3 as a podium with pictures, then taste twin, then places 4–14
 let mine, family;
 function renderRank(s, isFamily) {
+  // remember where each cookie sat, so switching views can slide them to their new place
+  const before = {};
+  document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => before[el.dataset.id] = el.getBoundingClientRect());
   const o = order(s);
   $('#podium').innerHTML = o.slice(0, 3).map((i, pos) => {
     const c = COOKIES[i];
-    return `<div class="pod${pos === 0 ? ' first' : ''}">${photoHTML(c)}<span class="medal m${pos + 1}">${pos + 1}</span><span class="name">${esc(c.name)}</span></div>`;
+    return `<div class="pod${pos === 0 ? ' first' : ''}" data-id="${c.id}">${photoHTML(c)}<span class="medal m${pos + 1}">${pos + 1}</span><span class="name">${esc(c.name)}</span></div>`;
   }).join('');
   $('#rank').innerHTML = o.slice(3).map((i, k) => {
     const c = COOKIES[i];
-    return `<li><span class="pos">${k + 4}</span><span class="thumb">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></li>`;
+    return `<li data-id="${c.id}"><span class="pos">${k + 4}</span><span class="thumb">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></li>`;
   }).join('');
   $('#voters').hidden = !isFamily;
   $('#voters').textContent = `Počet hlasujících: ${fakeVoters.length + 1}`;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => {
+    const was = before[el.dataset.id]; if (!was) return;
+    const now = el.getBoundingClientRect(), dx = was.left - now.left, dy = was.top - now.top;
+    if (Math.abs(dx) + Math.abs(dy) < 1) return;
+    el.style.zIndex = 3;
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+               { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => el.style.zIndex = '';
+  });
 }
 function finish() {
   $('#bar').style.width = '100%';
@@ -408,7 +467,7 @@ function finish() {
   // Names always stand on their own (nominative), so Czech grammar works for any name or nickname.
   const twin = sims[0], last = sims[sims.length - 1];
   $('#twin').innerHTML = `<div class="lbl">Tvoje chuťové dvojče</div><div class="big">${esc(twin.name)}</div>shoda ${pct(twin.r)} %`;
-  $('#opp').innerHTML = `<div class="lbl">Tvůj chuťový protipól 🙃</div><div class="big">${esc(last.name)}</div>shoda jen ${pct(last.r)} %`;
+  $('#opp').innerHTML = `<div class="lbl">Tvůj chuťový protipól</div><div class="big">${esc(last.name)}</div>shoda jen ${pct(last.r)} %`;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
   renderRank(mine, false); show('s-results'); snow();
 }
@@ -419,14 +478,15 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 }));
 $('#again').addEventListener('click', () => { nameEl.value = ''; startEl.disabled = true; hintEl.textContent = ''; show('s-welcome'); });
 
+// Celebration: drawn snowflakes and little ochre stars (same star as the cookies) drift down
+const FLAKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 3 3-3M9 20l3-3 3 3"/></g></svg>';
+const SPARK = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR}" fill="#e3a234"/></svg>`;
 function snow() {
-  const colors = ['#ffffff', '#ffffff', '#e3b85a'];
   for (let i = 0; i < 32; i++) {
     const f = document.createElement('div');
-    f.className = 'snow'; f.textContent = Math.random() < .6 ? '❄' : '✦';
-    f.style.color = colors[i % colors.length];
+    f.className = 'snow'; f.innerHTML = Math.random() < .7 ? FLAKE : SPARK;
     f.style.left = Math.random() * 100 + 'vw';
-    f.style.fontSize = 12 + Math.random() * 16 + 'px';
+    f.style.width = f.style.height = 12 + Math.random() * 14 + 'px';
     f.style.animationDuration = 4 + Math.random() * 4 + 's';
     f.style.animationDelay = Math.random() * 2.5 + 's';
     document.body.appendChild(f); setTimeout(() => f.remove(), 10000);
