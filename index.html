@@ -14,6 +14,8 @@
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Brygada 1918"; src: url(fonts/brygada-latin.woff2) format("woff2"); font-weight: 500 700; font-display: swap;
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  /* Italic only writes the word "nebo" between the duel cards (basic latin is enough) */
+  @font-face { font-family: "Brygada 1918"; src: url(fonts/brygada-italic-latin.woff2) format("woff2"); font-style: italic; font-weight: 700; font-display: swap; }
 
   /* Look: the owner's own Christmas tree (moodboard): a eucalyptus sprig with red berries on a
      pale eucalyptus-grey ground. Berry red means one thing only: your choice / the action
@@ -85,21 +87,24 @@
   .btn.secondary { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--ink) inset; }
   .btn.secondary:hover { background: #eef3ef; }
 
-  /* Placeholder until a real photo exists: flat cookie-toned colour + a drawn star cookie */
-  .photo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-  .photo img { width: 100%; height: 100%; object-fit: cover; }
-  .photo svg { height: 52%; max-height: 120px; width: auto; filter: drop-shadow(0 3px 4px rgba(60,40,20,.18)); }
+  /* Collage: every cookie is a cut-out photo on its own scrap of paper (a soft tint of the cookie's
+     colour, --scrap), stuck down with red-and-white striped washi tape and a little crooked (--tilt).
+     The tilt uses `rotate`, so `transform` stays free for tap feedback and sliding. */
+  .photo { position: relative; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 7px rgba(70,40,15,.28)); }
+  /* Placeholder until the cut-out exists: a drawn star cookie */
+  .photo svg { position: absolute; inset: 0; margin: auto; height: 62%; max-height: 130px; width: auto; aspect-ratio: 1; filter: drop-shadow(0 4px 5px rgba(70,40,15,.2)); }
+  .tape {
+    position: absolute; top: -11px; z-index: 2; width: 86px; height: 24px; pointer-events: none;
+    background: repeating-linear-gradient(-45deg, rgba(196,31,46,.92) 0 6px, rgba(255,255,255,.92) 6px 11px);
+    box-shadow: 0 1px 2px rgba(30,20,20,.15);
+  }
   .novinka {
-    position: absolute; top: 10px; left: 10px; z-index: 1; background: var(--mint); color: var(--ink);
-    font-size: 15px; font-weight: 700; padding: 5px 11px; border-radius: 99px; box-shadow: 0 2px 5px rgba(30,52,40,.2);
+    position: absolute; top: 12px; left: 12px; z-index: 1; background: var(--mint); color: var(--ink);
+    font-size: 15px; font-weight: 700; padding: 5px 11px; border-radius: 99px; box-shadow: 0 1px 3px rgba(30,52,40,.18);
   }
-  /* One name plate for every cookie: white bold name on a dark fade at the bottom of its picture */
-  .name {
-    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; color: #fff; text-align: center;
-    font-size: 21px; font-weight: 700; line-height: 1.2; padding: 46px 14px 13px; text-wrap: balance;
-    text-shadow: 0 1px 3px rgba(0,0,0,.35);
-    background: linear-gradient(to top, rgba(18,32,25,.82) 0%, rgba(18,32,25,.66) 40%, rgba(18,32,25,.3) 72%, rgba(18,32,25,.08) 88%, rgba(18,32,25,0) 100%);
-  }
+  /* The name is written on the paper under its cookie */
+  .name { flex: none; color: var(--ink); text-align: center; font-size: 21px; font-weight: 700; line-height: 1.2; padding: 8px 4px 0; text-wrap: balance; }
 
   /* Duel: the two cards share the leftover height but never get flatter than ~1.8:1 */
   .app.duel #s-duel { flex: 1; }
@@ -115,31 +120,27 @@
   .twig .hl { fill: #fff; opacity: .8; }
   .twig .pop { transform-box: fill-box; transform-origin: center; animation: pop .5s cubic-bezier(.2,.8,.2,1); }
   @keyframes pop { from { transform: scale(.3); } 60% { transform: scale(1.35); } to { transform: none; } }
-  .question { font-family: var(--head); font-weight: 700; font-size: 27px; line-height: 1.15; text-align: center; margin: 4px 0 12px; color: var(--ink); }
+  .question { font-family: var(--head); font-weight: 700; font-size: 27px; line-height: 1.15; text-align: center; margin: 4px 0 16px; color: var(--ink); }
   .cards { display: flex; flex-direction: column; flex: 1; container-type: inline-size; }
-  /* Each card is a photo inside a white porcelain rim */
+  /* Each card is a taped paper scrap: the cut-out cookie, its name written underneath */
   .card {
     position: relative; flex: 1 1 0; min-height: 52vw; min-height: calc(100cqi / 1.8);
-    width: 100%; padding: 0; overflow: hidden; cursor: pointer;
-    border-radius: var(--radius); border: 6px solid var(--paper); background: var(--paper);
-    box-shadow: 0 2px 3px rgba(30,52,40,.14), 0 10px 22px rgba(30,52,40,.12);
-    transition: transform .18s cubic-bezier(.2,.8,.2,1), border-color .15s, opacity .18s;
+    width: 100%; padding: 16px 14px 12px; cursor: pointer; display: flex; flex-direction: column;
+    border: 0; border-radius: 6px; background: var(--scrap, #f3e9d9); rotate: var(--tilt, 0deg);
+    box-shadow: 0 2px 3px rgba(30,52,40,.14), 0 10px 20px rgba(30,52,40,.12);
+    transition: transform .18s cubic-bezier(.2,.8,.2,1), rotate .25s cubic-bezier(.2,.8,.2,1), box-shadow .15s, opacity .18s;
   }
-  .card .photo { border-radius: 14px; overflow: hidden; }
+  #cardA { --tilt: -1.3deg; } #cardB { --tilt: 1.1deg; }
+  #cardA .tape { left: 50%; margin-left: -43px; transform: rotate(-3deg); }
+  #cardB .tape { right: 22px; transform: rotate(4deg); }
+  .card .photo, .card .name { width: 100%; } /* items inside a <button> don't stretch on their own */
+  .card .photo { flex: 1 1 0; min-height: 0; }
   .card:active { transform: scale(.98); }
-  .card.picked { border-color: var(--red); transform: scale(1.02); box-shadow: 0 3px 5px rgba(110,15,25,.2), 0 14px 28px rgba(196,31,46,.24); }
+  /* Your choice straightens up and gets a berry-red outline */
+  .card.picked { rotate: 0deg; transform: scale(1.02); box-shadow: 0 0 0 4px var(--red), 0 14px 28px rgba(196,31,46,.24); }
   .card.lost { opacity: .4; }
-  /* "nebo": a glossy red berry with two eucalyptus leaves, between the two cards (sized from its text) */
-  .vs {
-    position: relative; z-index: 2; flex: none; align-self: center; margin: -18px 0;
-    font: 700 18px/1 var(--head); width: 3.3em; height: 3.3em; display: grid; place-items: center; border-radius: 50%;
-    color: #fff; border: .22em solid var(--ground); padding-bottom: .1em; text-shadow: 0 1px 2px rgba(80,0,10,.45);
-    box-shadow: inset .28em .3em 0 -.18em rgba(255,255,255,.38);
-    background: radial-gradient(circle at 45% 38%, #d12a39 0, #c41f2e 45%, #8e1420 100%);
-  }
-  .vs::before, .vs::after { content: ""; position: absolute; top: -.32em; width: .9em; height: .45em; border-radius: 50%; background: var(--leaf); }
-  .vs::before { left: .35em; transform: rotate(-32deg); }
-  .vs::after { right: .35em; transform: rotate(32deg); }
+  /* "nebo" is simply written between the two scraps, like a handwritten note */
+  .vs { flex: none; align-self: center; margin: 4px 0 6px; padding: 2px 10px 4px; font: italic 700 23px/1.1 var(--head); color: var(--ink); }
   .undo {
     flex: none; align-self: center; min-height: 44px; margin-top: 6px; padding: 0 18px;
     display: inline-flex; align-items: center; gap: 6px;
@@ -152,10 +153,12 @@
   /* Short screens (e.g. iPhone SE with Safari's bars): tighten the chrome so the cards keep their space */
   @media (max-height: 620px) {
     .app { padding-top: 8px; }
-    .question { font-size: 22px; margin: 4px 0 6px; }
-    .card { border-width: 5px; }
-    .card .name { font-size: 18px; padding: 26px 10px 9px; }
-    .vs { font-size: 15px; margin: -14px 0; }
+    .question { font-size: 22px; margin: 4px 0 12px; }
+    /* the cut-out still reads at 2:1, so short screens don't have to scroll */
+    .card { padding: 13px 12px 9px; min-height: calc(100cqi / 2.05); }
+    .tape { top: -8px; height: 20px; }
+    .card .name { font-size: 18px; padding-top: 5px; }
+    .vs { font-size: 19px; margin: 2px 0 4px; }
     .undo { margin-top: 0; }
   }
 
@@ -163,7 +166,7 @@
     .app { max-width: 860px; padding-top: 28px; }
     .cards { flex: none; flex-direction: row; align-items: center; gap: 0; container-type: normal; }
     .card { flex: 1 1 0; min-height: 0; aspect-ratio: 4 / 3; }
-    .vs { margin: 0 -22px; }
+    .vs { margin: 0 10px; }
     .top, .twig, .twig.done { width: 560px; max-width: 100%; margin-left: auto; margin-right: auto; }
     .undo { margin-top: 18px; }
   }
@@ -174,14 +177,15 @@
   .tabs button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(30,52,40,.12), 0 3px 8px rgba(30,52,40,.1); }
 
   .podium { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .pod { position: relative; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; border: 5px solid var(--paper); background: var(--paper);
-         box-shadow: 0 2px 3px rgba(30,52,40,.12), 0 8px 18px rgba(30,52,40,.1); }
-  .pod .photo { border-radius: 13px; overflow: hidden; }
-  .pod.first { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-  .pod .name { font-size: 15px; line-height: 1.15; padding: 22px 8px 8px; }
-  .pod:not(.first) { aspect-ratio: 1 / 1; }
-  .pod.first .name { font-size: 23px; padding-bottom: 14px; }
-  .pod .photo svg { height: 46%; }
+  /* The podium is three paper scraps; #1 is the big one with the striped bow */
+  .pod { position: relative; display: flex; flex-direction: column; aspect-ratio: 1 / 1; padding: 12px 8px 9px; border-radius: 6px;
+         background: var(--scrap, #f3e9d9); rotate: var(--tilt, 0deg); box-shadow: 0 2px 3px rgba(30,52,40,.12), 0 8px 18px rgba(30,52,40,.1); }
+  .pod .photo { flex: 1 1 0; min-height: 0; margin-top: 18px; }
+  .pod .name { font-size: 15px; line-height: 1.15; padding-top: 6px; }
+  .pod.first { grid-column: 1 / -1; aspect-ratio: 3 / 2; --tilt: -.8deg; padding: 16px 14px 13px; }
+  .pod.first .photo { margin-top: 0; }
+  .pod.first .name { font-size: 23px; padding-top: 8px; }
+  .pod:nth-child(2) { --tilt: 1.2deg; } .pod:nth-child(3) { --tilt: -1.4deg; }
   .medal {
     position: absolute; top: 8px; left: 8px; z-index: 1; width: 36px; height: 36px; border-radius: 50%;
     display: grid; place-items: center; font: 700 19px/1 var(--head); color: var(--ink); padding-bottom: 2px;
@@ -200,15 +204,17 @@
   .rank { list-style: none; padding: 0; margin: 0; }
   .rank li { position: relative; display: flex; align-items: center; gap: 12px; background: var(--paper); border-radius: 14px; padding: 6px 12px 6px 6px; margin-bottom: 6px; min-height: 54px; }
   .rank .pos { width: 28px; text-align: center; font: 700 19px/1 var(--head); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .rank .thumb { position: relative; width: 42px; height: 42px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
-  .rank .thumb svg { height: 70%; filter: none; }
+  .rank .thumb { position: relative; width: 46px; height: 46px; border-radius: 5px; flex-shrink: 0; background: var(--scrap, #f3e9d9); }
+  .rank .thumb .photo { position: absolute; inset: 3px; }
+  .rank .thumb img { filter: drop-shadow(0 2px 2px rgba(70,40,15,.25)); }
+  .rank .thumb svg { height: 76%; filter: none; }
   .rank .nm { font-size: 18px; font-weight: 700; flex: 1; }
   .note { font-size: 16px; color: var(--muted); text-align: center; margin: 10px 0 0; }
   .demo { font-size: 15px; color: var(--muted); text-align: center; margin-top: 18px; text-wrap: balance; }
 
   /* Always regular (lining) figures in headings and medals. Kept after the `font:` shorthands
      above, which would otherwise reset it. */
-  body, h1, h2, .question, .vs, .medal, .rank .pos, .twin .big { font-variant-numeric: lining-nums tabular-nums; }
+  body, h1, h2, .question, .medal, .rank .pos, .twin .big { font-variant-numeric: lining-nums tabular-nums; }
 
   .app { position: relative; z-index: 1; }
   .snow { position: fixed; top: -24px; pointer-events: none; z-index: 0; animation: fall linear forwards;
@@ -271,15 +277,16 @@
 
 <script>
 // ---- Data: this year's 14 cookies ----
-// tone = [hue, saturation] for the placeholder until a photo exists; photo = 'photos/…' once provided.
+// tone = [hue, saturation]: tints the cookie's paper scrap (and the placeholder star).
+// photo = 'photos/…': a cut-out PNG with a transparent background (ideally ~800 px, cookie filling the frame).
 // isNew = "Letošní novinka" badge (confirmed by the owner 2026-12-18).
 const COOKIES = [
   { id: 'vanil',   name: 'Vanilkové rohlíčky',            tone: [44, 60] },
   { id: 'mak',     name: 'Makové formičkové cukroví',     tone: [215, 14] },
-  { id: 'amar',    name: 'Amaretti',                      tone: [34, 48] },
+  { id: 'amar',    name: 'Amaretti',                      tone: [34, 48], photo: 'photos/amaretti.png' },
   { id: 'pern',    name: 'Perníčky s povidlím',           tone: [22, 45] },
-  { id: 'orroz',   name: 'Ořechové rožky',                tone: [30, 40] },
-  { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', tone: [8, 42], isNew: true },
+  { id: 'orroz',   name: 'Ořechové rožky',                tone: [30, 40], photo: 'photos/orechove-rozky.png' },
+  { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', tone: [8, 42], isNew: true, photo: 'photos/hvezdicky.png' },
   { id: 'isl',     name: 'Išlské dortíčky',               tone: [16, 34] },
   { id: 'pariz',   name: 'Pařížské cinnamon latté',       tone: [26, 38], isNew: true },
   { id: 'linar',   name: 'Linecké arašídové',             tone: [36, 52] },
@@ -298,16 +305,15 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;
 const sameName = (a, b) => a.trim().toLocaleLowerCase('cs') === b.trim().toLocaleLowerCase('cs');
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// ---- Pictures: real photo if we have one, otherwise a drawn star cookie on a warm background ----
+// ---- Pictures: the cut-out photo if we have one, otherwise a drawn star cookie ----
 const STAR = 'M50 11 L61.2 37.6 L89.9 40 L68.1 58.9 L74.7 87 L50 72 L25.3 87 L31.9 58.9 L10.1 40 L38.8 37.6 Z';
 function starCookie([h, s]) {
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR}" fill="hsl(${h} ${s}% 90%)" stroke="hsl(${h} ${s}% 38%)" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="55" r="9" fill="#a62b2b"/><circle cx="47" cy="52" r="2.5" fill="#fff" opacity=".45"/></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR}" fill="hsl(${h} ${s}% 97%)" stroke="hsl(${h} ${s}% 38%)" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="55" r="9" fill="#a62b2b"/><circle cx="47" cy="52" r="2.5" fill="#fff" opacity=".45"/></svg>`;
 }
-const bg = ([h, s]) => `hsl(${h} ${s}% 82%)`;
+// Each cookie's paper scrap: a soft tint of its own colour
+const scrap = ([h, s]) => `--scrap:hsl(${h} ${Math.min(s, 55)}% 90%)`;
 function photoHTML(c) {
-  return c.photo
-    ? `<div class="photo"><img src="${c.photo}" alt=""></div>`
-    : `<div class="photo" style="background:${bg(c.tone)}">${starCookie(c.tone)}</div>`;
+  return `<div class="photo">${c.photo ? `<img src="${c.photo}" alt="">` : starCookie(c.tone)}</div>`;
 }
 
 // Progress twig: a eucalyptus sprig with one berry per duel. `done` berries are ripe (red);
@@ -418,9 +424,10 @@ startEl.addEventListener('click', () => {
 
 // Duel
 function cardHTML(c) {
-  return photoHTML(c) + (c.isNew ? '<span class="novinka">Letošní novinka</span>' : '') + `<span class="name">${esc(c.name)}</span>`;
+  return '<span class="tape"></span>' + (c.isNew ? '<span class="novinka">Letošní novinka</span>' : '') + photoHTML(c) + `<span class="name">${esc(c.name)}</span>`;
 }
 let busy = false;
+COOKIES.forEach(c => { if (c.photo) new Image().src = c.photo; }); // load photos early so duels don't wait
 $('#hero').innerHTML = twigSVG(9, 9);
 
 function renderDuel(pop = -1) {
@@ -428,6 +435,7 @@ function renderDuel(pop = -1) {
   const A = $('#cardA'), B = $('#cardB');
   A.className = B.className = 'card';
   A.innerHTML = cardHTML(COOKIES[a]); B.innerHTML = cardHTML(COOKIES[b]);
+  A.style.cssText = scrap(COOKIES[a].tone); B.style.cssText = scrap(COOKIES[b].tone);
   A.dataset.i = a; B.dataset.i = b;
   $('#count').textContent = `Souboj ${step + 1} z ${schedule.length}`;
   $('#twig').innerHTML = twigSVG(step, schedule.length, pop);
@@ -460,11 +468,11 @@ function renderRank(s, isFamily) {
   const o = order(s);
   $('#podium').innerHTML = o.slice(0, 3).map((i, pos) => {
     const c = COOKIES[i];
-    return `<div class="pod${pos === 0 ? ' first' : ''}" data-id="${c.id}">${photoHTML(c)}${pos === 0 ? BOW : ''}<span class="medal m${pos + 1}">${pos + 1}</span><span class="name">${esc(c.name)}</span></div>`;
+    return `<div class="pod${pos === 0 ? ' first' : ''}" data-id="${c.id}" style="${scrap(c.tone)}">${photoHTML(c)}${pos === 0 ? BOW : ''}<span class="medal m${pos + 1}">${pos + 1}</span><span class="name">${esc(c.name)}</span></div>`;
   }).join('');
   $('#rank').innerHTML = o.slice(3).map((i, k) => {
     const c = COOKIES[i];
-    return `<li data-id="${c.id}"><span class="pos">${k + 4}</span><span class="thumb">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></li>`;
+    return `<li data-id="${c.id}"><span class="pos">${k + 4}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></li>`;
   }).join('');
   $('#voters').hidden = !isFamily;
   $('#voters').textContent = `Počet hlasujících: ${fakeVoters.length + 1}`;

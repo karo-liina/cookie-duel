@@ -74,23 +74,29 @@ continue after launch.
   dependencies). Three screens: welcome/name → duels → results.
 - Works offline, **does not save votes yet**. Family ranking and taste twin use
   **fake demo voters** (`fakeVoters`), and the name list `FAMILY` is placeholder.
-- Cookie images are placeholders until photos arrive: a flat warm colour per
-  cookie (`tone: [hue, sat]`) + a drawn SVG star cookie with jam (`starCookie()`;
-  emoji were dropped — they mislabelled the food). Set `photo: 'photos/…'` on a
-  cookie to show a real photo instead (`photoHTML()`). `isNew: true` shows an ochre
+- **Photos are cut-outs** (PNG with a transparent background) in `photos/`, set
+  per cookie with `photo: 'photos/…'`. Done so far (2026-12-18): Amaretti
+  (`amaretti.png`), Rozhodně-ne-linecké hvězdičky (`hvezdicky.png`), Ořechové
+  rožky (`orechove-rozky.png`). The owner's first cut-outs are small
+  (≈210–325px); **ask for ~800px on the long side, cookie filling the frame**.
+  Cookies without a photo show a drawn SVG star cookie (`starCookie()`; emoji
+  were dropped — they mislabelled the food). `tone: [hue, sat]` tints each
+  cookie's paper scrap (`scrap()`). `isNew: true` shows an ochre
   "Letošní novinka" badge — set on the 3 new cookies confirmed by the owner
   (2026-12-18): Rozhodně-ne-linecké hvězdičky, Štoličky, Pařížské cinnamon latté.
-- **Duel layout** (reworked 2026-12-18 after an Impeccable critique): the
-  photo fills the whole card and the cookie name sits on it over a dark fade;
-  count + progress bar share one row; "nebo" is a small badge between the
-  cards; undo is a 44px link *below* the cards (thumb reach). Cards share the
+- **Duel layout** (collage, 2026-12-18, owner picked "Lepené lístky"): each
+  card is a paper scrap tinted from the cookie's colour, slightly crooked
+  (CSS `rotate`, so `transform` stays free), held by red/white striped washi
+  tape; the cut-out sits whole on it (`object-fit: contain`) and the name is
+  written in ink underneath (no dark scrim). Picked card straightens up and
+  gets a berry-red outline. **"nebo" is just the word in italic Brygada** —
+  the owner rejected the red berry (looked like a no-entry sign) and any
+  decoration around it. Undo is a 44px link *below* the cards (thumb reach). Cards share the
   screen height but never get flatter than ~1.8:1 (`min-height: 100cqi/1.8`);
-  if a tiny phone with big text can't fit that, the page scrolls slightly
-  instead of squashing the photo. Measured photo shapes: iPhone SE Safari
-  1.78:1, iPhone 14 Safari 1.43:1, Messenger 1.33:1, Android 1.23:1, desktop
-  4:3 side by side. **Ask the owner for photos cropped ~3:2, cookie centred**
-  (displayed with `object-fit: cover`).
-- **Results layout**: toggle → podium (top 3 with pictures, #1 large) → taste
+  2:1 on short screens (≤620px tall). Tested 2026-12-18: no page scroll on
+  iPhone SE/14, Messenger, Android or desktop, even with 130% text.
+- **Results layout**: toggle → podium (top 3 as tilted paper scraps with the
+  cut-outs, #1 large with the striped bow) → taste
   twin + opposite cards → "Další místa" 4–14 compact list. Family view shows
   "Počet hlasujících: N".
 - **Czech grammar rule**: never put a name inside a sentence (Czech declines
@@ -107,11 +113,10 @@ continue after launch.
   berries, #1 medal), leaf `#8fae9c`, Glassor mint `#cfe6df` (taste-twin card,
   #3 medal), chrome gradient (#2 medal). **Signature:** the duel progress is a
   eucalyptus twig with 21 berries (`twigSVG()`); each vote ripens the next
-  berry (it pops in); the fully ripe twig crowns the results. "nebo" is a
-  glossy berry with two leaves, sized in `em` so enlarged text fits. Photo
-  cards have white porcelain rims. Fonts are **self-hosted** in `fonts/`:
-  **Brygada 1918** (headings) + **Atkinson Hyperlegible Next** (everything
-  else, made for low vision). Results rows slide to their new place when
+  berry (it pops in); the fully ripe twig crowns the results. Cookies are
+  a paper collage (see Duel layout). Fonts are **self-hosted** in `fonts/`:
+  **Brygada 1918** (headings; an italic file only for "nebo") + **Atkinson
+  Hyperlegible Next** (everything else, made for low vision). Results rows slide to their new place when
   switching Moje/Rodinné. No emoji as icons (drawn SVG instead). The welcome
   screen opens with a ripe berry sprig; the #1 cookie on the podium wears a
   red-and-white striped bow (owner's choice for the stripe accent); the
@@ -159,10 +164,11 @@ The 3 new ones (confirmed 2026-12-18): Rozhodně-ne-linecké hvězdičky,
 Štoličky, Pařížské cinnamon latté.
 Open question: add a one-line description under each name (e.g. ingredients)?
 
-## ▶ Resume here (updated 2026-12-18, step 4 done → next: step 5 photos)
+## ▶ Resume here (updated 2026-12-18, step 5 photos in progress)
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
-3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← next** · 6 Supabase (real votes,
+3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← in progress (3 of 14 in,
+collage look built)** · 6 Supabase (real votes,
 real family ranking + twin, soft "already voted") · 7 real family names ·
 8 final phone test + owner view to see results / clear test votes.
 Check in with the owner between steps; after each step update this file, commit
@@ -185,7 +191,9 @@ and push to `main`.
   placeholders + "Letošní novinka" badge, background discs removed, visible
   snow. Then a full restyle from the owner's tree moodboard (see Visual style
   above). Owner checked it on their own phone (Samsung S24 FE): "looks nice,
-  a good base to build further on". **Next: step 5 (photos).** Not done yet (planned for step 6): save progress on the
+  a good base to build further on". **Step 5 (photos) in progress:** collage look
+  built with the first 3 cut-outs; waiting for the owner's phone check and the
+  remaining photos (the 3 new cookies by Dec 21). Not done yet (planned for step 6): save progress on the
   device, short transition + tap guard between duels (double-tap risk).
 - Open questions to remind the owner of when relevant: photos by Dec 21
   (the 3 new cookies have none yet)? one-line description under each name? keep the
