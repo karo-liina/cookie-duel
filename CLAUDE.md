@@ -128,7 +128,8 @@ continue after launch.
   names weren't centred (flex children of `<button>` weren't stretching); taste
   twin could be yourself if your name is in the list; typed names were inserted
   as raw HTML (now escaped via `esc()`); Enter key now starts; suggestions close
-  on outside tap. Not yet tested on a real iPhone/Android.
+  on outside tap. Owner checked the restyle on a Samsung S24 FE (Android) —
+  looks good; not yet checked on a real iPhone.
 - Local preview: `python3 -m http.server 8765` in the repo folder, then open
   http://127.0.0.1:8765/.
 - **Decided 2026-12-18 (owner):** keep the results screen's "Moje / Rodinné
@@ -158,10 +159,10 @@ The 3 new ones (confirmed 2026-12-18): Rozhodně-ne-linecké hvězdičky,
 Štoličky, Pařížské cinnamon latté.
 Open question: add a one-line description under each name (e.g. ingredients)?
 
-## ▶ Resume here (updated 2026-12-18, step 4 in progress)
+## ▶ Resume here (updated 2026-12-18, step 4 done → next: step 5 photos)
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
-3 Vercel ✅ · **4 phone design review ← in progress** · 5 photos · 6 Supabase (real votes,
+3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← next** · 6 Supabase (real votes,
 real family ranking + twin, soft "already voted") · 7 real family names ·
 8 final phone test + owner view to see results / clear test votes.
 Check in with the owner between steps; after each step update this file, commit
@@ -177,14 +178,14 @@ and push to `main`.
   machine and it isn't needed for git-push deploys. If the new-project screen
   says "Cloning from GitHub", that's the wrong flow (makes a copy repo) — use
   vercel.com/new → GitHub → Import.
-- **Step 4 so far:** Impeccable critique run (25/36; archive in
+- **Step 4 done (2026-12-18):** Impeccable critique run (25/36; archive in
   `.impeccable/critique/`, git-ignored). Owner chose: keep cards stacked and
   protect the photo; fix all 5 issues. Done: photo space, results podium +
   twin up top, grammar-safe copy, darker muted text + 44px undo, SVG
   placeholders + "Letošní novinka" badge, background discs removed, visible
   snow. Then a full restyle from the owner's tree moodboard (see Visual style
-  above). **Next:** owner reviews the new version on their real phone; then
-  step 5 (photos). Not done yet (planned for step 6): save progress on the
+  above). Owner checked it on their own phone (Samsung S24 FE): "looks nice,
+  a good base to build further on". **Next: step 5 (photos).** Not done yet (planned for step 6): save progress on the
   device, short transition + tap guard between duels (double-tap risk).
 - Open questions to remind the owner of when relevant: photos by Dec 21
   (the 3 new cookies have none yet)? one-line description under each name? keep the
