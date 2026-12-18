@@ -16,6 +16,10 @@ Vercel and Supabase accounts are registered on the owner's personal email.
   personal `karo-liina` account is secondary. This repo is pinned to the personal
   one via `git config credential.username karo-liina` — so pull/push here just
   work; never run `gh auth switch` for this project.
+- From Claude's shell, plain `git push`/`fetch` fails ("could not read
+  Password") because the keychain isn't reachable. Use the personal account's
+  gh token for that one command instead (no account switch):
+  `git -c credential.helper= -c credential.helper='!f() { echo username=karo-liina; echo "password=$(gh auth token --user karo-liina)"; }; f' push origin main`
 
 ## Working with the owner
 
