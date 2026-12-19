@@ -241,7 +241,7 @@
     <p class="lead">Ukážu ti vždy dvě cukroví a&nbsp;ty klepneš na to, které ti chutná víc.<br><strong>Žádné „obě jsou dobré“</strong> – musíš si vybrat!</p>
     <label for="name">Jak ti říkají?</label>
     <div class="field">
-      <input type="text" id="name" autocomplete="off" enterkeyhint="go" placeholder="Tvoje jméno">
+      <input type="text" id="name" maxlength="40" autocomplete="off" enterkeyhint="go" placeholder="Tvoje jméno">
       <div class="suggest" id="suggest" hidden></div>
     </div>
     <div class="hint" id="hint"></div>
@@ -405,10 +405,16 @@ const store = {
 function saveProgress() { store.set('cd.progress', { name: player, schedule, step, votes }); }
 // Votes travel as cookie ids ("amar"), so reordering COOKIES can never scramble old ballots.
 const toWire = vs => vs.map(v => [COOKIES[v.winner].id, COOKIES[v.loser].id]);
+// Rows come from the internet, so anything malformed is skipped instead of breaking the page.
 function fromWire(pairs) {
   const idx = id => COOKIES.findIndex(c => c.id === id);
-  return pairs.map(([w, l]) => ({ winner: idx(w), loser: idx(l) })).filter(v => v.winner >= 0 && v.loser >= 0);
+  return (Array.isArray(pairs) ? pairs : []).filter(p => Array.isArray(p) && p.length === 2)
+    .map(([w, l]) => ({ winner: idx(w), loser: idx(l) })).filter(v => v.winner >= 0 && v.loser >= 0);
 }
+const usableRow = r => !!r && typeof r.name === 'string' && fromWire(r.votes).length > 0;
+// crypto.randomUUID is missing on older phones (iOS < 15.4), so build a v4 uuid by hand there.
+const newId = () => crypto.randomUUID?.() ??
+  '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -436,8 +442,8 @@ sugEl.addEventListener('click', e => {
   nameEl.value = e.target.textContent; sugEl.hidden = true; startEl.disabled = false;
   hintEl.textContent = 'Ahoj!';
 });
-function startVoting() {
-  player = nameEl.value.trim(); schedule = makeSchedule(); step = 0; votes = [];
+function startVoting(name) {
+  player = name.slice(0, 40); schedule = makeSchedule(); step = 0; votes = [];
   saveProgress(); renderDuel(); show('s-duel');
 }
 // Soft double-vote check: if this name already voted, ask first. If the server can't answer, just start.
@@ -446,12 +452,13 @@ const votedEl = $('#voted');
 function hideVoted() { votedEl.hidden = true; startEl.hidden = false; }
 startEl.addEventListener('click', async () => {
   if (startEl.dataset.busy) return;
+  const name = nameEl.value.trim(); // the name as tapped, even if the box is edited while we check
+  if (name.length < 2) return;
   startEl.dataset.busy = 1; startEl.textContent = 'Moment…';
   const rows = await loadBallots();
   delete startEl.dataset.busy; startEl.textContent = 'Jdeme na to!';
-  const name = nameEl.value.trim();
-  votedRow = rows?.filter(r => r && typeof r.name === 'string' && Array.isArray(r.votes) && sameName(r.name, name)).pop();
-  if (!votedRow) return startVoting();
+  votedRow = rows?.filter(r => usableRow(r) && sameName(r.name, name)).pop();
+  if (!votedRow) return startVoting(name);
   sugEl.hidden = true; hintEl.textContent = '';
   votedEl.hidden = false; startEl.hidden = true;
   // close the keyboard and bring both answers into view (small phones)
@@ -482,7 +489,9 @@ $('#hero').innerHTML = twigSVG(9, 9);
 function renderDuel(pop = -1) {
   const [a, b] = schedule[step];
   const A = $('#cardA'), B = $('#cardB');
-  A.className = B.className = 'card enter';
+  A.className = B.className = 'card';
+  void A.offsetWidth; // restart the fade-in: re-adding the same class alone would not replay it
+  A.classList.add('enter'); B.classList.add('enter');
   readyAt = performance.now() + 250;
   A.innerHTML = cardHTML(COOKIES[a]); B.innerHTML = cardHTML(COOKIES[b]);
   A.style.cssText = scrap(COOKIES[a].tone); B.style.cssText = scrap(COOKIES[b].tone);
@@ -595,8 +604,8 @@ async function refreshFamily() {
   const rows = await loadBallots();
   if (!rows) { if (family === undefined) family = null; } // keep the last good family ranking if we had one
   else {
-    const others = rows.filter(r => r && Array.isArray(r.votes) && r.client_id !== myBallot?.client_id)
-                       .map(r => ({ name: String(r.name ?? ''), votes: fromWire(r.votes) }));
+    const others = rows.filter(r => usableRow(r) && r.client_id !== myBallot?.client_id)
+                       .map(r => ({ name: r.name, votes: fromWire(r.votes) }));
     family = scores([...votes, ...others.flatMap(o => o.votes)]);
     familyVoters = others.length + 1; // you count once, sent or not
     renderTwins(others);
@@ -604,7 +613,7 @@ async function refreshFamily() {
   if (famTab) renderRank(family, true);
 }
 function finish() {
-  myBallot = { client_id: crypto.randomUUID(), name: player, votes: toWire(votes), sent: false };
+  myBallot = { client_id: newId(), name: player, votes: toWire(votes), sent: false };
   store.set('cd.ballot', myBallot);
   store.del('cd.progress');
   showResults();

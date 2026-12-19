@@ -281,4 +281,68 @@ test('already-voted buttons are on screen on a small phone', async url => {
   noErrors(page);
 });
 
+// ---- Final review fixes ----
+
+test('a malformed row does not freeze the family view', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await page.goto(url);
+  const bad = { client_id: crypto.randomUUID(), name: 'Rozbité', votes: Array(21).fill(1) };
+  state.rows = [bad, { client_id: crypto.randomUUID(), name: 'Nic', votes: null }, await ballotFor(page, 'Babička')];
+  await begin(page, url); await vote(page, 21);
+  await familyTab(page);
+  await until(async () => /^Počet hlasujících: \d+$/.test(await page.textContent('#voters')), 6000, 'family loaded, not stuck on Načítám');
+  await until(() => visible(page, '#twin'), 4000, 'twin');
+  assert((await page.textContent('#twin')).includes('Babička'), 'twin is the voter with usable votes');
+  noErrors(page);
+});
+
+test('a malformed row is not offered as "Jsi to ty?"', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await page.goto(url);
+  state.rows = [{ client_id: crypto.randomUUID(), name: 'Jana', votes: Array(21).fill(1) }];
+  await page.fill('#name', 'Jana'); await page.click('#start');
+  await page.waitForSelector('#s-duel.active', { timeout: 6000 });
+  noErrors(page);
+});
+
+test('older phones without randomUUID can finish', async url => {
+  const { page } = await launch({ initScript: () => { delete Crypto.prototype.randomUUID; } });
+  await begin(page, url); await vote(page, 21);
+  eq(await active(page), 's-results', 'results shown');
+  assert(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test((await local(page, 'cd.ballot')).client_id), 'v4 uuid');
+  noErrors(page);
+});
+
+test('long names fit the database', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await begin(page, url, 'Babička a děda z Nového Města na Moravě, chalupa'); await vote(page, 21);
+  await until(() => state.posts.length === 1, 8000, 'POST');
+  assert(state.posts[0].name.length <= 40, `name length ${state.posts[0].name.length}`);
+  noErrors(page);
+});
+
+test('editing the name during the check keeps the checked name', async url => {
+  const { page, state } = await launch({ state: { down: false, delay: 600 } });
+  await page.goto(url);
+  await page.fill('#name', 'Testík'); await page.click('#start');
+  await page.fill('#name', '');
+  await page.waitForSelector('#s-duel.active', { timeout: 6000 });
+  eq((await local(page, 'cd.progress')).name, 'Testík', 'voter name');
+  noErrors(page);
+});
+
+test('every new pair fades in', async url => {
+  const { page } = await launch();
+  await begin(page, url); await vote(page, 1);
+  const running = await page.evaluate(() => new Promise(done => {
+    const c = document.querySelector('#count');
+    new MutationObserver((_, obs) => { obs.disconnect();
+      done(document.querySelector('#cardA').getAnimations().some(a => a.animationName === 'cardIn' && a.playState === 'running'));
+    }).observe(c, { childList: true, characterData: true, subtree: true });
+    document.querySelector('#cardA').click();
+  }));
+  eq(running, true, 'fade-in runs on the third pair');
+  noErrors(page);
+});
+
 run();
