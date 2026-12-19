@@ -213,6 +213,7 @@
   /* every cookie in the results is a link to its Keksář entry, but looks just like before */
   .rank a.row { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; min-height: 54px; border-radius: 14px; color: inherit; text-decoration: none; }
   a.pod { color: inherit; text-decoration: none; }
+  a.pod, .rank a.row { -webkit-touch-callout: none; } /* iPhone: no link menu on long-press */
   #toKeksar { margin-top: 20px; }
   .rank .pos { width: 28px; text-align: center; font: 700 19px/1 var(--head); color: var(--muted); font-variant-numeric: tabular-nums; }
   .rank .thumb { position: relative; width: 46px; height: 46px; border-radius: 5px; flex-shrink: 0; background: var(--scrap, #f3e9d9); }
@@ -814,6 +815,7 @@ let kxFrom = 's-welcome', kxY = 0, kxPushed = false;
 const keksarOpen = () => $('#s-keksar').classList.contains('active');
 function openKeksar(from, cookieId, push = true) {
   if (!keksarOpen()) { kxFrom = from; kxY = scrollY; }
+  document.querySelectorAll('.snow').forEach(f => f.remove()); // no celebration falling behind the book
   if (push && location.hash !== '#keksar') { history.pushState({ kx: 1 }, '', '#keksar'); kxPushed = true; }
   show('s-keksar');
   if (cookieId && $('#k-' + cookieId)?.hidden) setFilter(null); // the filter would hide the cookie you tapped
@@ -835,6 +837,8 @@ $('#toKeksar').addEventListener('click', () => openKeksar('s-results'));
   const el = e.target.closest('[data-id]'); if (!el) return;
   e.preventDefault(); openKeksar('s-results', el.dataset.id);
 }));
+// Android: a long-press on these links would open the browser's link menu ("open in new tab…")
+['#podium', '#rank'].forEach(sel => $(sel).addEventListener('contextmenu', e => { if (e.target.closest('[data-id]')) e.preventDefault(); }));
 addEventListener('popstate', () => {
   if (keksarOpen() && location.hash !== '#keksar') closeKeksar();
   else if (!keksarOpen() && location.hash === '#keksar') openKeksar($('.screen.active').id, null, false);
@@ -854,7 +858,11 @@ function boot() {
 }
 boot();
 // A shared #keksar link opens the book on top of whatever this phone would show (welcome, duel or results).
-if (location.hash === '#keksar') openKeksar($('.screen.active').id, null, false);
+// It also puts that screen into the history underneath, so the phone's back button lands there, not off the site.
+if (location.hash === '#keksar') {
+  history.replaceState(null, '', location.pathname + location.search);
+  openKeksar($('.screen.active').id);
+}
 </script>
 </body>
 </html>

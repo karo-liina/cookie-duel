@@ -255,4 +255,35 @@ test('two quick taps on Zpět stay in the app', async url => {
   noErrors(page);
 });
 
+// ---- Fine-tuning 2026-12-19: three small glitches ----
+
+test('long-press on a cookie in the results opens no link menu', async url => {
+  const { page } = await open();
+  await vote(page, url);
+  const blocked = await page.evaluate(() => ['#podium .pod', '#rank a.row'].map(sel => {
+    const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    document.querySelector(sel).dispatchEvent(ev); return ev.defaultPrevented;
+  }));
+  eq(blocked, [true, true], 'menu suppressed on podium and list');
+  noErrors(page);
+});
+
+test('phone back on a page opened from a #keksar link stays in the app', async url => {
+  const { page } = await open();
+  await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
+  await page.evaluate(() => history.back()); await page.waitForTimeout(400);
+  ok(page.url().startsWith(url), 'still on the site: ' + page.url());
+  eq(await active(page), 's-welcome', 'welcome screen');
+  eq(hash(page), '', 'hash gone');
+  noErrors(page);
+});
+
+test('a #keksar link on a phone that already voted shows no falling stars', async url => {
+  const { page } = await open();
+  await vote(page, url);
+  await page.goto('about:blank'); await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
+  eq(await page.$$eval('.snow', f => f.length), 0, 'no stars behind the book');
+  noErrors(page);
+});
+
 run();
