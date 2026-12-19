@@ -28,7 +28,7 @@ const landed = (page, id) => page.$eval(`#k-${id}`, e => {
 });
 // Pretend the owner has checked every cookie: Amaretti and Išlské dortíčky contain alcohol.
 const withTags = page => page.evaluate(() => {
-  COOKIES.forEach(c => c.tags = []); COOKIES[2].tags = ['alkohol', 'orechy']; COOKIES[6].tags = ['alkohol']; renderKeksar();
+  COOKIES.forEach(c => c.tags = []); COOKIES[2].tags = ['alkohol', 'bezmouky']; COOKIES[6].tags = ['alkohol']; renderKeksar();
 });
 
 // ---- Task 1: the screen, the welcome link, the #keksar link, back ----
@@ -45,6 +45,8 @@ test('welcome link opens Keksář with 14 alphabetical entries', async url => {
   const text = await page.textContent('#s-keksar');
   ok(text.includes('Všech 14 cukroví: jak vznikají a co v nich je.'), 'lead');
   ok(text.includes('Všechno je pečené z bezlepkové mouky.'), 'gluten line');
+  ok(text.includes('Všechno cukroví obsahuje ořechy.'), 'nuts line');
+  eq(await page.$$eval('#kxList .marks li', m => m.filter(x => x.textContent === 's ořechy').length), 0, 'no per-cookie nuts mark');
   await page.evaluate(() => { delete COOKIES.find(c => c.id === 'vanil').about; renderKeksar(); });
   ok((await page.textContent('#k-vanil')).includes('Popis brzy doplním.'), 'placeholder text when a cookie has no description');
   eq(hash(page), '#keksar', 'hash');
@@ -153,7 +155,7 @@ test('filters hidden until every cookie has tags', async url => {
   eq(await page.isVisible('#kxChips'), false, 'still hidden with one cookie unchecked');
   await withTags(page);
   eq(await page.isVisible('#kxChips'), true, 'shown once all are checked');
-  eq(await page.$$eval('.chip', c => c.map(x => x.textContent)), ['S alkoholem', 'Bez mouky', 'S ořechy', 'S čokoládou'], 'chip labels');
+  eq(await page.$$eval('.chip', c => c.map(x => x.textContent)), ['S alkoholem', 'Bez mouky', 'S čokoládou'], 'chip labels');
   noErrors(page);
 });
 
@@ -164,10 +166,10 @@ test('one filter at a time, with count; tap again shows all', async url => {
   eq(await page.textContent('#kxCount'), 'S alkoholem: 2 ze 14', 'count line');
   eq(await page.$$eval('#kxList article:not([hidden])', a => a.map(x => x.id)), ['k-amar', 'k-isl'], 'shown');
   eq(await page.getAttribute('.chip[data-tag=alkohol]', 'aria-pressed'), 'true', 'pressed');
-  await page.click('.chip[data-tag=orechy]');
-  eq(await page.$$eval('.chip[aria-pressed=true]', c => c.map(x => x.dataset.tag)), ['orechy'], 'only one on');
-  eq(await page.textContent('#kxCount'), 'S ořechy: 1 ze 14', 'count line 2');
-  await page.click('.chip[data-tag=orechy]');
+  await page.click('.chip[data-tag=bezmouky]');
+  eq(await page.$$eval('.chip[aria-pressed=true]', c => c.map(x => x.dataset.tag)), ['bezmouky'], 'only one on');
+  eq(await page.textContent('#kxCount'), 'Bez mouky: 1 ze 14', 'count line 2');
+  await page.click('.chip[data-tag=bezmouky]');
   eq(await page.$$eval('#kxList article:not([hidden])', a => a.length), 14, 'all back');
   eq(await page.isVisible('#kxCount'), false, 'count hidden');
   noErrors(page);
@@ -185,7 +187,7 @@ test('active chip is berry red with white text', async url => {
 test('marks show on the entry', async url => {
   const { page } = await open();
   await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
-  eq(await page.$$eval('#k-amar .marks li', m => m.map(x => x.textContent)), ['obsahuje alkohol', 's ořechy'], 'amaretti marks');
+  eq(await page.$$eval('#k-amar .marks li', m => m.map(x => x.textContent)), ['obsahuje alkohol', 'bez mouky'], 'amaretti marks');
   eq(await page.$$eval('#k-vanil .marks li', m => m.length), 0, 'no marks');
   noErrors(page);
 });
@@ -194,7 +196,7 @@ test('chips are at least 44px tall', async url => {
   const { page } = await open();
   await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
   const hs = await page.$$eval('.chip', c => c.map(x => x.getBoundingClientRect().height));
-  ok(hs.length === 4 && hs.every(h => Math.round(h) >= 44), 'heights ' + hs);
+  ok(hs.length === 3 && hs.every(h => Math.round(h) >= 44), 'heights ' + hs);
   noErrors(page);
 });
 
@@ -220,7 +222,7 @@ test('375×548 with 130% text and a long entry: no sideways scroll', async url =
   await page.evaluate(() => {
     COOKIES[5].about = 'Dlouhý popis '.repeat(30) + 'Nejdelšíslovonasvětěbezmezerkterésemusízalomit';
     COOKIES[5].ingredients = ['bezlepková mouka', 'máslo', 'moučkový cukr', 'vanilkový cukr', 'rybízová marmeláda', 'mandle'];
-    COOKIES.forEach(c => c.tags ??= []); COOKIES[5].tags = ['alkohol', 'bezmouky', 'orechy', 'cokolada']; renderKeksar();
+    COOKIES.forEach(c => c.tags ??= []); COOKIES[5].tags = ['alkohol', 'bezmouky', 'cokolada']; renderKeksar();
   });
   await page.click('text=Listovat Keksářem');
   await page.addStyleTag({ content: 'html{font-size:130%} #s-keksar *{font-size:1.3em !important}' });

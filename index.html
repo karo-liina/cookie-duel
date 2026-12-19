@@ -327,7 +327,7 @@
     <button class="undo" id="kxBack"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Zpět</button>
     <h1>Keksář</h1>
     <p class="lead" id="kxLead"></p>
-    <p class="kxNote">Všechno je pečené z bezlepkové mouky.</p>
+    <p class="kxNote">Všechno je pečené z bezlepkové mouky.<br>Všechno cukroví obsahuje ořechy.</p>
     <div class="chips" id="kxChips" role="group" aria-label="Ukázat jen cukroví" hidden></div>
     <p class="note" id="kxCount" hidden></p>
     <div id="kxList"></div>
@@ -343,67 +343,67 @@
 // isNew = "Letošní novinka" badge (confirmed by the owner 2026-12-18).
 // Keksář (cookie book), all optional, texts from the owner:
 //   about = how they're made (1–2 sentences in the owner's words; name the alcohol, no extra 'how much' sentence),
-//   ingredients = ['máslo', …] (shown as pills), tags = keys of TAGS below, e.g. ['alkohol', 'orechy'].
+//   ingredients = ['máslo', …] (shown as pills), tags = keys of TAGS below, e.g. ['alkohol', 'cokolada'].
 //   tags: [] means "checked, no marks". The filters only appear once EVERY cookie has a tags list.
-//   Owner's rules (2026-12-19): peanuts count as nuts; 'cokolada' only for real chocolate (cocoa alone doesn't count);
+//   Owner's rules (2026-12-19): no nuts mark (every cookie has nuts: one line at the top says so); 'cokolada' only for real chocolate (cocoa alone doesn't count);
 //   any alcohol at all gets 'alkohol'; ingredient lists skip non-flavour bits (xanthan, salt, water, raising agents, cocoa butter).
 const COOKIES = [
   { id: 'vanil',   name: 'Vanilkové rohlíčky',            tone: [44, 60],
     about: 'Vídeňské vanilkové rohlíčky z křehkého máslového těsta, jemně mletých mandlí a bourbonské vanilky, obalené ve vanilkovém cukru.',
     ingredients: ['mouka', 'máslo', 'mandle', 'vanilkový cukr', 'vanilka', 'citronová kůra'],
-    tags: ['orechy'] },
+    tags: [] },
   { id: 'mak',     name: 'Makové formičkové cukroví',     tone: [215, 14],
     about: 'Cukroví z formiček s mletým mákem a mandlemi, zdobené polevou z citronu a domácí griotky a kouskem mrazem sušené višně.',
     ingredients: ['mouka', 'máslo', 'mák', 'mandle', 'cukr', 'bílky', 'citronová šťáva', 'domácí griotka', 'mrazem sušené višně'],
-    tags: ['orechy', 'alkohol'] },
+    tags: ['alkohol'] },
   { id: 'amar',    name: 'Amaretti',                      tone: [34, 48], photo: 'photos/amaretti.png',
     about: 'Cukroví z mandlové hmoty ochucené mandlovým likérem amaretto, pomerančovou kůrou a vodou z pomerančových květů, obalené v mandlových lupíncích.',
     ingredients: ['mandle', 'cukr', 'bílky', 'med', 'amaretto', 'pomerančová kůra', 'citronová kůra', 'voda z pomerančových květů', 'mandlové lupínky'],
-    tags: ['bezmouky', 'orechy', 'alkohol'] },
+    tags: ['bezmouky', 'alkohol'] },
   { id: 'pern',    name: 'Perníčky s povidlím',           tone: [22, 45],
     about: 'Perníčková prasátka slepovaná domácím povidlím, máčená v polevě z hořké čokolády a zdobená zlatým prachem.',
     ingredients: ['mouka', 'mandle', 'med', 'cukr', 'máslo', 'vejce', 'perníkové koření', 'rum', 'domácí povidla', 'hořká čokoláda', 'zlatý prach'],
-    tags: ['orechy', 'alkohol', 'cokolada'] },
+    tags: ['alkohol', 'cokolada'] },
   { id: 'orroz',   name: 'Ořechové rožky',                tone: [30, 40], photo: 'photos/orechove-rozky.png',
     about: 'Variace na tradiční německé „nussecken“, máslová sušenka s vrstvou karamelizovaných sekaných lískových oříšků, máčená v hořké čokoládě.',
     ingredients: ['mouka', 'lískové ořechy', 'máslo', 'cukr', 'vejce', 'meruňková marmeláda', 'třtinový cukr', 'med', 'hořká čokoláda'],
-    tags: ['orechy', 'cokolada'] },
+    tags: ['cokolada'] },
   { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', tone: [8, 42], isNew: true, photo: 'photos/hvezdicky.png',
     about: 'Sušenky ochucené citronovou kůrou slepované ovocným džemem, zdobené bílou čokoládou a drcenými plátky pražených mandlí.',
     ingredients: ['mouka', 'máslo', 'cukr', 'žloutky', 'vanilka', 'citronová kůra', 'ovocný džem', 'bílá čokoláda', 'pražené mandle'],
-    tags: ['orechy', 'cokolada'] },
+    tags: ['cokolada'] },
   { id: 'isl',     name: 'Išlské dortíčky',               tone: [16, 34],
     about: 'Kakaová kolečka plněná směsí mletých vlašských ořechů, domácího meruňkového džemu a karibského rumu, polévaná hořkou čokoládou.',
     ingredients: ['mouka', 'máslo', 'kakao', 'cukr', 'mandle', 'skořice', 'vanilka', 'citronová kůra', 'vlašské ořechy', 'domácí meruňkový džem', 'karibský rum', 'hořká čokoláda'],
-    tags: ['orechy', 'alkohol', 'cokolada'] },
+    tags: ['alkohol', 'cokolada'] },
   { id: 'pariz',   name: 'Pařížské cinnamon latté',       tone: [26, 38], isNew: true,
     about: 'Mandlová sněhová pusinka s krémem z bílé čokolády, skořice a espressa, máčená v tmavé mléčné čokoládě.',
     ingredients: ['bílky', 'cukr', 'mandle', 'skořice', 'bílá čokoláda', 'smetana', 'máslo', 'espresso', 'tmavá mléčná čokoláda', 'cukrové perly'],
-    tags: ['bezmouky', 'orechy', 'cokolada'] },
+    tags: ['bezmouky', 'cokolada'] },
   { id: 'linar',   name: 'Linecké arašídové',             tone: [36, 52],
     about: 'Linecké oválky slepované arašídovou ganache a malinovým džemem, zdobené karamelovou čokoládou Callebaut Gold a sekanými arašídy.',
     ingredients: ['mouka', 'máslo', 'cukr', 'vejce', 'bílá čokoláda', 'smetana', 'arašídové máslo', 'malinový džem', 'karamelová čokoláda Callebaut Gold', 'sekané arašídy'],
-    tags: ['orechy', 'cokolada'] },
+    tags: ['cokolada'] },
   { id: 'stol',    name: 'Štoličky',                      tone: [340, 22], isNew: true,
     about: 'Mini vánoční štoly s kandovanou pomerančovou kůrou, sušenými meruňkami, brusinkami, dřišťálky a datlemi Medjool, macerovanými v ovocném punči z Martiniku.',
     ingredients: ['mouka', 'tvaroh', 'máslo', 'vejce', 'mandle', 'cukr', 'kandovaná pomerančová kůra', 'sušené meruňky', 'brusinky', 'dřišťál', 'datle Medjool', 'rumový punč z Martiniku', 'kardamom', 'muškátový oříšek', 'hřebíček', 'anýz', 'vanilka', 'moučkový cukr'],
-    tags: ['orechy', 'alkohol'] },
+    tags: ['alkohol'] },
   { id: 'orkos',   name: 'Ořechové košíčky',              tone: [28, 36],
     about: 'Košíčky z hořké čokolády s náplní z mletých vlašských ořechů ochucených pomerančovou kůrou a pomerančovým likérem Grand Marnier.',
     ingredients: ['hořká čokoláda', 'vlašské ořechy', 'cukr', 'mléko', 'máslo', 'pomerančová kůra', 'Grand Marnier', 'bílá čokoláda'],
-    tags: ['bezmouky', 'orechy', 'alkohol', 'cokolada'] },
+    tags: ['bezmouky', 'alkohol', 'cokolada'] },
   { id: 'pist',    name: 'Pistáciové bliss balls',        tone: [82, 30],
     about: 'Datlové kuličky s kardamomem a růžovou vodou, plněné pastou z mletých pistácií.',
     ingredients: ['datle', 'mandle', 'mandlové máslo', 'kakao', 'kardamom', 'růžová voda', 'pistáciová pasta', 'pistácie', 'sušené růže'],
-    tags: ['bezmouky', 'orechy'] },
+    tags: ['bezmouky'] },
   { id: 'koko',    name: 'Kokosové stromečky',            tone: [40, 22],
     about: 'Kokosové stromečky s kakaovou sušenkou, plněné ganache z hořké čokolády, máčené v bílé čokoládě a zdobené strouhaným kokosem.',
     ingredients: ['mouka', 'máslo', 'cukr', 'žloutky', 'kakao', 'mandle', 'strouhaný kokos', 'kokosové mléko', 'bílý rum', 'hořká čokoláda', 'smetana', 'bílá čokoláda'],
-    tags: ['orechy', 'alkohol', 'cokolada'] },
+    tags: ['alkohol', 'cokolada'] },
   { id: 'komp',    name: 'Kompostové kuličky',            tone: [30, 24],
     about: 'Kuličky z drcených sušenkových korpusů, kakaa, kakaového likéru a bourbonu, obalené v mrazem sušených jahodách.',
     ingredients: ['drcené sušenkové korpusy (zbytky ostatního cukroví)', 'máslo', 'marmeláda', 'kakao', 'kakaový likér', 'bourbon', 'mrazem sušené jahody'],
-    tags: ['orechy', 'alkohol'] },
+    tags: ['alkohol'] },
 ];
 const FAMILY = ['Babička', 'Děda', 'Ondra', 'Jana', 'Petr', 'Lucka', 'Tomáš', 'Markéta', 'Honza', 'Eliška', 'Strejda Pavel', 'Teta Věra'];
 const APPEARANCES = 3; // each cookie appears 3x per voter
@@ -766,7 +766,6 @@ function snow() {
 const TAGS = [
   { key: 'alkohol',  chip: 'S alkoholem', mark: 'obsahuje alkohol' },
   { key: 'bezmouky', chip: 'Bez mouky',   mark: 'bez mouky' },
-  { key: 'orechy',   chip: 'S ořechy',    mark: 's ořechy' },
   { key: 'cokolada', chip: 'S čokoládou', mark: 's čokoládou' },
 ];
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
