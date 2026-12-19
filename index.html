@@ -342,13 +342,24 @@
 // photo = 'photos/…': a cut-out PNG with a transparent background (ideally ~800 px, cookie filling the frame).
 // isNew = "Letošní novinka" badge (confirmed by the owner 2026-12-18).
 // Keksář (cookie book), all optional, texts from the owner:
-//   about = how they're made (2–4 sentences; for alcohol say how much),
+//   about = how they're made (1–2 sentences in the owner's words; name the alcohol, no extra 'how much' sentence),
 //   ingredients = ['máslo', …] (shown as pills), tags = keys of TAGS below, e.g. ['alkohol', 'orechy'].
 //   tags: [] means "checked, no marks". The filters only appear once EVERY cookie has a tags list.
+//   Owner's rules (2026-12-19): peanuts count as nuts; 'cokolada' only for real chocolate (cocoa alone doesn't count);
+//   any alcohol at all gets 'alkohol'; ingredient lists skip non-flavour bits (xanthan, salt, water, raising agents, cocoa butter).
 const COOKIES = [
-  { id: 'vanil',   name: 'Vanilkové rohlíčky',            tone: [44, 60] },
-  { id: 'mak',     name: 'Makové formičkové cukroví',     tone: [215, 14] },
-  { id: 'amar',    name: 'Amaretti',                      tone: [34, 48], photo: 'photos/amaretti.png' },
+  { id: 'vanil',   name: 'Vanilkové rohlíčky',            tone: [44, 60],
+    about: 'Vídeňské vanilkové rohlíčky z křehkého máslového těsta, jemně mletých mandlí a bourbonské vanilky, obalené ve vanilkovém cukru.',
+    ingredients: ['mouka', 'máslo', 'mandle', 'vanilkový cukr', 'vanilka', 'citronová kůra'],
+    tags: ['orechy'] },
+  { id: 'mak',     name: 'Makové formičkové cukroví',     tone: [215, 14],
+    about: 'Cukroví z formiček s mletým mákem a mandlemi, zdobené polevou z citronu a domácí griotky a kouskem mrazem sušené višně.',
+    ingredients: ['mouka', 'máslo', 'mák', 'mandle', 'cukr', 'bílky', 'citronová šťáva', 'domácí griotka', 'mrazem sušené višně'],
+    tags: ['orechy', 'alkohol'] },
+  { id: 'amar',    name: 'Amaretti',                      tone: [34, 48], photo: 'photos/amaretti.png',
+    about: 'Cukroví z mandlové hmoty ochucené mandlovým likérem amaretto, pomerančovou kůrou a vodou z pomerančových květů, obalené v mandlových lupíncích.',
+    ingredients: ['mandle', 'cukr', 'bílky', 'med', 'amaretto', 'pomerančová kůra', 'citronová kůra', 'voda z pomerančových květů', 'mandlové lupínky'],
+    tags: ['bezmouky', 'orechy', 'alkohol'] },
   { id: 'pern',    name: 'Perníčky s povidlím',           tone: [22, 45] },
   { id: 'orroz',   name: 'Ořechové rožky',                tone: [30, 40], photo: 'photos/orechove-rozky.png' },
   { id: 'hvezd',   name: 'Rozhodně-ne-linecké hvězdičky', tone: [8, 42], isNew: true, photo: 'photos/hvezdicky.png' },

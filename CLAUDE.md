@@ -96,9 +96,15 @@ continue after launch.
   where you came from. Entries are alphabetical (a sorted *copy* — never
   reorder `COOKIES` itself while voting is live, saved progress depends on it).
   **Texts come from the owner**, per cookie in `COOKIES`: `about` (how it's
-  made, 2–4 sentences; for alcohol say how much), `ingredients: [...]`,
+  made, 1–2 sentences in the owner's own words; naming the alcohol is enough,
+  the owner finds an extra "how much" sentence redundant), `ingredients: [...]`,
   `tags: [...]` from `TAGS` (`alkohol`, `bezmouky`, `orechy`, `cokolada`;
-  `[]` = checked, no marks). Missing text shows "Popis brzy doplním." The
+  `[]` = checked, no marks). Owner's rules (2026-12-19): peanuts count as
+  nuts; `cokolada` only for real chocolate, not cocoa; any alcohol at all gets
+  marked; ingredient lists skip xanthan, salt, water, raising agents, cocoa
+  butter. Ingredients come from the owner's `Cukroví (1).xlsx` (Downloads),
+  tab "Suroviny 2026"; the description is asked one cookie at a time in chat.
+  Missing text shows "Popis brzy doplním." The
   filter chips stay **hidden until every cookie has `tags`** (so an alcohol
   cookie can never go unmarked). Tests: `node tests/keksar.test.mjs`.
 - **Clearing test votes:** Supabase dashboard → Table Editor → `ballots` →

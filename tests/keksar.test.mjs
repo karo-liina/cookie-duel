@@ -45,7 +45,8 @@ test('welcome link opens Keksář with 14 alphabetical entries', async url => {
   const text = await page.textContent('#s-keksar');
   ok(text.includes('Všech 14 cukroví: jak vznikají a co v nich je.'), 'lead');
   ok(text.includes('Všechno je pečené z bezlepkové mouky.'), 'gluten line');
-  ok((await page.textContent('#k-vanil')).includes('Popis brzy doplním.'), 'placeholder text');
+  await page.evaluate(() => { delete COOKIES.find(c => c.id === 'vanil').about; renderKeksar(); });
+  ok((await page.textContent('#k-vanil')).includes('Popis brzy doplním.'), 'placeholder text when a cookie has no description');
   eq(hash(page), '#keksar', 'hash');
   noErrors(page);
 });
@@ -148,7 +149,7 @@ test('filters hidden until every cookie has tags', async url => {
   const { page } = await open();
   await page.goto(url); await page.click('text=Listovat Keksářem');
   eq(await page.isVisible('#kxChips'), false, 'chips hidden');
-  await page.evaluate(() => { COOKIES.forEach((c, i) => { if (i) c.tags = []; }); renderKeksar(); });
+  await page.evaluate(() => { COOKIES.forEach((c, i) => { if (i) c.tags = []; else delete c.tags; }); renderKeksar(); });
   eq(await page.isVisible('#kxChips'), false, 'still hidden with one cookie unchecked');
   await withTags(page);
   eq(await page.isVisible('#kxChips'), true, 'shown once all are checked');
