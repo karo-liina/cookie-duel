@@ -44,7 +44,8 @@ exact tie, which today is settled silently by the order of `COOKIES`
 
 - No change to the first 21 duels (schedule, look, count "Souboj X z 21").
 - No "both are good" or skip, in the Finále either.
-- No extra duels for the family ranking (the family already gets enough).
+- No extra duels asked *for the family ranking's sake* (it is already solid
+  with 21; the Finále's duels still count toward it, see Results).
 - No tie-break duel (ties are shown, not resolved).
 
 ## Must not happen
@@ -138,7 +139,24 @@ valid).
   shown the same way.
 - If two cookies share 1st place, both show medal 1. The striped bow stays on
   the first scrap only (builder's call on anything finer).
-- Taste twin and opposite use all of each voter's duels, Finále included.
+- **Your own picks come first (Claude's call, after the builder check).** The
+  score alone could put B above A right after the voter picked A over B (it
+  happened in about 1 ballot in 100–200 in the simulation). The personal
+  ranking therefore respects every pick that is unambiguous, directly or
+  through a chain of wins (A beat B, B beat C → A above C). The score only
+  orders cookies the picks don't decide, and contradicting picks (cycles)
+  are left to the score. In practice: repeatedly take the highest-scored
+  cookie that no remaining cookie is unambiguously above. A shared place
+  needs equal scores **and** no pick between the two. This changes nothing
+  in the accuracy figures; it only removes "but I just chose A!". The family
+  ranking stays plain score order (many people's picks contradict each other).
+- **Finále duels count everywhere (Claude's call, after the builder check):**
+  personal ranking, family ranking, taste twin and opposite. In the
+  simulation (12 voters), counting them lifted the family's true favourite
+  from 78 % to 86 % first. Weighing stays fair because every voter gets a
+  Finále, and the scoring copes with duels picked from earlier answers. Only
+  test ballots exist with 21 duels, and those are cleared before launch.
+  (The raw duels are stored, so this can change later.)
 
 ## Approaches considered
 

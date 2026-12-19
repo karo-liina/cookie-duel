@@ -43,7 +43,7 @@ test('welcome link opens Keksář with 14 alphabetical entries', async url => {
     'Perníčky s povidlím', 'Pistáciové bliss balls', 'Rozhodně-ne-linecké hvězdičky', 'Štoličky', 'Vanilkové rohlíčky'], 'order');
   eq(await page.textContent('#s-keksar h1'), 'Keksář', 'title');
   const text = await page.textContent('#s-keksar');
-  ok(text.includes('Všech 14 cukroví: jak vznikají a co v nich je.'), 'lead');
+  eq(await page.textContent('#kxLead'), 'Všech 14 druhů cukroví napečených na Vánoce 2026', 'lead');
   ok(text.includes('Všechno je pečené z bezlepkové mouky.'), 'gluten line');
   ok(text.includes('Všechno cukroví obsahuje ořechy.'), 'nuts line');
   eq(await page.$$eval('#kxList .marks li', m => m.filter(x => x.textContent === 's ořechy').length), 0, 'no per-cookie nuts mark');
@@ -283,6 +283,29 @@ test('a #keksar link on a phone that already voted shows no falling stars', asyn
   await vote(page, url);
   await page.goto('about:blank'); await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
   eq(await page.$$eval('.snow', f => f.length), 0, 'no stars behind the book');
+  noErrors(page);
+});
+
+// ---- Fine-tuning 2026-12-19: a more compact book ----
+
+test('compact entries: photo beside the text, ingredients as plain text', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('text=Listovat Keksářem');
+  const g = await page.$eval('#k-amar', a => {
+    const r = sel => a.querySelector(sel).getBoundingClientRect();
+    const ph = r('.kscrap'), h = r('h3');
+    return { beside: ph.right < h.left && h.top < ph.bottom, height: a.getBoundingClientRect().height };
+  });
+  eq(g.beside, true, 'name sits to the right of the photo');
+  const ing = await page.$eval('#k-amar .ing', e => ({ text: e.textContent.replace(/\s+/g, ' ').trim(), pills: e.querySelectorAll('li').length,
+    bg: getComputedStyle(e).backgroundColor }));
+  ok(ing.text.startsWith('Složení: mandle, cukr, bílky'), 'plain list: ' + ing.text);
+  eq(ing.pills, 0, 'no ingredient pills that look like filters');
+  eq(ing.bg, 'rgba(0, 0, 0, 0)', 'no background');
+  // the whole book: about two entries per phone screen (the old layout was ~650px an entry)
+  const avg = await page.$$eval('#kxList .kx', a => a.reduce((s, e) => s + e.getBoundingClientRect().height, 0) / a.length);
+  ok(avg <= 380, 'average entry height ' + Math.round(avg));
+  eq(await page.$$eval('#k-stol .marks li', m => m.map(x => x.textContent)), ['Letošní novinka', 'obsahuje alkohol'], 'novinka sits with the marks');
   noErrors(page);
 });
 

@@ -226,22 +226,26 @@
   #kxBack { align-self: flex-start; margin: 0 0 4px -14px; padding: 0 14px; }
   .kxNote { font-size: 17px; color: var(--muted); text-align: center; margin: -12px 0 8px; text-wrap: balance; }
   #kxLead { text-wrap: balance; }
-  .kx { margin-top: 44px; scroll-margin-top: 28px; }
+  /* One entry = photo scrap on the left, name + marks + description beside it, ingredients underneath.
+     Compact on purpose: scrolling and the filters are the only navigation here. */
+  .kx { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px; align-items: start;
+        padding: 26px 0 24px; border-top: 1px solid rgba(36, 57, 47, .14); scroll-margin-top: 8px; }
+  #kxList { margin-top: 22px; }
   .kscrap {
-    position: relative; aspect-ratio: 16 / 10; padding: 18px 16px 14px; border-radius: 6px;
+    position: relative; aspect-ratio: 1; padding: 8px; margin-top: 6px; border-radius: 5px;
     background: var(--scrap, #f3e9d9); rotate: var(--tilt, 0deg); display: flex;
-    box-shadow: 0 2px 3px rgba(30,52,40,.14), 0 10px 20px rgba(30,52,40,.12);
+    box-shadow: 0 1px 2px rgba(30,52,40,.14), 0 6px 12px rgba(30,52,40,.11);
   }
   .kscrap .photo { flex: 1; }
-  .kscrap .tape { left: 50%; margin-left: -43px; transform: rotate(-3deg); }
-  .kx:nth-child(even) .kscrap .tape { left: auto; right: 22px; margin: 0; transform: rotate(4deg); }
-  .kx h3 { font: 700 26px/1.15 var(--head); margin: 20px 0 10px; text-wrap: balance; overflow-wrap: anywhere; }
-  .klbl { font-size: 15px; font-weight: 700; color: var(--muted); margin: 14px 0 4px; }
-  .about { font-size: 18px; line-height: 1.55; margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
-  .ing { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .ing li { background: var(--paper); border-radius: 99px; padding: 5px 12px; font-size: 17px; overflow-wrap: anywhere; }
+  .kscrap .tape { top: -7px; width: 52px; height: 15px; left: 50%; margin-left: -26px; transform: rotate(-3deg); }
+  .kx:nth-child(even) .kscrap .tape { left: auto; right: 8px; margin: 0; transform: rotate(4deg); }
+  .kx h3 { font: 700 22px/1.15 var(--head); margin: 0 0 8px; text-wrap: balance; overflow-wrap: anywhere; }
+  .about { font-size: 17px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+  /* Ingredients are plain text on purpose: pills here looked like the tappable filters */
+  .ing { grid-column: 1 / -1; margin: 12px 0 0; font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; text-wrap: pretty; }
+  .ing b { color: var(--muted); }
+  @media (min-width: 700px) { .kx { grid-template-columns: 150px minmax(0, 1fr); column-gap: 22px; } }
   #kxBack2 { margin-top: 48px; }
-  @media (min-width: 700px) { .kscrap { aspect-ratio: 2 / 1; } }
   /* Filters: one at a time; the one you picked turns berry red (red = your choice) */
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 0; }
   .chip { min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--paper); color: var(--ink);
@@ -249,8 +253,9 @@
   .chip[aria-pressed=true] { background: var(--red); color: #fff; box-shadow: none; }
   #kxCount { font-size: 17px; margin-top: 12px; }
   /* Marks (e.g. "obsahuje alkohol") on each entry, so a parent sees them even without a filter */
-  .marks { list-style: none; padding: 0; margin: -2px 0 4px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .marks li { background: var(--mint); color: var(--ink); font-size: 15px; font-weight: 700; padding: 4px 11px; border-radius: 99px; }
+  .marks { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .marks li { background: var(--mint); color: var(--ink); font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+              max-width: 100%; overflow-wrap: anywhere; }
   [hidden] { display: none !important; }
   .note { font-size: 16px; color: var(--muted); text-align: center; margin: 10px 0 0; }
 
@@ -780,16 +785,21 @@ function renderKeksar() {
   const checked = COOKIES.every(c => Array.isArray(c.tags));
   $('#kxChips').hidden = !checked;
   $('#kxChips').innerHTML = TAGS.map(t => `<button class="chip" data-tag="${t.key}" aria-pressed="false">${t.chip}</button>`).join('');
-  $('#kxLead').textContent = `Všech ${COOKIES.length} cukroví: jak vznikají a co v nich je.`;
+  $('#kxLead').textContent = `Všech ${COOKIES.length} druhů cukroví napečených na Vánoce 2026`;
   // alphabetical by Czech rules (Š after S); a sorted copy, so COOKIES keeps its order (saved progress depends on it)
   const list = [...COOKIES].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
-  $('#kxList').innerHTML = list.map((c, i) => `<article class="kx" id="k-${c.id}" data-id="${c.id}">
-    <div class="kscrap" style="${scrap(c.tone)};--tilt:${i % 2 ? 1.1 : -1.2}deg"><span class="tape"></span>${c.isNew ? '<span class="novinka">Letošní novinka</span>' : ''}${photoHTML(c)}</div>
-    <h3>${esc(c.name)}</h3>
-    ${marksOf(c).length ? `<ul class="marks">${marksOf(c).map(t => `<li>${t.mark}</li>`).join('')}</ul>` : ''}
-    <p class="klbl">Jak se dělají</p><p class="about">${esc(c.about || 'Popis brzy doplním.')}</p>
-    ${c.ingredients?.length ? `<p class="klbl">Co v nich je</p><ul class="ing">${c.ingredients.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-  </article>`).join('');
+  $('#kxList').innerHTML = list.map((c, i) => {
+    const marks = [...(c.isNew ? ['Letošní novinka'] : []), ...marksOf(c).map(t => t.mark)];
+    return `<article class="kx" id="k-${c.id}" data-id="${c.id}">
+    <div class="kscrap" style="${scrap(c.tone)};--tilt:${i % 2 ? 1.6 : -1.8}deg"><span class="tape"></span>${photoHTML(c)}</div>
+    <div>
+      <h3>${esc(c.name)}</h3>
+      ${marks.length ? `<ul class="marks">${marks.map(m => `<li>${m}</li>`).join('')}</ul>` : ''}
+      <p class="about">${esc(c.about || 'Popis brzy doplním.')}</p>
+    </div>
+    ${c.ingredients?.length ? `<p class="ing"><b>Složení:</b> ${c.ingredients.map(esc).join(', ')}</p>` : ''}
+  </article>`;
+  }).join('');
   setFilter(checked ? kxFilter : null);
 }
 // Show only the cookies with this mark (null = all of them)
