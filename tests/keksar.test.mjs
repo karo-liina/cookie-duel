@@ -298,16 +298,20 @@ test('compact entries: photo beside the text, ingredients as plain text', async 
     return { above: h.bottom < ph.top + 6, why: `name bottom ${h.bottom}, photo top ${ph.top}` };
   });
   ok(g.above, 'name sits above the photo, across the full width: ' + g.why);
-  // no empty hole under the photo: wherever an entry goes on below it, the text flows into that space
-  const holes = await page.$$eval('#kxList .kx', list => list.flatMap(a => {
-    a.scrollIntoView({ block: 'start' });
-    const ph = a.querySelector('.kscrap').getBoundingClientRect(), end = a.getBoundingClientRect().bottom;
-    if (end < ph.bottom + 70) return [];
-    // a few points under the photo (one could fall in the normal gap between two paragraphs)
-    const hit = [12, 24, 36, 48].some(dy => document.elementFromPoint(ph.left + 20, ph.bottom + dy)?.closest('.about, .ing'));
-    return hit ? [] : [a.id];
+  // the description stays in its column beside the photo (never wraps under it);
+  // "Složení" is always its own paragraph under both, in a slightly smaller font
+  const bad = await page.$$eval('#kxList .kx', list => list.flatMap(a => {
+    const r = sel => a.querySelector(sel).getBoundingClientRect();
+    const ph = r('.kscrap'), ab = r('.about'), ing = r('.ing');
+    const fs = sel => parseFloat(getComputedStyle(a.querySelector(sel)).fontSize);
+    const probs = [];
+    if (ab.left < ph.right) probs.push('description under the photo');
+    if (ing.top < Math.max(ph.bottom, ab.bottom) - 1) probs.push('Složení beside the photo');
+    if (Math.abs(ing.left - ph.left) > 4) probs.push('Složení not starting at the left edge');
+    if (!(fs('.ing') < fs('.about'))) probs.push('Složení not smaller');
+    return probs.length ? [a.id + ': ' + probs.join(', ')] : [];
   }));
-  eq(holes, [], 'entries with an empty space under the photo');
+  eq(bad, [], 'layout problems')
   const ing = await page.$eval('#k-amar .ing', e => ({ text: e.textContent.replace(/\s+/g, ' ').trim(), pills: e.querySelectorAll('li').length,
     bg: getComputedStyle(e).backgroundColor }));
   ok(ing.text.startsWith('Složení: mandle, cukr, bílky'), 'plain list: ' + ing.text);
