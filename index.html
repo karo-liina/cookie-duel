@@ -246,7 +246,7 @@
   .about { font-size: 17px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
   /* Ingredients are plain text on purpose: pills here looked like the tappable filters */
   .ing { margin: 14px 0 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; text-wrap: pretty; }
-  .ing b { color: var(--muted); }
+  .ing { color: var(--muted); } /* secondary information: quieter than name and description, still ≈5:1 */
   @media (min-width: 700px) { .kx { grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; } }
   #kxBack2 { margin-top: 48px; }
   /* Filters: one at a time; the one you picked turns berry red (red = your choice) */
@@ -779,9 +779,10 @@ const TAGS = [
   { key: 'alkohol',  chip: 'S alkoholem', mark: 'obsahuje alkohol' },
   { key: 'bezmouky', chip: 'Bez mouky',   mark: 'bez mouky' },
   { key: 'cokolada', chip: 'S čokoládou', mark: 's čokoládou' },
+  { key: 'novinka',  chip: 'Novinky',     mark: 'Letošní novinka' }, // from isNew, not from tags
 ];
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const marksOf = c => (c.tags || []).map(k => TAGS.find(t => t.key === k)).filter(Boolean);
+const marksOf = c => [...(c.isNew ? ['novinka'] : []), ...(c.tags || [])].map(k => TAGS.find(t => t.key === k)).filter(Boolean);
 let kxFilter = null;
 function renderKeksar() {
   // filters only once the owner has checked every cookie (a cookie with alcohol must never go unmarked)
@@ -792,7 +793,7 @@ function renderKeksar() {
   // alphabetical by Czech rules (Š after S); a sorted copy, so COOKIES keeps its order (saved progress depends on it)
   const list = [...COOKIES].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   $('#kxList').innerHTML = list.map((c, i) => {
-    const marks = [...(c.isNew ? ['Letošní novinka'] : []), ...marksOf(c).map(t => t.mark)];
+    const marks = marksOf(c).map(t => t.mark);
     return `<article class="kx" id="k-${c.id}" data-id="${c.id}">
     <h3>${esc(c.name)}</h3>
     ${marks.length ? `<ul class="marks">${marks.map(m => `<li>${m}</li>`).join('')}</ul>` : ''}

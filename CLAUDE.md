@@ -98,7 +98,7 @@ continue after launch.
   **Texts come from the owner**, per cookie in `COOKIES`: `about` (how it's
   made, 1–2 sentences in the owner's own words; naming the alcohol is enough,
   the owner finds an extra "how much" sentence redundant), `ingredients: [...]`,
-  `tags: [...]` from `TAGS` (`alkohol`, `bezmouky`, `cokolada`;
+  `tags: [...]` from `TAGS` (`alkohol`, `bezmouky`, `cokolada`; a 4th filter "Novinky" comes from `isNew`, not tags;
   `[]` = checked, no marks). Owner's rules (2026-12-19): no nuts mark or
   filter — every cookie has nuts, so one line at the top says "Všechno
   cukroví obsahuje ořechy." (peanuts count as nuts); `cokolada` only for real chocolate, not cocoa

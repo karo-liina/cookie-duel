@@ -155,7 +155,7 @@ test('filters hidden until every cookie has tags', async url => {
   eq(await page.isVisible('#kxChips'), false, 'still hidden with one cookie unchecked');
   await withTags(page);
   eq(await page.isVisible('#kxChips'), true, 'shown once all are checked');
-  eq(await page.$$eval('.chip', c => c.map(x => x.textContent)), ['S alkoholem', 'Bez mouky', 'S čokoládou'], 'chip labels');
+  eq(await page.$$eval('.chip', c => c.map(x => x.textContent)), ['S alkoholem', 'Bez mouky', 'S čokoládou', 'Novinky'], 'chip labels');
   noErrors(page);
 });
 
@@ -196,7 +196,7 @@ test('chips are at least 44px tall', async url => {
   const { page } = await open();
   await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
   const hs = await page.$$eval('.chip', c => c.map(x => x.getBoundingClientRect().height));
-  ok(hs.length === 3 && hs.every(h => Math.round(h) >= 44), 'heights ' + hs);
+  ok(hs.length === 4 && hs.every(h => Math.round(h) >= 44), 'heights ' + hs);
   noErrors(page);
 });
 
@@ -321,6 +321,24 @@ test('compact entries: photo beside the text, ingredients as plain text', async 
   const avg = await page.$$eval('#kxList .kx', a => a.reduce((s, e) => s + e.getBoundingClientRect().height, 0) / a.length);
   ok(avg <= 380, 'average entry height ' + Math.round(avg));
   eq(await page.$$eval('#k-stol .marks li', m => m.map(x => x.textContent)), ['Letošní novinka', 'obsahuje alkohol'], 'novinka sits with the marks');
+  noErrors(page);
+});
+
+test('Novinky filter shows the three new cookies', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('text=Listovat Keksářem');
+  await page.click('.chip[data-tag=novinka]');
+  eq(await page.$$eval('#kxList .kx:not([hidden])', a => a.map(x => x.id)), ['k-pariz', 'k-hvezd', 'k-stol'], 'new ones only');
+  eq(await page.textContent('#kxCount'), 'Novinky: 3 ze 14', 'count line');
+  eq(await page.$$eval('#k-stol .marks li', m => m.map(x => x.textContent)), ['Letošní novinka', 'obsahuje alkohol'], 'mark shown once, first');
+  noErrors(page);
+});
+
+test('Složení is quieter than the description, still readable', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('text=Listovat Keksářem');
+  const c = await page.$eval('#k-amar', a => ['.about', '.ing'].map(s => getComputedStyle(a.querySelector(s)).color));
+  eq(c, ['rgb(36, 57, 47)', 'rgb(70, 96, 79)'], 'ink description, muted ingredients (#46604f, about 5:1 on the background)');
   noErrors(page);
 });
 
