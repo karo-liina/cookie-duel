@@ -1,6 +1,6 @@
 # Finále (podium duels) and open ties — design
 
-**Status:** waiting for the owner's approval.
+**Status:** waiting for the owner's approval (decisions so far: 2026-12-19).
 
 ## Why
 
@@ -135,6 +135,20 @@ valid).
 - Two cookies whose scores are equal (within a tiny rounding margin) share a
   place: same number on the medal or in the list, and the next place is
   skipped (4, 4, 6), like in sport.
+- **No secondary tie-break rule (owner, 2026-12-19).** A true tie means both
+  cookies have exactly the same record (same wins and losses against equally
+  strong opponents), so no count of wins, losses or win share can separate
+  them (checked: 0 of ~700 simulated ties). Breaking ties with the family's
+  taste was offered and **rejected by the owner**: tastes in the family
+  differ a lot, and a personal ranking must stay that person's own. Ties stay
+  honest and visible.
+- On the podium, the Finále is the voter's own tie-breaker: two tied podium
+  cookies that never met form an open pair, so the Finále asks that duel. A
+  podium tie can only survive when the 7-duel limit is reached first.
+- **Shared 3rd place (Claude's call, very rare):** the podium stays three
+  scraps; the other cookie on 3rd place opens the list with the number 3,
+  then the list goes on with 5. More than three cookies sharing the top
+  places spill into the list the same way.
 - Shared places can also happen in the family ranking (very rarely) and are
   shown the same way.
 - If two cookies share 1st place, both show medal 1. The striped bow stays on
@@ -182,5 +196,8 @@ keeping the tests' fake Supabase in line with the 21–28 rule.
 - A ballot whose podium is already settled after 21 duels goes straight to
   the results.
 - Undo across the boundary, and reload mid-Finále.
-- Ties: equal scores share a place number, and the next number is skipped.
+- Ties: equal scores share a place number, and the next number is skipped;
+  a shared 3rd place puts a "3" at the top of the list.
+- Your own picks first: a cookie the voter clearly placed above another (by a
+  direct pick or a chain) is never shown below it.
 - Existing tests keep passing (adjusted where they assumed exactly 21 duels).
