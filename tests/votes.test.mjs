@@ -1,5 +1,5 @@
 // Step 6 (real votes) behaviour. Run: node tests/votes.test.mjs [name filter]
-import { launch, test, run, assert, eq } from './harness.mjs';
+import { launch, test, run, assert, eq, tapTop, voteAll } from './harness.mjs';
 
 const count = page => page.textContent('#count');
 const names = page => page.$$eval('#cardA .name, #cardB .name', els => els.map(e => e.textContent));
@@ -14,15 +14,7 @@ async function begin(page, url, name = 'Testík') {
   await page.waitForTimeout(280); // the first pair ignores taps for 250 ms
 }
 // Tap the top card n times, each time waiting for the next pair (or the results).
-async function vote(page, n) {
-  for (let i = 0; i < n; i++) {
-    const before = await count(page);
-    await page.click('#cardA');
-    await page.waitForFunction(prev => document.querySelector('#count').textContent !== prev
-      || document.querySelector('#s-results').classList.contains('active'), before);
-    await page.waitForTimeout(280);
-  }
-}
+async function vote(page, n) { for (let i = 0; i < n; i++) await tapTop(page); }
 const noErrors = page => eq(page.errors, [], 'page errors');
 async function until(fn, ms = 8000, what = 'condition') {
   for (const end = Date.now() + ms; Date.now() < end; await new Promise(r => setTimeout(r, 100))) if (await fn()) return;
@@ -78,17 +70,18 @@ test('storage blocked', async url => {
   const { page } = await launch({ initScript: () => {
     Storage.prototype.setItem = () => { throw new DOMException('blocked', 'QuotaExceededError'); };
   } });
-  await begin(page, url); await vote(page, 21);
+  await begin(page, url); await voteAll(page);
   eq(await active(page), 's-results', 'results shown');
   noErrors(page);
 });
 
 test('finishing stores the ballot', async url => {
   const { page } = await launch(); // fake server is down
-  await begin(page, url); await vote(page, 21);
+  await begin(page, url); const taps = await voteAll(page);
   const b = await local(page, 'cd.ballot');
   assert(b, 'cd.ballot saved');
-  eq(b.votes.length, 21, 'pairs');
+  eq(b.votes.length, taps, 'pairs');
+  assert(taps >= 21 && taps <= 28, `21–28 duels, got ${taps}`);
   const ids = await page.evaluate(() => COOKIES.map(c => c.id));
   assert(b.votes.every(p => p.length === 2 && ids.includes(p[0]) && ids.includes(p[1])), 'pairs use known cookie ids');
   assert(/^[0-9a-f-]{36}$/.test(b.client_id), 'uuid client_id');
@@ -102,9 +95,9 @@ test('finishing stores the ballot', async url => {
 
 test('sends the finished ballot', async url => {
   const { page, state } = await launch({ state: { down: false } });
-  await begin(page, url); await vote(page, 21);
+  await begin(page, url); const taps = await voteAll(page);
   await until(() => state.posts.length === 1, 8000, 'one POST');
-  eq(state.posts[0].votes.length, 21, 'pairs sent');
+  eq(state.posts[0].votes.length, taps, 'pairs sent');
   eq(state.posts[0].name, 'Testík', 'name sent');
   await until(async () => (await local(page, 'cd.ballot')).sent === true, 4000, 'sent flag');
   await page.waitForTimeout(500);
@@ -116,7 +109,7 @@ test('family uses real ballots', async url => {
   const { page, state } = await launch({ state: { down: false } });
   await page.goto(url);
   state.rows = [await ballotFor(page, 'Babička'), await ballotFor(page, 'Děda')];
-  await begin(page, url); await vote(page, 21);
+  await begin(page, url); await voteAll(page);
   await familyTab(page);
   await until(async () => (await page.textContent('#voters')) === 'Počet hlasujících: 3', 6000, 'voter count 3');
   assert(!(await page.content()).includes('fakeVoters'), 'fake voters removed');
@@ -130,7 +123,7 @@ test('twin cards by voter count', async url => {
     await page.goto(url);
     state.rows = [];
     for (const nm of ['Babička', 'Děda'].slice(0, n)) state.rows.push(await ballotFor(page, nm));
-    await begin(page, url); await vote(page, 21);
+    await begin(page, url); await voteAll(page);
     await until(() => state.posts.length === 1, 8000, 'POST');
     await page.waitForTimeout(600);
     eq([await visible(page, '#twin'), await visible(page, '#opp'), await visible(page, '#twinNote')], [twin, opp, note], `${n} other voters: twin/opp/note`);
@@ -142,7 +135,7 @@ test('twin cards by voter count', async url => {
 
 test('signal drops at the end', async url => {
   const { page, state } = await launch({ state: { down: true } });
-  await begin(page, url); await vote(page, 21);
+  await begin(page, url); await voteAll(page);
   await until(() => visible(page, '#unsent'), 9000, 'unsent line');
   eq(await page.textContent('#unsent'), 'Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál.', 'unsent text');
   eq([await visible(page, '#twin'), await visible(page, '#opp')], [false, false], 'twins hidden');
@@ -248,7 +241,7 @@ test('someone else on this phone', async url => {
   assert(await local(page, 'cd.ballot'), 'old ballot kept until the next one is done');
   await page.fill('#name', 'Druhý'); await page.click('#start');
   await page.waitForSelector('#s-duel.active'); await page.waitForTimeout(280);
-  await vote(page, 21);
+  await voteAll(page);
   await until(async () => (await local(page, 'cd.ballot')).name === 'Druhý', 4000, 'new ballot replaces old');
   noErrors(page);
 });
@@ -262,7 +255,7 @@ test('server down at welcome', async url => {
 
 test('no next voter while unsent', async url => {
   const { page, state } = await launch({ state: { down: true } });
-  await begin(page, url); await vote(page, 21);
+  await begin(page, url); await voteAll(page);
   await until(() => visible(page, '#unsent'), 9000, 'unsent line');
   eq(await visible(page, '#another'), false, 'link hidden while the vote waits');
   noErrors(page);
@@ -288,7 +281,7 @@ test('a malformed row does not freeze the family view', async url => {
   await page.goto(url);
   const bad = { client_id: crypto.randomUUID(), name: 'Rozbité', votes: Array(21).fill(1) };
   state.rows = [bad, { client_id: crypto.randomUUID(), name: 'Nic', votes: null }, await ballotFor(page, 'Babička')];
-  await begin(page, url); await vote(page, 21);
+  await begin(page, url); await voteAll(page);
   await familyTab(page);
   await until(async () => /^Počet hlasujících: \d+$/.test(await page.textContent('#voters')), 6000, 'family loaded, not stuck on Načítám');
   await until(() => visible(page, '#twin'), 4000, 'twin');
@@ -307,7 +300,7 @@ test('a malformed row is not offered as "Jsi to ty?"', async url => {
 
 test('older phones without randomUUID can finish', async url => {
   const { page } = await launch({ initScript: () => { delete Crypto.prototype.randomUUID; } });
-  await begin(page, url); await vote(page, 21);
+  await begin(page, url); await voteAll(page);
   eq(await active(page), 's-results', 'results shown');
   assert(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test((await local(page, 'cd.ballot')).client_id), 'v4 uuid');
   noErrors(page);
@@ -315,7 +308,7 @@ test('older phones without randomUUID can finish', async url => {
 
 test('long names fit the database', async url => {
   const { page, state } = await launch({ state: { down: false } });
-  await begin(page, url, 'Babička a děda z Nového Města na Moravě, chalupa'); await vote(page, 21);
+  await begin(page, url, 'Babička a děda z Nového Města na Moravě, chalupa'); await voteAll(page);
   await until(() => state.posts.length === 1, 8000, 'POST');
   assert(state.posts[0].name.length <= 40, `name length ${state.posts[0].name.length}`);
   noErrors(page);
@@ -363,6 +356,114 @@ test('name suggestions come from the family list', async url => {
   eq(await sugg('Ma'), [], 'placeholder names are gone');
   await page.fill('#name', 'Svatava');
   eq(await page.textContent('#hint'), 'Ahoj!', 'known name greeted');
+  noErrors(page);
+});
+
+// ---- Finále: up to 7 podium duels after the 21 ----
+
+const FINALE = 'Finále · o stupně vítězů';
+const inFinale = page => page.$eval('#s-duel', el => el.classList.contains('finale'));
+const step = page => page.$eval('#s-duel', el => +el.dataset.step);
+// Vote the 21 normal duels on a fresh phone and land on the first Finále duel
+// (a podium can already be settled after 21: then try again with a new phone).
+async function intoFinale(url, opts) {
+  for (let t = 0; t < 5; t++) {
+    const { page, state } = await launch(opts);
+    await begin(page, url); await vote(page, 21);
+    if (await page.$('#s-duel.active')) return { page, state };
+  }
+  throw new Error('no Finále in 5 ballots');
+}
+// A fully decided ballot (a chain 0>1>…>13 plus 8 more consistent picks): no Finále needed.
+const CHAIN = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],
+               [0,5],[1,6],[2,7],[3,8],[4,9],[5,10],[6,11],[7,12]];
+const progressAt20 = schedule => ({ name: 'Testík', step: 20, schedule,
+  votes: schedule.slice(0, 20).map(([winner, loser]) => ({ winner, loser })) });
+
+test('Finále starts after duel 21', async url => {
+  const { page } = await intoFinale(url);
+  eq(await count(page), FINALE, 'heading');
+  eq(await inFinale(page), true, 'finale look');
+  eq(await page.$$eval('#twig .b', b => b.length), 7, 'berries on the Finále twig');
+  eq(await page.$$eval('#twig .b.ripe', b => b.length), 0, 'none ripe yet');
+  assert(!(await page.textContent('body')).includes('z 28'), 'no total shown');
+  eq(await step(page), 21, 'answers so far');
+  noErrors(page);
+});
+
+test('Finále ends by itself', async url => {
+  const { page } = await launch();
+  await begin(page, url); const taps = await voteAll(page);
+  assert(taps >= 21 && taps <= 28, `21–28 duels, got ${taps}`);
+  eq((await local(page, 'cd.ballot')).votes.length, taps, 'stored duels');
+  noErrors(page);
+});
+
+test('undo across the Finále boundary', async url => {
+  const { page } = await intoFinale(url);
+  await page.click('#undo'); await page.waitForTimeout(300);
+  eq(await count(page), 'Souboj 21 z 21', 'back on duel 21');
+  eq(await inFinale(page), false, 'normal look again');
+  await tapTop(page);
+  eq(await inFinale(page), true, 'Finále again');
+  eq(await count(page), FINALE, 'heading again');
+  noErrors(page);
+});
+
+test('reload mid-Finále', async url => {
+  const { page } = await intoFinale(url);
+  await tapTop(page);
+  if (!(await page.$('#s-duel.active'))) return; // the podium settled after one Finále duel: nothing to resume
+  const pair = await names(page), n = await step(page);
+  await page.reload(); await page.waitForSelector('#s-duel.active', { timeout: 3000 });
+  eq(await names(page), pair, 'same pair');
+  eq(await step(page), n, 'same answer count');
+  eq(await inFinale(page), true, 'finale look');
+  eq(await count(page), FINALE, 'heading');
+  eq(await page.$$eval('#twig .b.ripe', b => b.length), n - 21, 'ripe Finále berries');
+  noErrors(page);
+});
+
+test('settled after 21 goes straight to results', async url => {
+  const p = progressAt20(CHAIN);
+  const { page } = await launch({ initScript: `localStorage.setItem('cd.progress', ${JSON.stringify(JSON.stringify(p))})` });
+  await page.goto(url); await page.waitForSelector('#s-duel.active', { timeout: 3000 });
+  await page.waitForTimeout(280);
+  await page.click('#cardA');
+  await page.waitForSelector('#s-results.active', { timeout: 3000 });
+  eq((await local(page, 'cd.ballot')).votes.length, 21, 'stored duels');
+  noErrors(page);
+});
+
+test('old progress continues into the Finále', async url => {
+  // a phone that was mid-ballot on the old version: 21-pair schedule, 20 answers (top card each time)
+  const { page: p0 } = await launch(); await p0.goto(url);
+  const schedule = await p0.evaluate(() => makeSchedule());
+  const { page } = await launch({ initScript: `localStorage.setItem('cd.progress', ${JSON.stringify(JSON.stringify(progressAt20(schedule)))})` });
+  await page.goto(url); await page.waitForSelector('#s-duel.active', { timeout: 3000 });
+  eq(await count(page), 'Souboj 21 z 21', 'resumes at duel 21');
+  await page.waitForTimeout(280); await tapTop(page);
+  assert((await page.$('#s-results.active')) || (await count(page)) === FINALE, 'Finále or results');
+  noErrors(page);
+});
+
+test('double tap at the Finále boundary counts once', async url => {
+  const { page } = await launch();
+  await begin(page, url); await vote(page, 20);
+  await page.evaluate(() => { const a = document.querySelector('#cardA'); a.click(); setTimeout(() => a.click(), 50); });
+  await page.waitForTimeout(900);
+  if (await page.$('#s-results.active')) return eq((await local(page, 'cd.ballot')).votes.length, 21, 'one answer');
+  eq(await step(page), 21, 'one answer counted');
+  noErrors(page);
+});
+
+test('Finále fits a small phone', async url => {
+  const { page } = await intoFinale(url, { viewport: { width: 375, height: 600 } });
+  await page.waitForTimeout(700);
+  const r = await page.evaluate(() => ({ sh: document.scrollingElement.scrollHeight, h: innerHeight,
+    countH: document.querySelector('#count').getBoundingClientRect().height }));
+  assert(r.sh <= r.h, `page scrolls: ${r.sh} > ${r.h}`);
+  assert(r.countH < 30, `heading wraps (${r.countH}px)`);
   noErrors(page);
 });
 

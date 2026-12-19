@@ -1,5 +1,5 @@
 // Keksář (cookie book) behaviour. Run: node tests/keksar.test.mjs [name filter]
-import { launch, test, run, assert, eq } from './harness.mjs';
+import { launch, test, run, assert, eq, voteAll } from './harness.mjs';
 
 const ok = (cond, msg = 'expected true') => assert(cond, msg);
 const noErrors = page => eq(page.errors, [], 'page errors');
@@ -7,18 +7,12 @@ const open = (o = {}) => launch({ viewport: { width: 390, height: 700 }, ...o })
 const hash = page => new URL(page.url()).hash;
 const active = page => page.$eval('.screen.active', el => el.id);
 
-// Vote all 21 duels as "Ondra" (always the top card), ending on the results.
+// Vote all duels (21 + the Finále) as "Ondra" (always the top card), ending on the results.
 async function vote(page, url) {
   await page.goto(url);
   await page.fill('#name', 'Ondra'); await page.click('#start');
   await page.waitForSelector('#s-duel.active'); await page.waitForTimeout(280);
-  for (let i = 0; i < 21; i++) {
-    const before = await page.textContent('#count');
-    await page.click('#cardA');
-    await page.waitForFunction(prev => document.querySelector('#count').textContent !== prev
-      || document.querySelector('#s-results').classList.contains('active'), before);
-    await page.waitForTimeout(280);
-  }
+  await voteAll(page);
   await page.waitForSelector('#s-results.active');
 }
 // After a jump the entry sits at the top of the screen, or the page is as far down as it goes (last entries).

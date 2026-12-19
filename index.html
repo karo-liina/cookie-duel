@@ -122,6 +122,13 @@
   .twig .leaves { fill: var(--leaf); }
   .twig .b > circle:first-child { fill: var(--paper); stroke: #9fb5a8; stroke-width: 1.4; }
   .twig .b.ripe > circle:first-child { fill: var(--red); stroke: #8e1420; }
+  .twig .b.chrome > circle:first-child { stroke: #7d868d; }
+  /* Finále: the heading turns to Brygada and the twig to 7 chrome berries, with a soft fade in */
+  #s-duel.finale .count { font-family: var(--head); font-size: 20px; letter-spacing: .01em; }
+  /* 7 berries at the same size as the 21: the sprig is 134/390 of the normal twig's width */
+  #s-duel.finale .twig svg { width: calc(100% * 134 / 390); }
+  #s-duel.finale .top, #s-duel.finale .twig { animation: finaleIn .6s ease both; }
+  @keyframes finaleIn { from { opacity: 0; translate: 0 -4px; } }
   .twig .hl { fill: #fff; opacity: .8; }
   .twig .pop { transform-box: fill-box; transform-origin: center; animation: pop .5s cubic-bezier(.2,.8,.2,1); }
   @keyframes pop { from { transform: scale(.3); } 60% { transform: scale(1.35); } to { transform: none; } }
@@ -268,7 +275,7 @@
           filter: drop-shadow(0 1px 2px rgba(30,52,40,.5)); }
   .snow svg { display: block; width: 100%; height: 100%; }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .screen, .twig .pop, .card.enter { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .screen, .twig .pop, .card.enter, #s-duel.finale .top, #s-duel.finale .twig { animation: none; } }
 </style>
 </head>
 <body>
@@ -416,6 +423,7 @@ const COOKIES = [
 const FAMILY = ['Bára', 'Honza', 'Františka', 'Jana', 'Zdeněk', 'Karel', 'Svatava', 'Jirka', 'Ondra', 'Iva', 'Ivka', 'Petra', 'Lukáš'];
 const APPEARANCES = 3; // each cookie appears 3x per voter
 const FINALE_MAX = 7;  // at most 7 Finále duels after the 21 (the database accepts 21–28)
+const FINALE_HEAD = 'Finále · o stupně vítězů';
 
 const $ = s => document.querySelector(s);
 // Names are typed by people, so never insert them into the page as raw HTML.
@@ -438,18 +446,22 @@ function photoHTML(c) {
 
 // Progress twig: a eucalyptus sprig with one berry per duel. `done` berries are ripe (red);
 // `pop` is the berry that just ripened (it pops in).
-function twigSVG(done, total, pop = -1) {
-  const gap = 18.3, W = Math.round(24 + gap * (total - 1));
+// Berries from `chromeFrom` on are the Finále's: gloss chrome instead of red when ripe.
+let twigId = 0;
+function twigSVG(done, total, pop = -1, chromeFrom = total) {
+  const gap = 18.3, W = Math.round(24 + gap * (total - 1)), gid = 'chrome' + ++twigId;
   let leaves = '', berries = '';
   for (let i = 0; i < total; i++) {
     const x = +(12 + i * gap).toFixed(1), up = i % 2, y = 25 + (up ? -2 : 2);
     const lx = +(x + 6).toFixed(1), ly = 25 + (up ? 9 : -9);
     leaves += `<ellipse cx="${lx}" cy="${ly}" rx="7" ry="3.6" transform="rotate(${up ? 30 : -30} ${lx} ${ly})"/>`;
-    const ripe = i < done;
-    berries += `<g class="b${ripe ? ' ripe' : ''}${i === pop ? ' pop' : ''}"><circle cx="${x}" cy="${y}" r="5.4"/>` +
+    const ripe = i < done, chrome = ripe && i >= chromeFrom;
+    berries += `<g class="b${ripe ? ' ripe' : ''}${chrome ? ' chrome' : ''}${i === pop ? ' pop' : ''}"><circle cx="${x}" cy="${y}" r="5.4"${chrome ? ` style="fill:url(#${gid})"` : ''}/>` +
                (ripe ? `<circle class="hl" cx="${(x - 1.8).toFixed(1)}" cy="${y - 1.8}" r="1.5"/>` : '') + '</g>';
   }
-  return `<svg viewBox="0 12 ${W} 26" aria-hidden="true"><path class="stem" d="M2 26 C${W * .26} 20 ${W * .56} 31 ${W - 2} 23"/><g class="leaves">${leaves}</g>${berries}</svg>`;
+  // the chrome gradient of the #2 medal (a CSS gradient can't fill SVG, so it's drawn here)
+  const defs = chromeFrom < total ? `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfc"/><stop offset=".38" stop-color="#d3d8dc"/><stop offset=".52" stop-color="#f4f6f7"/><stop offset=".8" stop-color="#9aa2a9"/><stop offset="1" stop-color="#e9ecee"/></linearGradient></defs>` : '';
+  return `<svg viewBox="0 12 ${W} 26" aria-hidden="true">${defs}<path class="stem" d="M2 26 C${W * .26} 20 ${W * .56} 31 ${W - 2} 23"/><g class="leaves">${leaves}</g>${berries}</svg>`;
 }
 
 // ---- Pair schedule: every cookie appears exactly 3x, no repeated pair, no cookie twice in a row ----
@@ -657,8 +669,12 @@ function renderDuel(pop = -1) {
   A.innerHTML = cardHTML(COOKIES[a]); B.innerHTML = cardHTML(COOKIES[b]);
   A.style.cssText = scrap(COOKIES[a].tone); B.style.cssText = scrap(COOKIES[b].tone);
   A.dataset.i = a; B.dataset.i = b;
-  $('#count').textContent = `Souboj ${step + 1} z ${schedule.length}`;
-  $('#twig').innerHTML = twigSVG(step, schedule.length, pop);
+  // The Finále (after the 21) looks a bit different and never says how many duels are left
+  const fin = step >= BALLOT_SIZE;
+  $('#s-duel').classList.toggle('finale', fin);
+  $('#s-duel').dataset.step = step;
+  $('#count').textContent = fin ? FINALE_HEAD : `Souboj ${step + 1} z ${BALLOT_SIZE}`;
+  $('#twig').innerHTML = fin ? twigSVG(step - BALLOT_SIZE, FINALE_MAX, pop - BALLOT_SIZE, 0) : twigSVG(step, BALLOT_SIZE, pop);
   $('#undo').disabled = step === 0;
 }
 function pick(winEl, loseEl) {
@@ -667,12 +683,19 @@ function pick(winEl, loseEl) {
   votes[step] = { winner: +winEl.dataset.i, loser: +loseEl.dataset.i };
   setTimeout(() => {
     busy = false; step++;
+    // After the 21: one more Finále duel while the podium is still open (nextFinalePair decides)
+    if (step >= BALLOT_SIZE) { schedule.length = step; const p = nextFinalePair(votes); if (p) schedule.push(p); }
     if (step < schedule.length) { saveProgress(); renderDuel(step - 1); } else finish();
   }, 380);
 }
 $('#cardA').addEventListener('click', () => pick($('#cardA'), $('#cardB')));
 $('#cardB').addEventListener('click', () => pick($('#cardB'), $('#cardA')));
-$('#undo').addEventListener('click', () => { if (!busy && step > 0) { step--; votes.length = step; saveProgress(); renderDuel(); } });
+$('#undo').addEventListener('click', () => {
+  if (busy || step === 0) return;
+  step--; votes.length = step;
+  schedule.length = Math.max(BALLOT_SIZE, step + 1); // forget Finále duels after this one (they depend on the answers)
+  saveProgress(); renderDuel();
+});
 document.addEventListener('keydown', e => {
   if (!$('#s-duel').classList.contains('active')) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') pick($('#cardA'), $('#cardB'));
@@ -912,7 +935,8 @@ addEventListener('popstate', () => {
 // ---- Start: continue where this phone left off ----
 function boot() {
   const p = store.get('cd.progress'), b = store.get('cd.ballot');
-  if (p && Array.isArray(p.schedule) && p.schedule.length === BALLOT_SIZE && p.step < BALLOT_SIZE) {
+  if (p && Array.isArray(p.schedule) && p.schedule.length >= BALLOT_SIZE && p.schedule.length <= BALLOT_SIZE + FINALE_MAX
+      && p.step < p.schedule.length) {
     ({ name: player, schedule, step, votes } = p);
     votes = votes.slice(0, step);
     renderDuel(); show('s-duel');

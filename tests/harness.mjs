@@ -35,6 +35,8 @@ export async function fakeSupabase(page, state) {
     if (req.method() === 'POST') {
       const b = JSON.parse(req.postData());
       state.posts.push(b);
+      // like the real table: a ballot has the 21 duels plus at most 7 Finále duels
+      if (!Array.isArray(b.votes) || b.votes.length < 21 || b.votes.length > 28) return route.fulfill({ status: 400, contentType: 'application/json', body: '{"code":"23514"}' });
       if (state.rows.some(r => r.client_id === b.client_id)) return route.fulfill({ status: 409, contentType: 'application/json', body: '{"code":"23505"}' });
       state.rows.push(b);
       return route.fulfill({ status: 201, body: '' });
@@ -53,6 +55,26 @@ export async function launch({ viewport = { width: 390, height: 664 }, reducedMo
   if (initScript) await page.addInitScript(initScript);
   await fakeSupabase(page, state);
   return { ctx, page, state };
+}
+
+// Tap the top card once and wait for the next duel (or the results). Finále duels keep the same
+// heading, so the answer count on #s-duel (data-step) is watched too.
+export async function tapTop(page) {
+  const sig = () => page.evaluate(() => [document.querySelector('#count').textContent, document.querySelector('#s-duel').dataset.step ?? ''].join('|'));
+  const before = await sig();
+  await page.click('#cardA');
+  await page.waitForFunction(prev => [document.querySelector('#count').textContent, document.querySelector('#s-duel').dataset.step ?? ''].join('|') !== prev
+    || document.querySelector('#s-results').classList.contains('active'), before);
+  await page.waitForTimeout(280);
+}
+// Tap the top card until the results show (21 duels plus the Finále). Returns the number of taps.
+export async function voteAll(page) {
+  let taps = 0;
+  while (!(await page.$('#s-results.active'))) {
+    if (++taps > 40) throw new Error('still voting after 40 taps');
+    await tapTop(page);
+  }
+  return taps;
 }
 
 const tests = [];
