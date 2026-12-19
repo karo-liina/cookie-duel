@@ -209,7 +209,11 @@
   .twin.opp { background: var(--paper); color: var(--ink); }
 
   .rank { list-style: none; padding: 0; margin: 0; }
-  .rank li { position: relative; display: flex; align-items: center; gap: 12px; background: var(--paper); border-radius: 14px; padding: 6px 12px 6px 6px; margin-bottom: 6px; min-height: 54px; }
+  .rank li { position: relative; background: var(--paper); border-radius: 14px; margin-bottom: 6px; }
+  /* every cookie in the results is a link to its Keksář entry, but looks just like before */
+  .rank a.row { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; min-height: 54px; border-radius: 14px; color: inherit; text-decoration: none; }
+  a.pod { color: inherit; text-decoration: none; }
+  #toKeksar { margin-top: 20px; }
   .rank .pos { width: 28px; text-align: center; font: 700 19px/1 var(--head); color: var(--muted); font-variant-numeric: tabular-nums; }
   .rank .thumb { position: relative; width: 46px; height: 46px; border-radius: 5px; flex-shrink: 0; background: var(--scrap, #f3e9d9); }
   .rank .thumb .photo { position: absolute; inset: 3px; }
@@ -303,6 +307,7 @@
     <p class="note" id="twinNote" hidden>Chuťové dvojče se ukáže, až bude hlasovat víc lidí.</p>
     <h2 id="moreHead">Další místa</h2>
     <ol class="rank" id="rank"></ol>
+    <button class="btn secondary" id="toKeksar">Listovat Keksářem</button>
     <p class="again"><button class="undo" id="another" hidden>Hlasuje někdo další?</button></p>
   </section>
 
@@ -602,11 +607,11 @@ function renderRank(s, isFamily) {
   const o = order(s);
   $('#podium').innerHTML = o.slice(0, 3).map((i, pos) => {
     const c = COOKIES[i];
-    return `<div class="pod${pos === 0 ? ' first' : ''}" data-id="${c.id}" style="${scrap(c.tone)}">${photoHTML(c)}${pos === 0 ? BOW : ''}<span class="medal m${pos + 1}">${pos + 1}</span><span class="name">${esc(c.name)}</span></div>`;
+    return `<a class="pod${pos === 0 ? ' first' : ''}" href="#keksar" data-id="${c.id}" style="${scrap(c.tone)}">${photoHTML(c)}${pos === 0 ? BOW : ''}<span class="medal m${pos + 1}">${pos + 1}</span><span class="name">${esc(c.name)}</span></a>`;
   }).join('');
   $('#rank').innerHTML = o.slice(3).map((i, k) => {
     const c = COOKIES[i];
-    return `<li data-id="${c.id}"><span class="pos">${k + 4}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></li>`;
+    return `<li data-id="${c.id}"><a class="row" href="#keksar"><span class="pos">${k + 4}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></a></li>`;
   }).join('');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => {
@@ -738,6 +743,12 @@ const keksarBack = () => kxPushed ? history.back() : closeKeksar();
 $('#kxBack').addEventListener('click', keksarBack);
 $('#kxBack2').addEventListener('click', keksarBack);
 $('#welcomeKeksar').addEventListener('click', () => openKeksar('s-welcome'));
+$('#toKeksar').addEventListener('click', () => openKeksar('s-results'));
+// tapping a cookie on the podium or in the list jumps to its entry
+['#podium', '#rank'].forEach(sel => $(sel).addEventListener('click', e => {
+  const el = e.target.closest('[data-id]'); if (!el) return;
+  e.preventDefault(); openKeksar('s-results', el.dataset.id);
+}));
 addEventListener('popstate', () => {
   if (keksarOpen() && location.hash !== '#keksar') closeKeksar();
   else if (!keksarOpen() && location.hash === '#keksar') openKeksar($('.screen.active').id, null, false);

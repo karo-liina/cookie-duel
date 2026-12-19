@@ -82,4 +82,57 @@ test('#keksar link on a phone that already voted: Zpět goes to its results', as
   noErrors(page);
 });
 
+// ---- Task 2: getting there from the results ----
+
+test('tapping a result row jumps to that cookie; Zpět restores the scroll', async url => {
+  const { page } = await open();
+  await vote(page, url);
+  // scroll down so the row is on screen (like a person would), then remember where we are
+  await page.$eval('#rank li:last-child', e => e.scrollIntoView({ block: 'end' }));
+  const y = await page.evaluate(() => scrollY);
+  ok(y > 300, 'results scrolled: ' + y);
+  const id = await page.getAttribute('#rank li:last-child', 'data-id');
+  await page.click('#rank li:last-child a'); await page.waitForTimeout(900);
+  eq(await active(page), 's-keksar', 'Keksář opened');
+  const top = await page.$eval(`#k-${id}`, e => e.getBoundingClientRect().top);
+  ok(top >= -2 && top < 200, 'entry near the top: ' + top);
+  await page.click('#kxBack'); await page.waitForTimeout(200);
+  eq(await active(page), 's-results', 'back on results');
+  ok(Math.abs(await page.evaluate(() => scrollY) - y) <= 2, 'same scroll');
+  noErrors(page);
+});
+
+test('phone back from Keksář returns to results (family view kept)', async url => {
+  const { page } = await open({ state: { rows: [] } });
+  await vote(page, url);
+  await page.click('[data-tab=family]');
+  await page.click('#toKeksar'); eq(await active(page), 's-keksar', 'opened');
+  await page.goBack(); await page.waitForTimeout(200);
+  eq(await active(page), 's-results', 'back on results');
+  eq(await page.getAttribute('[data-tab=family]', 'class'), 'on', 'family tab still on');
+  ok(await page.$$eval('#rank li', l => l.length) === 11, 'family list still shown');
+  noErrors(page);
+});
+
+test('reduced motion: jump lands instantly', async url => {
+  const { page } = await open({ reducedMotion: 'reduce' });
+  await vote(page, url);
+  const id = await page.getAttribute('#podium .pod', 'data-id');
+  await page.click('#podium .pod'); await page.waitForTimeout(50);
+  eq(await active(page), 's-keksar', 'Keksář opened');
+  const top = await page.$eval(`#k-${id}`, e => e.getBoundingClientRect().top);
+  ok(top >= -2 && top < 200, 'instant: ' + top);
+  noErrors(page);
+});
+
+test('result rows and podium look the same as before (no underline, ink colour)', async url => {
+  const { page } = await open();
+  await vote(page, url);
+  const st = await page.$eval('#rank li a', a => { const c = getComputedStyle(a); return [c.textDecorationLine, c.color, c.display]; });
+  eq(st, ['none', 'rgb(36, 57, 47)', 'flex'], 'row link style');
+  const pod = await page.$eval('#podium .pod', a => getComputedStyle(a).textDecorationLine);
+  eq(pod, 'none', 'podium link');
+  noErrors(page);
+});
+
 run();
