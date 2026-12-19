@@ -97,12 +97,13 @@ test('tapping a result row jumps to that cookie; Zpět restores the scroll', asy
   const y = await page.evaluate(() => scrollY);
   ok(y > 300, 'results scrolled: ' + y);
   const id = await page.getAttribute('#rank li:last-child', 'data-id');
-  await page.click('#rank li:last-child a'); await page.waitForTimeout(900);
+  await page.click('#rank li:last-child a'); const kxY = await page.evaluate(() => kxY);
+  await page.waitForTimeout(900);
   eq(await active(page), 's-keksar', 'Keksář opened');
   eq(await landed(page, id), true, 'landed on the entry');
   await page.click('#kxBack'); await page.waitForTimeout(200);
   eq(await active(page), 's-results', 'back on results');
-  ok(Math.abs(await page.evaluate(() => scrollY) - y) <= 2, 'same scroll');
+  const y2 = await page.evaluate(() => scrollY); ok(Math.abs(y2 - y) <= 2, `same scroll: ${y} (at tap ${kxY}) → ${y2}`);
   noErrors(page);
 });
 
