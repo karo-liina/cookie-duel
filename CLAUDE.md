@@ -132,7 +132,8 @@ continue after launch.
   this repo and these notes are public).
 - **Clearing test votes:** Supabase dashboard → Table Editor → `ballots` →
   tick the rows → Delete. (Not possible from the app, on purpose.)
-- **Tests:** `node tests/votes.test.mjs`, `node tests/ranking.test.mjs`
+- **Tests:** `node tests/votes.test.mjs`, `node tests/ranking.test.mjs`,
+  `node tests/keksar.test.mjs`, `node tests/podium.test.mjs`
   (Playwright, fakes Supabase — never touches the real DB; the fake refuses
   ballots outside 21–28 like the real table; `tests/harness.mjs` is shared,
   `voteAll(page)` votes through the Finále). Another session running tests at
@@ -165,8 +166,10 @@ continue after launch.
   screen height but never get flatter than ~1.8:1 (`min-height: 100cqi/1.8`);
   2:1 on short screens (≤620px tall). Tested 2026-12-18: no page scroll on
   iPhone SE/14, Messenger, Android or desktop, even with 130% text.
-- **Results layout**: toggle → podium (top 3 as tilted paper scraps with the
-  cut-outs, #1 large with the striped bow) → taste
+- **Results layout**: toggle → podium (owner's request 2026-12-19: a real
+  three-tier podium 2 | 1 | 3, each cut-out standing on its tier, names under it;
+  the tiers hold the medals and never move, only the cookies slide when switching
+  views; #1's medal wears the striped bow as a rosette) → taste
   twin + opposite cards → "Další místa" 4–14 compact list. Family view shows
   "Počet hlasujících: N".
 - **Czech grammar rule**: never put a name inside a sentence (Czech declines

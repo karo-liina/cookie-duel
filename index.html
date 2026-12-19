@@ -190,23 +190,37 @@
   .tabs button { flex: 1; min-height: 48px; border: 0; background: none; font-size: 17px; font-weight: 700; border-radius: 10px; color: var(--muted); cursor: pointer; }
   .tabs button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(30,52,40,.12), 0 3px 8px rgba(30,52,40,.1); }
 
-  .podium { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  /* The podium is three paper scraps; #1 is the big one with the striped bow */
-  .pod { position: relative; display: flex; flex-direction: column; aspect-ratio: 1 / 1; padding: 12px 8px 9px; border-radius: 6px;
-         background: var(--scrap, #f3e9d9); rotate: var(--tilt, 0deg); box-shadow: 0 2px 3px rgba(30,52,40,.12), 0 8px 18px rgba(30,52,40,.1); }
-  .pod .photo { flex: 1 1 0; min-height: 0; margin-top: 18px; }
-  .pod .name { font-size: 15px; line-height: 1.15; padding-top: 6px; }
-  .pod.first { grid-column: 1 / -1; aspect-ratio: 3 / 2; --tilt: -.8deg; padding: 16px 14px 13px; }
-  .pod.first .photo { margin-top: 0; }
-  .pod.first .name { font-size: 23px; padding-top: 8px; }
-  .pod:nth-child(2) { --tilt: 1.2deg; } .pod:nth-child(3) { --tilt: -1.4deg; }
+  /* The podium: three paper tiers, 2 | 1 | 3, each cookie cut-out standing on its own tier with its
+     name written under the podium. The tiers (place number, the winner's striped bow) never move:
+     switching Moje/Rodinné slides only the cookies (with their names) onto their new tier. */
+  .podium { --stack: 224px; display: grid; grid-template-columns: 1fr 1.24fr 1fr; grid-template-areas: "p2 p1 p3";
+            align-items: start; width: 100%; max-width: 440px; margin: 0 auto; }
+  .podium > .p1 { grid-area: p1; --tier: 100px; --ph: 124px; }
+  .podium > .p2 { grid-area: p2; --tier: 74px; --ph: 98px; }
+  .podium > .p3 { grid-area: p3; --tier: 54px; --ph: 98px; }
+  /* Tier = a block of white card: a narrow lit top where the cookie stands, the front a touch shaded */
+  .tier { grid-row: 1; position: relative; height: var(--tier); margin-top: calc(var(--stack) - var(--tier));
+          background: linear-gradient(#fff 0 7px, #f4f8f5 7px, #eaf1ec); border-radius: 3px 3px 0 0;
+          box-shadow: inset 0 -1px 0 rgba(36,57,47,.06), 0 1px 1px rgba(30,52,40,.1), 0 6px 14px -4px rgba(30,52,40,.18); }
+  .tier::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: rgba(36,57,47,.1); }
+  .tier.p1 { z-index: 1; box-shadow: inset 0 -1px 0 rgba(36,57,47,.06), 0 1px 1px rgba(30,52,40,.12), 0 8px 18px -4px rgba(30,52,40,.24); }
+  .pod { grid-row: 1; position: relative; z-index: 2; display: flex; flex-direction: column;
+         padding-top: calc(var(--stack) - var(--tier) - var(--ph)); }
+  .pod .photo { flex: none; height: var(--ph); margin: 0 8px; }
+  .pod .photo img, .pod .photo svg { object-position: 50% 100%; }
+  .pod .photo img { filter: drop-shadow(0 4px 3px rgba(70,40,15,.3)); }
+  .pod .photo svg { margin: auto auto 0; height: 80%; }
+  .pod .name { margin-top: var(--tier); font-size: 15px; line-height: 1.15; padding: 9px 3px 0; overflow-wrap: anywhere; }
+  .pod.p1 .name { font-size: 18px; }
   .medal {
-    position: absolute; top: 8px; left: 8px; z-index: 1; width: 36px; height: 36px; border-radius: 50%;
+    position: absolute; top: 12px; left: 50%; margin-left: -18px; width: 36px; height: 36px; border-radius: 50%;
     display: grid; place-items: center; font: 700 19px/1 var(--head); color: var(--ink); padding-bottom: 2px;
     box-shadow: 0 2px 5px rgba(30,52,40,.28);
   }
-  .first .medal { width: 44px; height: 44px; font-size: 23px; }
-  .bow { position: absolute; top: 6px; right: 8px; z-index: 1; width: 64px; height: 56px; filter: drop-shadow(0 2px 3px rgba(30,52,40,.3)); }
+  .p1 .medal { top: 13px; margin-left: -22px; width: 44px; height: 44px; font-size: 23px; }
+  /* The winner's medal wears the striped bow like a prize rosette: loops behind it, tails hanging down */
+  .bow { position: absolute; top: 8px; left: 50%; margin-left: -36px; width: 72px; height: 63px; filter: drop-shadow(0 2px 3px rgba(30,52,40,.3)); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .m1 { background: radial-gradient(circle at 45% 38%, #d12a39 0, #c41f2e 45%, #8e1420 100%); color: #fff; box-shadow: inset 5px 6px 0 -4px rgba(255,255,255,.4), 0 2px 5px rgba(30,52,40,.28); }
   .m2 { background: var(--chrome); } .m3 { background: var(--mint); }
 
@@ -755,10 +769,14 @@ function renderRank(s, isFamily) {
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => before[el.dataset.id] = el.getBoundingClientRect());
   // Personal: your own clear picks first, then the score. Family: the score. Ties share a place (4, 4, 6).
   const o = isFamily ? order(s) : personalOrder(votes, s), place = placeNumbers(o, s, isFamily ? null : votes);
-  $('#podium').innerHTML = o.slice(0, 3).map((i, pos) => {
+  // Cookies first (screen readers hear 1, 2, 3), then the three tiers they stand on; CSS lays it out 2 | 1 | 3.
+  // Tier heights go by position; the medal shows the place number (two cookies sharing 1st both show 1).
+  const top3 = o.slice(0, 3);
+  $('#podium').innerHTML = top3.map((i, pos) => {
     const c = COOKIES[i];
-    return `<a class="pod${pos === 0 ? ' first' : ''}" href="#keksar" data-id="${c.id}" style="${scrap(c.tone)}">${photoHTML(c)}${pos === 0 ? BOW : ''}<span class="medal m${place[pos]}">${place[pos]}</span><span class="name">${esc(c.name)}</span></a>`;
-  }).join('');
+    return `<a class="pod p${pos + 1}" href="#keksar" data-id="${c.id}"><span class="sr">${place[pos]}. místo: </span>${photoHTML(c)}<span class="name">${esc(c.name)}</span></a>`;
+  }).join('') + top3.map((i, pos) =>
+    `<div class="tier p${pos + 1}" aria-hidden="true">${pos === 0 ? BOW : ''}<span class="medal m${place[pos]}">${place[pos]}</span></div>`).join('');
   $('#rank').innerHTML = o.slice(3).map((i, k) => {
     const c = COOKIES[i];
     return `<li data-id="${c.id}"><a class="row" href="#keksar"><span class="pos">${place[k + 3]}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></a></li>`;

@@ -150,7 +150,7 @@ Cool eucalyptus neutrals with one warm voice (berry red) and two quiet ornaments
 ### Neutral
 - **Eucalyptus Ground** (eucalyptus-ground): the page.
 - **Porcelain White** (porcelain-white): input, list rows, opposite card, active toggle half, the white stripes of the tape.
-- **Paper scraps** (per cookie, `hsl(hue ≤55% 90%)` from the cookie's `tone`): duel cards, podium and list thumbnails. Soft tints (peach, biscuit, blush, a cool grey for poppy seed) that ink text reads on at 9:1 or better.
+- **Paper scraps** (per cookie, `hsl(hue ≤55% 90%)` from the cookie's `tone`): duel cards and list thumbnails (the podium uses white card tiers instead). Soft tints (peach, biscuit, blush, a cool grey for poppy seed) that ink text reads on at 9:1 or better.
 - **Eucalyptus Ink** (eucalyptus-ink): all main text and the focus outline.
 - **Sage Muted** (sage-muted): secondary text, undo link, list positions; at least 5:1 on ground, white and the toggle track.
 - **Frost Line** (frost-line): the toggle track.
@@ -187,7 +187,7 @@ Cool eucalyptus neutrals with one warm voice (berry red) and two quiet ornaments
 One column, at most 520px wide on phones, padded 16px at the sides (14px at the top), with the safe area added at the bottom. Every screen is a single vertical stack, with no navigation.
 
 - **Duel:** count, full-width twig, question, then two paper-scrap cards that split the remaining height (cut-out on top, name below). A card is never flatter than about 1.8:1 (2:1 on short screens). "nebo" is written in the gap between the cards; the question keeps 16px below it so the first card's tape never touches it. The undo link sits below the cards, where the thumb reaches.
-- **Results:** ripe twig, title, toggle, podium (#1 full width at 3:2, #2 and #3 side by side as squares with 15px names, each a tilted paper scrap), twin card, opposite card, places 4–14 as compact rows.
+- **Results:** ripe twig, title, toggle, podium (a real three-tier podium, 2 | 1 | 3, max 440px wide: white card tiers 100/74/54px tall on one floor, each cookie cut-out standing on its tier, #1 bigger (124px vs 98px tall); names under the podium, 18px for #1, 15px for the others), twin card, opposite card, places 4–14 as compact rows. The tiers carry the medals and never move; switching Moje/Rodinné slides only the cookies onto their new tier.
 - **Keksář:** "Zpět" link at top left, title, lead, gluten line, the filter chips (wrapping, centred), then one compact entry per cookie in Czech alphabetical order, separated by a hairline: the name in 22px Brygada and the mint marks across the full width; then a small square tilted paper scrap (112px, 150px on wide screens) with a short strip of tape, and the description (17px) in its own column beside it, never wrapping under the photo (owner, 2026-12-19: a few words wrapping under the photo looked broken; with the name on top, photo and description come out about the same height). About two entries per phone screen (owner, 2026-12-19: scrolling and the filters are the only navigation, so keep it short). Lead: "Všech 14 druhů cukroví napečených na Vánoce 2026" (room for older years later). A white "Zpět" slab closes the page. The column stays 560px wide on wide screens.
 - **Short screens** (height up to 620px): smaller question and "nebo", slimmer tape, tighter padding, so the cards keep their space without scrolling.
 - **Wide screens** (from 700px): the column widens to 860px, the cards sit side by side at 4:3, and the count and twig are centred at 560px.
@@ -197,7 +197,7 @@ One column, at most 520px wide on phones, padded 16px at the sides (14px at the 
 Light and physical: objects sit on a table. Shadows are soft, double-layered and tinted eucalyptus (never black), and red objects get a red-tinted shadow. Depth only ever says "this is a thing you can hold or tap".
 
 ### Shadow Vocabulary
-- **Paper scrap** (`0 2px 3px rgba(30,52,40,.14), 0 10px 20px rgba(30,52,40,.12)`): duel cards; the podium uses a slightly lighter version.
+- **Paper scrap** (`0 2px 3px rgba(30,52,40,.14), 0 10px 20px rgba(30,52,40,.12)`): duel cards; the podium tiers use a softer version.
 - **Cut-out** (`drop-shadow(0 6px 7px rgba(70,40,15,.28))`, warm brown): the cookie photo lying on its paper; smaller on thumbnails.
 - **Berry lift** (`0 2px 3px rgba(110,15,25,.25), 0 8px 18px rgba(196,31,46,.22)`): the main button; the picked card gets a 4px berry outline plus a red-tinted lift.
 - **Small object** (`0 2px 5px rgba(30,52,40,.2–.28)`): medals, novinka pill, bow (as a drop shadow).
@@ -209,7 +209,7 @@ Light and physical: objects sit on a table. Shadows are soft, double-layered and
 
 ## Shapes
 
-Two families. Interface parts are soft and rounded (20px for the twin cards, 18px for buttons, 16px for the field, 14px for list rows and the toggle). Collage parts are paper: barely rounded (6px scraps, 5px thumbnails), set slightly crooked (duel cards −1.3° and +1.1°, podium −0.8°, +1.2°, −1.4°) with the CSS `rotate` property so `transform` stays free for tap feedback and sliding. Washi tape is a straight-edged 86×24px strip, rotated a few degrees, overlapping the top edge by 11px (centred on the first card, near the right corner on the second). Berries and medals are perfect circles; leaves are small ellipses. The novinka pill is fully round.
+Two families. Interface parts are soft and rounded (20px for the twin cards, 18px for buttons, 16px for the field, 14px for list rows and the toggle). Collage parts are paper: barely rounded (6px scraps, 5px thumbnails), set slightly crooked (duel cards −1.3° and +1.1°; the podium tiers stand straight) with the CSS `rotate` property so `transform` stays free for tap feedback and sliding. Washi tape is a straight-edged 86×24px strip, rotated a few degrees, overlapping the top edge by 11px (centred on the first card, near the right corner on the second). Berries and medals are perfect circles; leaves are small ellipses. The novinka pill is fully round.
 
 ## Components
 
@@ -241,7 +241,7 @@ Just the word, written in italic Brygada in ink between the two scraps, with no 
 Cut-out PNGs with transparent backgrounds in `photos/`, ideally about 800px on the long side with the cookie filling the frame. They are shown whole (`contain`) on the paper with a warm drop shadow, and preloaded on start.
 
 ### Medals and Bow
-Round medals on the podium: #1 glossy berry red with white numeral, #2 gloss chrome, #3 matte mint, ink numerals. #1 is larger (44px vs 36px) and wears a red-and-white striped bow (owner's moodboard stripes) in its top corner.
+Round medals on the front of each podium tier: #1 glossy berry red with white numeral, #2 gloss chrome, #3 matte mint, ink numerals. #1 is larger (44px vs 36px) and wears the red-and-white striped bow (owner's moodboard stripes) like a prize rosette: loops behind the medal, tails hanging down.
 
 ### Celebration
 On reaching results, about 32 small gloss-chrome six-point stars and red berries drift down behind the content (never over it), then remove themselves.
