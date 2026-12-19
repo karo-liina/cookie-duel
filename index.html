@@ -233,13 +233,16 @@
   #kxBack { align-self: flex-start; margin: 0 0 4px -14px; padding: 0 14px; }
   .kxNote { font-size: 17px; color: var(--muted); text-align: center; margin: -12px 0 8px; text-wrap: balance; }
   #kxLead { text-wrap: balance; }
-  /* One entry = photo scrap on the left, name + marks + description beside it, ingredients underneath.
+  /* One entry = name + marks across the top; a small photo scrap with the description in its own column
+     beside it (never wrapping under the photo); "Složení" as its own smaller paragraph under both.
      Compact on purpose: scrolling and the filters are the only navigation here. */
-  .kx { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px; align-items: start;
+  .kx { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 18px; align-items: start;
         padding: 26px 0 24px; border-top: 1px solid rgba(36, 57, 47, .14); scroll-margin-top: 8px; }
+  .kx > h3, .kx > .marks, .kx > .ing { grid-column: 1 / -1; }
   #kxList { margin-top: 22px; }
   .kscrap {
-    position: relative; aspect-ratio: 1; padding: 8px; margin-top: 6px; border-radius: 5px;
+    margin: 10px 0 0 2px;
+    position: relative; aspect-ratio: 1; padding: 8px; border-radius: 5px;
     background: var(--scrap, #f3e9d9); rotate: var(--tilt, 0deg); display: flex;
     box-shadow: 0 1px 2px rgba(30,52,40,.14), 0 6px 12px rgba(30,52,40,.11);
   }
@@ -249,9 +252,9 @@
   .kx h3 { font: 700 22px/1.15 var(--head); margin: 0 0 8px; text-wrap: balance; overflow-wrap: anywhere; }
   .about { font-size: 17px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
   /* Ingredients are plain text on purpose: pills here looked like the tappable filters */
-  .ing { grid-column: 1 / -1; margin: 12px 0 0; font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; text-wrap: pretty; }
-  .ing b { color: var(--muted); }
-  @media (min-width: 700px) { .kx { grid-template-columns: 150px minmax(0, 1fr); column-gap: 22px; } }
+  .ing { margin: 14px 0 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; text-wrap: pretty; }
+  .ing { color: var(--muted); } /* secondary information: quieter than name and description, still ≈5:1 */
+  @media (min-width: 700px) { .kx { grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; } }
   #kxBack2 { margin-top: 48px; }
   /* Filters: one at a time; the one you picked turns berry red (red = your choice) */
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 0; }
@@ -856,9 +859,10 @@ const TAGS = [
   { key: 'alkohol',  chip: 'S alkoholem', mark: 'obsahuje alkohol' },
   { key: 'bezmouky', chip: 'Bez mouky',   mark: 'bez mouky' },
   { key: 'cokolada', chip: 'S čokoládou', mark: 's čokoládou' },
+  { key: 'novinka',  chip: 'Novinky',     mark: 'Letošní novinka' }, // from isNew, not from tags
 ];
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const marksOf = c => (c.tags || []).map(k => TAGS.find(t => t.key === k)).filter(Boolean);
+const marksOf = c => [...(c.isNew ? ['novinka'] : []), ...(c.tags || [])].map(k => TAGS.find(t => t.key === k)).filter(Boolean);
 let kxFilter = null;
 function renderKeksar() {
   // filters only once the owner has checked every cookie (a cookie with alcohol must never go unmarked)
@@ -869,14 +873,12 @@ function renderKeksar() {
   // alphabetical by Czech rules (Š after S); a sorted copy, so COOKIES keeps its order (saved progress depends on it)
   const list = [...COOKIES].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   $('#kxList').innerHTML = list.map((c, i) => {
-    const marks = [...(c.isNew ? ['Letošní novinka'] : []), ...marksOf(c).map(t => t.mark)];
+    const marks = marksOf(c).map(t => t.mark);
     return `<article class="kx" id="k-${c.id}" data-id="${c.id}">
+    <h3>${esc(c.name)}</h3>
+    ${marks.length ? `<ul class="marks">${marks.map(m => `<li>${m}</li>`).join('')}</ul>` : ''}
     <div class="kscrap" style="${scrap(c.tone)};--tilt:${i % 2 ? 1.6 : -1.8}deg"><span class="tape"></span>${photoHTML(c)}</div>
-    <div>
-      <h3>${esc(c.name)}</h3>
-      ${marks.length ? `<ul class="marks">${marks.map(m => `<li>${m}</li>`).join('')}</ul>` : ''}
-      <p class="about">${esc(c.about || 'Popis brzy doplním.')}</p>
-    </div>
+    <p class="about">${esc(c.about || 'Popis brzy doplním.')}</p>
     ${c.ingredients?.length ? `<p class="ing"><b>Složení:</b> ${c.ingredients.map(esc).join(', ')}</p>` : ''}
   </article>`;
   }).join('');
