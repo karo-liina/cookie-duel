@@ -31,9 +31,12 @@ const geometry = page => page.evaluate(() => {
     ids: pods.map(p => p.dataset.id),
     pods: pods.map(p => ({ box: r(p), photo: r(p.querySelector('.photo')), name: r(p.querySelector('.name')),
       fit: getComputedStyle(p.querySelector('.photo img, .photo svg')).objectPosition })),
-    tiers: tiers.map(t => { const m = t.querySelector('.medal'), st = m && getComputedStyle(m);
-      return { box: r(t), medal: m?.textContent, bg: st?.backgroundImage, ink: st?.color }; }),
-    bows: document.querySelectorAll('#podium .bow').length,
+    tiers: tiers.map(t => ({ box: r(t), place: t.dataset.place, num: !!t.querySelector('svg.num'),
+      wash: t.querySelector('.wash') && getComputedStyle(t.querySelector('.wash')).fill,
+      ink: [...t.querySelectorAll('svg.sketch path, svg.num path')].map(p => getComputedStyle(p).stroke),
+      burst: !!t.querySelector('.burst') })),
+    old: document.querySelectorAll('#podium .medal, #podium .bow').length,
+    floor: document.querySelector('#podium .floor') && r(document.querySelector('#podium .floor')),
     overflow: document.scrollingElement.scrollWidth - innerWidth,
     podWidth: r(document.querySelector('#podium')).r - r(document.querySelector('#podium')).l,
   };
@@ -50,16 +53,18 @@ for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['small
     ok(t2.r <= t1.l + 1 && t1.r <= t3.l + 1, `left to right: 2nd, 1st, 3rd tier (${t2.l}, ${t1.l}, ${t3.l})`);
     ok(t1.h > t2.h && t2.h > t3.h, `1st tallest, 3rd lowest (${t1.h}, ${t2.h}, ${t3.h})`);
     ok(Math.abs(t1.b - t2.b) < 1 && Math.abs(t1.b - t3.b) < 1, 'all tiers stand on the same floor');
-    eq(g.tiers.map(t => t.medal), ['1', '2', '3'], 'each tier carries its place number');
-    eq(g.bows, 0, 'no bow, medals only (owner 2026-12-19)');
+    eq(g.tiers.map(t => t.place), ['1', '2', '3'], 'each tier carries its place number');
+    eq(g.old, 0, 'no medal discs or bow: the number is drawn on the tier');
     g.tiers.forEach((t, i) => {
-      ok(t.bg.startsWith('linear-gradient') && !t.bg.includes('196, 31, 46'), `medal ${i + 1} is metal, not berry red (${t.bg})`);
-      ok(t.ink !== 'rgb(255, 255, 255)', `medal ${i + 1} has a dark numeral`);
+      ok(t.num, `tier ${i + 1} has a drawn number`);
+      ok(t.ink.length > 2 && t.ink.every(c => c === 'rgb(36, 57, 47)'), `tier ${i + 1} drawn in eucalyptus ink (${t.ink})`);
     });
-    ok(new Set(g.tiers.map(t => t.bg)).size === 3, 'gold, silver and bronze all differ');
+    eq(new Set(g.tiers.map(t => t.wash)).size, 3, 'gold, silver and bronze washes all differ');
+    eq(g.tiers.map(t => t.burst), [true, false, false], 'only the winner gets the little ta-da strokes');
+    ok(g.floor && g.floor.l <= t2.l && g.floor.r >= t3.r && Math.abs(g.floor.t + g.floor.h / 2 - t1.b) <= 4, 'a drawn floor line under all three tiers');
     g.pods.forEach((p, i) => {
       const t = g.tiers[i].box;
-      ok(Math.abs(p.photo.b - t.t) <= 3, `cookie ${i + 1} sits on its tier (photo bottom ${p.photo.b}, tier top ${t.t})`);
+      ok(p.photo.b >= t.t - 1 && p.photo.b <= t.t + 10, `cookie ${i + 1} stands on top of its tier (photo bottom ${p.photo.b}, tier top ${t.t})`);
       ok(p.photo.l >= t.l - 2 && p.photo.r <= t.r + 2, `cookie ${i + 1} stays above its own tier`);
       ok(p.fit.endsWith('100%'), `cookie ${i + 1} picture pushed to the bottom of its box (${p.fit})`);
       ok(p.name.t >= t.b - 1, `name ${i + 1} written under the podium`);
@@ -87,6 +92,38 @@ test('the whole column is the link, including the tier', async url => {
             document.querySelectorAll('#podium .pod')[1].dataset.id];
   });
   eq(id, second, 'tapping the 2nd tier opens the 2nd cookie');
+  noErrors(page);
+});
+
+test('cookies without a photo keep their coloured star on the podium', async url => {
+  const { page } = await launch({ viewport: { width: 390, height: 844 } });
+  await results(page, url);
+  const fills = await page.evaluate(() => {
+    COOKIES.forEach(c => delete c.photo); renderRank(mine, false);
+    return [...document.querySelectorAll('#podium .pod .photo svg path')].map(p => getComputedStyle(p).fill);
+  });
+  eq(fills.length, 3, 'three drawn stars');
+  ok(fills.every(f => f !== 'none'), `stars still filled (${fills})`);
+  noErrors(page);
+});
+
+test('the ta-da strokes sit just above the winning cookie', async url => {
+  const { page } = await launch({ viewport: { width: 390, height: 844 } });
+  await results(page, url);
+  for (const photo of [true, false]) {
+    const gap = await page.evaluate(async photo => {
+      // drawn while the results are still hidden (as on opening the app), then shown
+      if (!photo) { COOKIES.forEach(c => delete c.photo); show('s-welcome'); renderRank(mine, false); show('s-results'); await new Promise(r => setTimeout(r, 100)); }
+      const img = document.querySelector('#podium .pod.p1 img');
+      if (img && !img.complete) await new Promise(r => img.onload = r);
+      await new Promise(r => requestAnimationFrame(r));
+      const pic = (img || document.querySelector('#podium .pod.p1 .photo svg path')).getBoundingClientRect();
+      let top = pic.top;
+      if (img) { const h = Math.min(pic.height, pic.width * img.naturalHeight / img.naturalWidth); top = pic.bottom - h; }
+      return top - document.querySelector('#podium .burst').getBoundingClientRect().bottom;
+    }, photo);
+    ok(gap >= 0 && gap <= 16, `${photo ? 'photo' : 'star'}: gap between strokes and cookie ${gap}px`);
+  }
   noErrors(page);
 });
 

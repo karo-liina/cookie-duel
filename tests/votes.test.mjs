@@ -479,7 +479,7 @@ async function showBallot(url, pairs, opts = {}) {
   await page.reload(); await page.waitForSelector('#s-results.active', { timeout: 3000 });
   return { page, state };
 }
-const medals = page => page.$$eval('#podium .medal', m => m.map(x => +x.textContent));
+const medals = page => page.$$eval('#podium .tier', t => t.map(x => +x.dataset.place)); // the number drawn on each tier
 const listNums = page => page.$$eval('#rank .pos', p => p.map(x => +x.textContent));
 const H = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[0,3],[2,5],[1,6],[0,6]];
 
@@ -487,7 +487,7 @@ test('ties share a place on screen', async url => {
   const { page } = await showBallot(url, [...H, ...H.map(([a, b]) => [a + 7, b + 7])]);
   eq(await medals(page), [1, 1, 3], 'podium medals');
   eq((await listNums(page)).slice(0, 4), [3, 5, 5, 7], 'list numbers');
-  eq(await page.$$eval('#podium .m1', m => m.length), 2, 'two first-place medals');
+  eq(await page.$$eval('#podium .tier.m1', m => m.length), 2, 'two gold first-place tiers');
   noErrors(page);
 });
 

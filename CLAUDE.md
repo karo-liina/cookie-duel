@@ -169,8 +169,9 @@ continue after launch.
 - **Results layout**: toggle → podium (owner's request 2026-12-19: a real
   three-tier podium 2 | 1 | 3, each cut-out standing on its tier, names under it;
   the tiers hold the medals and never move, only the cookies slide when switching
-  views; medals only, quiet brushed gold/silver/bronze, no bow — owner
-  2026-12-19, "not late-90s WordArt") → taste
+  views; drawn as a scrapbook ink sketch with gold/silver/bronze washes and
+  drawn numbers, ta-da strokes above #1 — owner 2026-12-19; no bow, no medal
+  discs) → taste
   twin + opposite cards → "Další místa" 4–14 compact list. Family view shows
   "Počet hlasujících: N".
 - **Czech grammar rule**: never put a name inside a sentence (Czech declines
@@ -192,8 +193,8 @@ continue after launch.
   **Brygada 1918** (headings; an italic file only for "nebo") + **Atkinson
   Hyperlegible Next** (everything else, made for low vision). Results rows slide to their new place when
   switching Moje/Rodinné. No emoji as icons (drawn SVG instead). The welcome
-  screen opens with a ripe berry sprig; the podium has gold/silver/bronze
-  medals (the striped bow was removed 2026-12-19); the
+  screen opens with a ripe berry sprig; the podium is a hand-drawn sketch
+  with gold/silver/bronze washes (bow removed 2026-12-19); the
   results celebration is small gloss-chrome stars + berries falling *behind*
   the content. Avoid: kitsch,
   dark/moody, Santa/reindeer/candy canes. Design notes: `PRODUCT.md` (who it

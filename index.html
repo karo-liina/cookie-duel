@@ -190,41 +190,37 @@
   .tabs button { flex: 1; min-height: 48px; border: 0; background: none; font-size: 17px; font-weight: 700; border-radius: 10px; color: var(--muted); cursor: pointer; }
   .tabs button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(30,52,40,.12), 0 3px 8px rgba(30,52,40,.1); }
 
-  /* The podium: three paper tiers, 2 | 1 | 3, each cookie cut-out standing on its own tier with its
-     name written under the podium. The tiers (with the place medals) never move:
-     switching Moje/Rodinné slides only the cookies (with their names) onto their new tier. */
+  /* The podium is a quick ink sketch (scrapbook): three hand-drawn tiers, 2 | 1 | 3, washed in gold, silver
+     and bronze a little off the outline, the place number drawn on each, one wobbly floor line and three
+     small ta-da strokes above the winner. Each cookie cut-out stands on its tier with its name under the
+     podium. The tiers never move: switching Moje/Rodinné slides only the cookies onto their new tier. */
   .podium { --stack: 224px; display: grid; grid-template-columns: 1fr 1.24fr 1fr; grid-template-areas: "p2 p1 p3";
-            align-items: start; width: 100%; max-width: 440px; margin: 0 auto; }
-  .podium > .p1 { grid-area: p1; --tier: 100px; --ph: 124px; }
-  .podium > .p2 { grid-area: p2; --tier: 74px; --ph: 98px; }
-  .podium > .p3 { grid-area: p3; --tier: 54px; --ph: 98px; }
-  /* Tier = a block of white card: a narrow lit top where the cookie stands, the front a touch shaded */
-  .tier { grid-row: 1; position: relative; height: var(--tier); margin-top: calc(var(--stack) - var(--tier));
-          background: linear-gradient(#fff 0 7px, #f4f8f5 7px, #eaf1ec); border-radius: 3px 3px 0 0;
-          box-shadow: inset 0 -1px 0 rgba(36,57,47,.06), 0 1px 1px rgba(30,52,40,.1), 0 6px 14px -4px rgba(30,52,40,.18); }
-  .tier::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: rgba(36,57,47,.1); }
-  .tier.p1 { z-index: 1; box-shadow: inset 0 -1px 0 rgba(36,57,47,.06), 0 1px 1px rgba(30,52,40,.12), 0 8px 18px -4px rgba(30,52,40,.24); }
+            align-items: start; width: 100%; max-width: 440px; margin: 0 auto; padding-top: 26px; }
+  .podium > .p1 { grid-area: p1; --tier: 100px; --ph: 124px; --sit: 4px; }
+  .podium > .p2 { grid-area: p2; --tier: 74px; --ph: 98px; --sit: 6px; }
+  .podium > .p3 { grid-area: p3; --tier: 54px; --ph: 98px; --sit: 6px; }
+  .tier { grid-row: 1; position: relative; z-index: 1; height: var(--tier); margin-top: calc(var(--stack) - var(--tier)); }
+  .tier.m1 { --wash: #ecd593; } .tier.m2 { --wash: #cfd7dc; } .tier.m3 { --wash: #e8bf9e; } /* gold, silver, bronze */
+  .tier svg { position: absolute; overflow: visible; }
+  .podium .sketch { inset: 0; width: 100%; height: 100%; }
+  .tier path, .floor path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .podium .wash { fill: var(--wash); }
+  .podium .lid { fill: #f3f7f4; }
+  .podium .num { left: 50%; top: 22px; width: 21px; height: 28px; margin-left: -10.5px; }
+  .tier.p1 .num { top: 30px; width: 28px; height: 37px; margin-left: -14px; }
+  .tier.p3 .num { top: 19px; }
+  .podium .burst { left: 50%; width: 60px; height: 24px; margin-left: -30px; top: calc(var(--sit) - var(--ph) - 26px); } /* placeBurst() moves it right above the cookie */
+  .podium .floor { grid-row: 1; grid-column: 1 / -1; position: relative; z-index: 1; width: calc(100% + 16px); height: 8px;
+                   margin: calc(var(--stack) - 4px) 0 0 -8px; }
   .pod { grid-row: 1; position: relative; z-index: 2; display: flex; flex-direction: column;
-         padding-top: calc(var(--stack) - var(--tier) - var(--ph)); }
+         padding-top: calc(var(--stack) - var(--tier) - var(--ph) + var(--sit)); }
   .pod .photo { flex: none; height: var(--ph); margin: 0 8px; }
   .pod .photo img, .pod .photo svg { object-position: 50% 100%; }
   .pod .photo img { filter: drop-shadow(0 4px 3px rgba(70,40,15,.3)); }
-  .pod .photo svg { margin: auto auto 0; height: 80%; }
-  .pod .name { margin-top: var(--tier); font-size: 15px; line-height: 1.15; padding: 9px 3px 0; overflow-wrap: anywhere; }
+  .pod .photo svg { margin: auto auto 0; height: 80%; bottom: -10%; } /* the star's points touch the tier */
+  .pod .name { margin-top: calc(var(--tier) - var(--sit)); font-size: 15px; line-height: 1.15; padding: 9px 3px 0; overflow-wrap: anywhere; }
   .pod.p1 .name { font-size: 18px; }
-  .medal {
-    position: absolute; top: 12px; left: 50%; margin-left: -18px; width: 36px; height: 36px; border-radius: 50%;
-    display: grid; place-items: center; font: 700 19px/1 var(--head); color: var(--ink); padding-bottom: 2px;
-    box-shadow: 0 2px 5px rgba(30,52,40,.28);
-  }
-  .p1 .medal { top: 13px; margin-left: -22px; width: 44px; height: 44px; font-size: 23px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* Gold, silver, bronze: a quiet brushed-metal finish (soft light from the top left, a thin inner rim, one
-     faint highlight on the top edge). No shiny bands, no bevel, no glow. Dark numerals, ≥5:1 at the centre. */
-  .m1, .m2, .m3 { box-shadow: inset 0 0 0 2px var(--rim), inset 0 1px 0 2px rgba(255,255,255,.35), 0 2px 5px rgba(30,52,40,.24); }
-  .m1 { background: linear-gradient(155deg, #f0dc9f 0%, #d8b45c 48%, #bf9440 100%); --rim: #c9a24c; color: #4a340c; }
-  .m2 { background: linear-gradient(155deg, #f4f6f7 0%, #cdd3d8 48%, #a9b1b8 100%); --rim: #b9c0c6; color: #24392f; }
-  .m3 { background: linear-gradient(155deg, #efc6a2 0%, #cb9064 48%, #ad6d43 100%); --rim: #b97a4e; color: #3a2010; }
 
   .twin { background: var(--mint); color: var(--ink); border-radius: var(--radius); padding: 18px 20px; text-align: center; margin-top: 12px; font-size: 17px; }
   .twin .lbl { font-weight: 700; }
@@ -285,9 +281,9 @@
   [hidden] { display: none !important; }
   .note { font-size: 16px; color: var(--muted); text-align: center; margin: 10px 0 0; }
 
-  /* Always regular (lining) figures in headings and medals. Kept after the `font:` shorthands
+  /* Always regular (lining) figures in headings and place numbers. Kept after the `font:` shorthands
      above, which would otherwise reset it. */
-  body, h1, h2, .question, .medal, .rank .pos, .twin .big { font-variant-numeric: lining-nums tabular-nums; }
+  body, h1, h2, .question, .rank .pos, .twin .big { font-variant-numeric: lining-nums tabular-nums; }
 
   .app { position: relative; z-index: 1; }
   .snow { position: fixed; top: -24px; pointer-events: none; z-index: 0; animation: fall linear forwards;
@@ -459,6 +455,49 @@ function starCookie([h, s]) {
 }
 // Each cookie's paper scrap: a soft tint of its own colour
 const scrap = ([h, s]) => `--scrap:hsl(${h} ${Math.min(s, 55)}% 90%)`;
+// ---- The podium sketch: hand-drawn ink lines (wobbly, overshooting the corners), a colour wash set a little
+// off the outline, drawn numbers. Fixed paths, so nothing jitters when the results re-render. ----
+const TIERS = { // by position; each drawn in a 100-wide box as tall as the tier (stretched to the real width)
+  1: { h: 100, wash: '8,10 91.5,9 92,100 8.5,100',
+       lines: ['M1 4.5 C30 3.2 70 4.8 98.5 3.6', 'M3.6 2 C3 35 4.2 70 3.2 100', 'M96.8 5.5 C97.5 40 96.4 75 97.4 100'] },
+  2: { h: 74, lid: '9.5,2.2 99,2 99,10 2,10.6', wash: '7,16 95.5,15 95,74 7.5,74',
+       lines: ['M9 2.5 C40 1.6 75 2.8 99 2', 'M1 10.6 C35 9.6 70 10.8 99 10', 'M9.5 2.2 C6 5 3.5 7.5 1.8 10.8', 'M2.6 9.5 C3.4 35 2 55 3 74'] },
+  3: { h: 54, lid: '1,2 90.5,2.2 98,10.8 1,10', wash: '4,15.5 92.5,16 93,54 4.5,54',
+       lines: ['M1 2 C30 2.8 60 1.6 91 2.5', 'M1 10 C30 10.8 65 9.6 98.6 10.5', 'M90.5 2.2 C94 5 96.5 7.5 98.2 10.8', 'M97.4 9.5 C96.6 28 98 42 97 54'] },
+};
+const NUMS = { // drawn numerals in a 24×32 box
+  1: ['M7.5 9.5 C10 7.5 12 5.8 13.6 3.6 C13.8 12 13.7 20 14 28.4', 'M8.6 28.6 C12 28.2 16 28.4 19.6 28'],
+  2: ['M5.8 10.2 C6.6 5 11 3.4 14.2 3.8 C18.4 4.4 19.6 8.6 18 12.4 C16 16.6 10.4 21.6 5.6 28.2 C10.4 27.6 15 27.8 19.8 27.4'],
+  3: ['M5.6 7 C8.6 4 15.6 2.8 17.8 6.6 C19.6 10 16.4 14.2 10.6 15 C16.4 14.6 20 17.6 19.4 22.2 C18.6 28.2 10 29.6 5.2 26.2'],
+};
+const paths = list => list.map(d => `<path d="${d}"/>`).join('');
+function tierHTML(pos, place) {
+  const t = TIERS[pos];
+  return `<div class="tier p${pos} m${place}" data-place="${place}" aria-hidden="true">` +
+    `<svg class="sketch" viewBox="0 0 100 ${t.h}" preserveAspectRatio="none">${t.lid ? `<polygon class="lid" points="${t.lid}"/>` : ''}<polygon class="wash" points="${t.wash}"/>${paths(t.lines)}</svg>` +
+    `<svg class="num" viewBox="0 0 24 32">${paths(NUMS[place] || NUMS[3])}</svg>` +
+    (pos === 1 ? `<svg class="burst" viewBox="0 0 60 24">${paths(['M15 21 C13 18 10.5 15 8 12.5', 'M30 16.5 C29.8 12 30.2 8 30.6 3.5', 'M45 21 C47 18 49.5 15 52 12.5'])}</svg>` : '') +
+    `</div>`;
+}
+// The ta-da strokes sit just above the winning cookie, whatever its shape (tall amaretti, flat star).
+// Measured from layout, not from the screen, so a cookie still sliding into place doesn't throw it off.
+function placeBurst() {
+  const pod = $('#podium .pod.p1'), tier = $('#podium .tier.p1'), burst = tier?.querySelector('.burst');
+  if (!pod || !burst || !pod.offsetWidth) return; // hidden: placed again when the podium gets its size
+  const box = pod.querySelector('.photo'), img = box.querySelector('img'), star = box.querySelector('svg');
+  const W = box.clientWidth, H = box.clientHeight;
+  let picTop = 0; // top of the visible cookie inside its box
+  if (img) {
+    if (!img.naturalWidth) { img.addEventListener('load', placeBurst, { once: true }); return; }
+    picTop = H - Math.min(H, W * img.naturalHeight / img.naturalWidth);
+  } else if (star) {
+    const r = star.getBoundingClientRect(); // a slide only moves box and star together, so the difference holds
+    picTop = r.top - box.getBoundingClientRect().top + star.querySelector('path').getBBox().y / 100 * r.height;
+  }
+  burst.style.top = (pod.offsetTop + box.offsetTop + picTop - tier.offsetTop - 24 - 6) + 'px';
+}
+new ResizeObserver(placeBurst).observe($('#podium')); // shown, rotated or resized
+const PODIUM_FLOOR = `<svg class="floor" viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true">${paths(['M2 4.6 C70 3.4 150 5.4 298 3.8'])}</svg>`;
 function photoHTML(c) {
   return `<div class="photo">${c.photo ? `<img src="${c.photo}" alt="">` : starCookie(c.tone)}</div>`;
 }
@@ -613,6 +652,7 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   $('.app').classList.toggle('duel', id === 's-duel');
   window.scrollTo(0, 0);
+  if (id === 's-results') placeBurst(); // drawn while hidden: place the ta-da strokes now that there is a layout
 }
 
 // Welcome: hidden-list autocomplete
@@ -771,14 +811,14 @@ function renderRank(s, isFamily) {
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => before[el.dataset.id] = el.getBoundingClientRect());
   // Personal: your own clear picks first, then the score. Family: the score. Ties share a place (4, 4, 6).
   const o = isFamily ? order(s) : personalOrder(votes, s), place = placeNumbers(o, s, isFamily ? null : votes);
-  // Cookies first (screen readers hear 1, 2, 3), then the three tiers they stand on; CSS lays it out 2 | 1 | 3.
-  // Tier heights go by position; the medal shows the place number (two cookies sharing 1st both show 1).
+  // Cookies first (screen readers hear 1, 2, 3), then the drawn tiers they stand on; CSS lays it out 2 | 1 | 3.
+  // Tier shapes go by position; number and wash by place (two cookies sharing 1st are both gold "1").
   const top3 = o.slice(0, 3);
   $('#podium').innerHTML = top3.map((i, pos) => {
     const c = COOKIES[i];
     return `<a class="pod p${pos + 1}" href="#keksar" data-id="${c.id}"><span class="sr">${place[pos]}. místo: </span>${photoHTML(c)}<span class="name">${esc(c.name)}</span></a>`;
-  }).join('') + top3.map((i, pos) =>
-    `<div class="tier p${pos + 1}" aria-hidden="true"><span class="medal m${place[pos]}">${place[pos]}</span></div>`).join('');
+  }).join('') + top3.map((i, pos) => tierHTML(pos + 1, place[pos])).join('') + PODIUM_FLOOR;
+  placeBurst();
   $('#rank').innerHTML = o.slice(3).map((i, k) => {
     const c = COOKIES[i];
     return `<li data-id="${c.id}"><a class="row" href="#keksar"><span class="pos">${place[k + 3]}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></a></li>`;
