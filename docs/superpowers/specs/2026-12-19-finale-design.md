@@ -1,6 +1,6 @@
 # Finále (podium duels) and open ties — design
 
-**Status:** waiting for the owner's approval (decisions so far: 2026-12-19).
+**Status:** approved by the owner 2026-12-19 (Finále settles the whole podium, as a surprise; ties shown openly with no family tie-break; "your own picks first" kept).
 
 ## Why
 
