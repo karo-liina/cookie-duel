@@ -345,7 +345,8 @@
 //   about = how they're made (1–2 sentences in the owner's words; name the alcohol, no extra 'how much' sentence),
 //   ingredients = ['máslo', …] (shown as pills), tags = keys of TAGS below, e.g. ['alkohol', 'cokolada'].
 //   tags: [] means "checked, no marks". The filters only appear once EVERY cookie has a tags list.
-//   Owner's rules (2026-12-19): no nuts mark (every cookie has nuts: one line at the top says so); 'cokolada' only for real chocolate (cocoa alone doesn't count);
+//   Owner's rules (2026-12-19): no nuts mark (every cookie has nuts: one line at the top says so); 'cokolada' only for real chocolate (cocoa alone doesn't count,
+//   except Kompostové kuličky: very chocolatey, owner's call);
 //   any alcohol at all gets 'alkohol'; ingredient lists skip non-flavour bits (xanthan, salt, water, raising agents, cocoa butter).
 const COOKIES = [
   { id: 'vanil',   name: 'Vanilkové rohlíčky',            tone: [44, 60],
@@ -403,7 +404,7 @@ const COOKIES = [
   { id: 'komp',    name: 'Kompostové kuličky',            tone: [30, 24],
     about: 'Kuličky z drcených sušenkových korpusů, kakaa, kakaového likéru a bourbonu, obalené v mrazem sušených jahodách.',
     ingredients: ['drcené sušenkové korpusy (zbytky ostatního cukroví)', 'máslo', 'marmeláda', 'kakao', 'kakaový likér', 'bourbon', 'mrazem sušené jahody'],
-    tags: ['alkohol'] },
+    tags: ['alkohol', 'cokolada'] },
 ];
 const FAMILY = ['Babička', 'Děda', 'Ondra', 'Jana', 'Petr', 'Lucka', 'Tomáš', 'Markéta', 'Honza', 'Eliška', 'Strejda Pavel', 'Teta Věra'];
 const APPEARANCES = 3; // each cookie appears 3x per voter

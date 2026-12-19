@@ -101,7 +101,8 @@ continue after launch.
   `tags: [...]` from `TAGS` (`alkohol`, `bezmouky`, `cokolada`;
   `[]` = checked, no marks). Owner's rules (2026-12-19): no nuts mark or
   filter — every cookie has nuts, so one line at the top says "Všechno
-  cukroví obsahuje ořechy." (peanuts count as nuts); `cokolada` only for real chocolate, not cocoa; any alcohol at all gets
+  cukroví obsahuje ořechy." (peanuts count as nuts); `cokolada` only for real chocolate, not cocoa
+  (exception: Kompostové kuličky, very chocolatey — owner's call); any alcohol at all gets
   marked; ingredient lists skip xanthan, salt, water, raising agents, cocoa
   butter. Ingredients come from the owner's `Cukroví (1).xlsx` (Downloads),
   tab "Suroviny 2026"; the description is asked one cookie at a time in chat.
