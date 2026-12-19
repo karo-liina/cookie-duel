@@ -291,12 +291,23 @@ test('a #keksar link on a phone that already voted shows no falling stars', asyn
 test('compact entries: photo beside the text, ingredients as plain text', async url => {
   const { page } = await open();
   await page.goto(url); await page.click('text=Listovat Keksářem');
+  await page.evaluate(() => document.fonts.ready);
   const g = await page.$eval('#k-amar', a => {
     const r = sel => a.querySelector(sel).getBoundingClientRect();
     const ph = r('.kscrap'), h = r('h3');
-    return { beside: ph.right < h.left && h.top < ph.bottom, height: a.getBoundingClientRect().height };
+    return { above: h.bottom < ph.top + 6, why: `name bottom ${h.bottom}, photo top ${ph.top}` };
   });
-  eq(g.beside, true, 'name sits to the right of the photo');
+  ok(g.above, 'name sits above the photo, across the full width: ' + g.why);
+  // no empty hole under the photo: wherever an entry goes on below it, the text flows into that space
+  const holes = await page.$$eval('#kxList .kx', list => list.flatMap(a => {
+    a.scrollIntoView({ block: 'start' });
+    const ph = a.querySelector('.kscrap').getBoundingClientRect(), end = a.getBoundingClientRect().bottom;
+    if (end < ph.bottom + 70) return [];
+    // a few points under the photo (one could fall in the normal gap between two paragraphs)
+    const hit = [12, 24, 36, 48].some(dy => document.elementFromPoint(ph.left + 20, ph.bottom + dy)?.closest('.about, .ing'));
+    return hit ? [] : [a.id];
+  }));
+  eq(holes, [], 'entries with an empty space under the photo');
   const ing = await page.$eval('#k-amar .ing', e => ({ text: e.textContent.replace(/\s+/g, ' ').trim(), pills: e.querySelectorAll('li').length,
     bg: getComputedStyle(e).backgroundColor }));
   ok(ing.text.startsWith('Složení: mandle, cukr, bílky'), 'plain list: ' + ing.text);

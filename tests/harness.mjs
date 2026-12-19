@@ -60,7 +60,8 @@ export function eq(actual, expected, msg) {
 }
 
 export async function run() {
-  const server = await startServer();
+  // TEST_PORT=8791 lets two copies of the project (e.g. a worktree) run their tests at the same time
+  const server = await startServer(Number(process.env.TEST_PORT) || 8790);
   const only = process.argv[2];
   let failed = 0;
   for (const t of tests) {
