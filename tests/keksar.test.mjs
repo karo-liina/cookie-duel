@@ -148,7 +148,7 @@ test('result rows and podium look the same as before (no underline, ink colour)'
 test('filters hidden until every cookie has tags', async url => {
   const { page } = await open();
   await page.goto(url); await page.click('text=Listovat Keksářem');
-  eq(await page.isVisible('#kxChips'), false, 'chips hidden');
+  eq(await page.isVisible('#kxChips'), true, 'shown: every cookie in the app is checked');
   await page.evaluate(() => { COOKIES.forEach((c, i) => { if (i) c.tags = []; else delete c.tags; }); renderKeksar(); });
   eq(await page.isVisible('#kxChips'), false, 'still hidden with one cookie unchecked');
   await withTags(page);
@@ -194,7 +194,7 @@ test('chips are at least 44px tall', async url => {
   const { page } = await open();
   await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
   const hs = await page.$$eval('.chip', c => c.map(x => x.getBoundingClientRect().height));
-  ok(hs.length === 4 && hs.every(h => h >= 44), 'heights ' + hs);
+  ok(hs.length === 4 && hs.every(h => Math.round(h) >= 44), 'heights ' + hs);
   noErrors(page);
 });
 

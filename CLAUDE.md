@@ -107,6 +107,9 @@ continue after launch.
   Missing text shows "Popis brzy doplním." The
   filter chips stay **hidden until every cookie has `tags`** (so an alcohol
   cookie can never go unmarked). Tests: `node tests/keksar.test.mjs`.
+  **Secret:** the jam in Rozhodně-ne-linecké hvězdičky is a guessing game —
+  always "ovocný džem", never name the fruit anywhere (app, notes, commits:
+  this repo and these notes are public).
 - **Clearing test votes:** Supabase dashboard → Table Editor → `ballots` →
   tick the rows → Delete. (Not possible from the app, on purpose.)
 - **Tests:** `node tests/votes.test.mjs` (Playwright, fakes Supabase — never
@@ -221,8 +224,9 @@ try with caution) — so that tag must be complete; curiosity about which are
 no gluten filter (say it once at the top instead). **Design approved
 2026-12-18:** `docs/superpowers/specs/2026-12-18-keksar-design.md` (approach:
 a 4th screen inside `index.html`, `#keksar` link). **Built 2026-12-19** (first
-rough version, to fine-tune with the owner) — waiting for the owner's texts,
-ingredients and marks per cookie.
+rough version, to fine-tune with the owner). **All 14 texts, ingredients and
+marks filled in 2026-12-19** (descriptions in the owner's words), so the
+filters are now visible.
 
 ## ▶ Resume here (updated 2026-12-19, Keksář v1 built; next: Keksář fine-tuning + texts, photos, names)
 
@@ -230,7 +234,7 @@ Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
 3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← in progress (3 of 14 in,
 collage look built)** · 6 Supabase ✅ (2026-12-19: real votes, real family
 ranking + twin, soft "already voted", progress on device, tap guard) ·
-Keksář ✅ v1 (2026-12-19; fine-tune with the owner, texts/marks from the owner) · 7 real family names ·
+Keksář ✅ v1 + all texts (2026-12-19; fine-tune with the owner) · 7 real family names ·
 8 final phone test + owner view to see results / clear test votes.
 Check in with the owner between steps; after each step update this file, commit
 and push to `main`.
@@ -256,8 +260,8 @@ and push to `main`.
   built with the first 3 cut-outs; waiting for the owner's phone check and the
   remaining photos (the 3 new cookies by Dec 21).
 - Open questions to remind the owner of when relevant: photos by Dec 21
-  (the 3 new cookies have none yet); higher-res cut-outs (~800px). Keksář: per cookie, how it's made,
-  ingredients and marks (alcohol / no flour / nuts / chocolate) from the owner.
+  (the 3 new cookies have none yet); higher-res cut-outs (~800px). Keksář: every cookie has nuts, so the
+  "S ořechy" filter/mark says nothing — owner to decide what to do with it.
 
 ## Plan / next steps
 
