@@ -509,6 +509,7 @@ startEl.addEventListener('click', async () => {
   startEl.dataset.busy = 1; startEl.textContent = 'Moment…';
   const rows = await loadBallots();
   delete startEl.dataset.busy; startEl.textContent = 'Jdeme na to!';
+  if (keksarOpen()) return; // went to read the Keksář meanwhile: don't start voting behind it
   votedRow = rows?.filter(r => usableRow(r) && sameName(r.name, name)).pop();
   if (!votedRow) return startVoting(name);
   sugEl.hidden = true; hintEl.textContent = '';
@@ -777,7 +778,8 @@ function closeKeksar() {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   show(kxFrom); scrollTo(0, kxY);
 }
-const keksarBack = () => kxPushed ? history.back() : closeKeksar();
+// a second quick tap must not go back a second time (that would leave the site)
+function keksarBack() { if (kxPushed) { kxPushed = false; history.back(); } else closeKeksar(); }
 $('#kxBack').addEventListener('click', keksarBack);
 $('#kxBack2').addEventListener('click', keksarBack);
 $('#welcomeKeksar').addEventListener('click', () => openKeksar('s-welcome'));

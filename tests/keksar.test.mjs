@@ -227,4 +227,29 @@ test('375×548 with 130% text and a long entry: no sideways scroll', async url =
   noErrors(page);
 });
 
+// ---- Final review fixes ----
+
+test('opening the Keksář while Start waits for the server does not start voting behind it', async url => {
+  const { page } = await open({ state: { rows: [], delay: 1200 } });
+  await page.goto(url); await page.fill('#name', 'Ondra');
+  await page.click('#start'); await page.click('#welcomeKeksar');
+  await page.waitForTimeout(1800);
+  eq(await active(page), 's-keksar', 'still in the book');
+  eq(hash(page), '#keksar', 'hash');
+  await page.click('#kxBack'); await page.waitForTimeout(200);
+  eq(await active(page), 's-welcome', 'back on welcome, not mid-duel');
+  eq(hash(page), '', 'hash gone');
+  noErrors(page);
+});
+
+test('two quick taps on Zpět stay in the app', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('#welcomeKeksar');
+  await page.evaluate(() => { const b = document.querySelector('#kxBack'); b.click(); b.click(); });
+  await page.waitForTimeout(400);
+  ok(page.url().startsWith(url), 'still on the site: ' + page.url());
+  eq(await active(page), 's-welcome', 'welcome');
+  noErrors(page);
+});
+
 run();
