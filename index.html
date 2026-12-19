@@ -749,14 +749,15 @@ function renderRank(s, isFamily) {
   // remember where each cookie sat, so switching views can slide them to their new place
   const before = {};
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => before[el.dataset.id] = el.getBoundingClientRect());
-  const o = order(s);
+  // Personal: your own clear picks first, then the score. Family: the score. Ties share a place (4, 4, 6).
+  const o = isFamily ? order(s) : personalOrder(votes, s), place = placeNumbers(o, s, isFamily ? null : votes);
   $('#podium').innerHTML = o.slice(0, 3).map((i, pos) => {
     const c = COOKIES[i];
-    return `<a class="pod${pos === 0 ? ' first' : ''}" href="#keksar" data-id="${c.id}" style="${scrap(c.tone)}">${photoHTML(c)}${pos === 0 ? BOW : ''}<span class="medal m${pos + 1}">${pos + 1}</span><span class="name">${esc(c.name)}</span></a>`;
+    return `<a class="pod${pos === 0 ? ' first' : ''}" href="#keksar" data-id="${c.id}" style="${scrap(c.tone)}">${photoHTML(c)}${pos === 0 ? BOW : ''}<span class="medal m${place[pos]}">${place[pos]}</span><span class="name">${esc(c.name)}</span></a>`;
   }).join('');
   $('#rank').innerHTML = o.slice(3).map((i, k) => {
     const c = COOKIES[i];
-    return `<li data-id="${c.id}"><a class="row" href="#keksar"><span class="pos">${k + 4}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></a></li>`;
+    return `<li data-id="${c.id}"><a class="row" href="#keksar"><span class="pos">${place[k + 3]}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></a></li>`;
   }).join('');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => {
@@ -803,7 +804,7 @@ function finish() {
   showResults();
 }
 function showResults() {
-  $('#hero2').innerHTML = twigSVG(BALLOT_SIZE, BALLOT_SIZE);
+  $('#hero2').innerHTML = twigSVG(votes.length, votes.length, -1, BALLOT_SIZE); // 21 red berries + the Finále's chrome ones
   mine = scores(votes); family = undefined; famTab = false;
   renderTwins(null);
   $('#unsent').hidden = true; $('#another').hidden = !myBallot?.sent;

@@ -467,4 +467,67 @@ test('Finále fits a small phone', async url => {
   noErrors(page);
 });
 
+// ---- Results: own picks first, shared places, Finále berries ----
+
+// Open the results for a finished ballot given as [winnerIndex, loserIndex] pairs.
+async function showBallot(url, pairs, opts = {}) {
+  const { page, state } = await launch({ state: { down: false }, ...opts });
+  await page.goto(url);
+  await page.evaluate(p => localStorage.setItem('cd.ballot', JSON.stringify({
+    client_id: crypto.randomUUID(), name: 'Testík', sent: true,
+    votes: p.map(([w, l]) => [COOKIES[w].id, COOKIES[l].id]) })), pairs);
+  await page.reload(); await page.waitForSelector('#s-results.active', { timeout: 3000 });
+  return { page, state };
+}
+const medals = page => page.$$eval('#podium .medal', m => m.map(x => +x.textContent));
+const listNums = page => page.$$eval('#rank .pos', p => p.map(x => +x.textContent));
+const H = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[0,3],[2,5],[1,6],[0,6]];
+
+test('ties share a place on screen', async url => {
+  const { page } = await showBallot(url, [...H, ...H.map(([a, b]) => [a + 7, b + 7])]);
+  eq(await medals(page), [1, 1, 3], 'podium medals');
+  eq((await listNums(page)).slice(0, 4), [3, 5, 5, 7], 'list numbers');
+  eq(await page.$$eval('#podium .m1', m => m.length), 2, 'two first-place medals');
+  noErrors(page);
+});
+
+test('own pick shown above', async url => {
+  const FLIP = [[13,9],[4,0],[13,3],[6,10],[13,11],[0,10],[5,12],[2,3],[1,12],[7,2],[11,8],[3,9],[5,11],[8,1],[7,10],[6,0],[5,4],[6,12],[2,9],[7,1],[8,4]];
+  const { page } = await showBallot(url, FLIP);
+  const ids = await page.evaluate(() => [COOKIES[11].id, COOKIES[8].id]);
+  const shown = await page.$$eval('#podium [data-id], #rank [data-id]', els => els.map(e => e.dataset.id));
+  assert(shown.indexOf(String(ids[0])) < shown.indexOf(String(ids[1])), 'the cookie the voter picked (11) is above 8');
+  noErrors(page);
+});
+
+test('old 21-duel ballot still shows results', async url => {
+  const { page } = await launch({ state: { down: false } });
+  await page.goto(url);
+  const pairs = await page.evaluate(() => makeSchedule());
+  const { page: p2 } = await showBallot(url, pairs);
+  eq(await p2.$$eval('#hero2 .b.ripe', b => b.length), 21, 'ripe berries');
+  eq(await p2.$$eval('#hero2 .b.chrome', b => b.length), 0, 'no Finále berries');
+  noErrors(p2);
+});
+
+test('results twig shows the Finále', async url => {
+  const { page } = await launch();
+  await begin(page, url); const taps = await voteAll(page);
+  eq(await page.$$eval('#hero2 .b.ripe', b => b.length), taps, 'one berry per duel');
+  eq(await page.$$eval('#hero2 .b.chrome', b => b.length), taps - 21, 'Finále berries are chrome');
+  noErrors(page);
+});
+
+test('family places follow the family scores', async url => {
+  const { page, state } = await launch({ state: { down: false } });
+  await page.goto(url);
+  state.rows = [await ballotFor(page, 'Babička'), await ballotFor(page, 'Děda')];
+  await begin(page, url); await voteAll(page);
+  await familyTab(page);
+  await until(async () => (await page.textContent('#voters')) === 'Počet hlasujících: 3', 6000, 'family loaded');
+  const want = await page.evaluate(() => placeNumbers(order(family), family));
+  eq([...(await medals(page)), ...(await listNums(page))], want, 'family place numbers');
+  noErrors(page);
+});
+
 run();
