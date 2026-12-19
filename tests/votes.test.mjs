@@ -175,7 +175,8 @@ test('unknown cookie id is skipped', async url => {
   await page.reload();
   await familyTab(page);
   await until(async () => (await page.textContent('#voters')) === 'Počet hlasujících: 2', 6000, 'family with odd ballot');
-  eq(await page.$$eval('#podium [data-id], #rank [data-id]', els => els.length), 14, 'all 14 cookies ranked');
+  eq(await page.$$eval('#rank [data-id]', els => els.length), 14, 'all 14 cookies ranked');
+  eq(await page.$$eval('#podium [data-id]', els => els.length), 3, 'top 3 on the podium');
   noErrors(page);
 });
 
@@ -486,7 +487,7 @@ const H = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[0,3],[2,5],[1,6],[0,6]];
 test('ties share a place on screen', async url => {
   const { page } = await showBallot(url, [...H, ...H.map(([a, b]) => [a + 7, b + 7])]);
   eq(await medals(page), [1, 1, 3], 'podium medals');
-  eq((await listNums(page)).slice(0, 4), [3, 5, 5, 7], 'list numbers');
+  eq((await listNums(page)).slice(0, 7), [1, 1, 3, 3, 5, 5, 7], 'list numbers (the full list starts at 1)');
   eq(await page.$$eval('#podium .tier.m1', m => m.length), 2, 'two gold first-place tiers');
   noErrors(page);
 });
@@ -495,7 +496,7 @@ test('own pick shown above', async url => {
   const FLIP = [[13,9],[4,0],[13,3],[6,10],[13,11],[0,10],[5,12],[2,3],[1,12],[7,2],[11,8],[3,9],[5,11],[8,1],[7,10],[6,0],[5,4],[6,12],[2,9],[7,1],[8,4]];
   const { page } = await showBallot(url, FLIP);
   const ids = await page.evaluate(() => [COOKIES[11].id, COOKIES[8].id]);
-  const shown = await page.$$eval('#podium [data-id], #rank [data-id]', els => els.map(e => e.dataset.id));
+  const shown = await page.$$eval('#rank [data-id]', els => els.map(e => e.dataset.id));
   assert(shown.indexOf(String(ids[0])) < shown.indexOf(String(ids[1])), 'the cookie the voter picked (11) is above 8');
   noErrors(page);
 });
@@ -526,7 +527,8 @@ test('family places follow the family scores', async url => {
   await familyTab(page);
   await until(async () => (await page.textContent('#voters')) === 'Počet hlasujících: 3', 6000, 'family loaded');
   const want = await page.evaluate(() => placeNumbers(order(family), family));
-  eq([...(await medals(page)), ...(await listNums(page))], want, 'family place numbers');
+  eq(await medals(page), want.slice(0, 3), 'family podium numbers');
+  eq(await listNums(page), want, 'family place numbers');
   noErrors(page);
 });
 

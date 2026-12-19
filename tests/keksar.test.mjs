@@ -112,7 +112,7 @@ test('phone back from Keksář returns to results (family view kept)', async url
   await page.goBack(); await page.waitForTimeout(200);
   eq(await active(page), 's-results', 'back on results');
   eq(await page.getAttribute('[data-tab=family]', 'class'), 'on', 'family tab still on');
-  ok(await page.$$eval('#rank li', l => l.length) === 11, 'family list still shown');
+  ok(await page.$$eval('#rank li', l => l.length) === 14, 'family list still shown');
   noErrors(page);
 });
 

@@ -43,7 +43,7 @@ family ranking, updated live).
 - Czech only UI. Names must never be inflected inside sentences (Czech declines
   names; free nicknames make that impossible): a name always stands alone.
 - Three screens: welcome/name → 21 duels → results (my / family toggle, podium,
-  taste twin, taste opposite, places 4–14).
+  taste twin, taste opposite, the full ranking of all 14).
 - Every duel is a forced choice; undo of the last choice exists for mis-taps.
 - Single static `index.html`, no build step, deployed on Vercel; votes will be
   stored in Supabase (free tier). Must load fast on mobile data.

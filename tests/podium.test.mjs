@@ -127,4 +127,41 @@ test('the ta-da strokes sit just above the winning cookie', async url => {
   noErrors(page);
 });
 
+test('Celkové pořadí: all 14 cookies, podium three included, as one sheet', async url => {
+  const { page } = await launch({ viewport: { width: 390, height: 844 } });
+  await results(page, url);
+  const r = await page.evaluate(() => {
+    const lis = [...document.querySelectorAll('#rank li')];
+    return {
+      head: document.querySelector('#moreHead').textContent,
+      count: lis.length,
+      top: lis.slice(0, 3).map(l => [l.dataset.id, l.className]),
+      podium: [...document.querySelectorAll('#podium .pod')].map(p => p.dataset.id),
+      nums: lis.map(l => +l.querySelector('.pos').textContent),
+      sheet: getComputedStyle(document.querySelector('#rank')).backgroundColor,
+      rows: [...new Set(lis.map(l => getComputedStyle(l).backgroundColor))],
+      rules: lis.slice(1).every(l => getComputedStyle(l, '::before').height === '1px'),
+    };
+  });
+  eq(r.head, 'Celkové pořadí', 'heading');
+  eq(r.count, 14, 'every cookie listed');
+  eq(r.top.map(t => t[0]), r.podium, 'the list starts with the podium three');
+  eq(r.top.map(t => t[1]), ['t1', 't2', 't3'], 'their numbers washed gold, silver, bronze');
+  eq(r.nums[0], 1, 'numbers start at 1');
+  ok(r.nums.every((n, i) => i === 0 || n >= r.nums[i - 1]), 'numbers never go down');
+  eq(r.sheet, 'rgb(255, 255, 255)', 'one white sheet');
+  eq(r.rows, ['rgba(0, 0, 0, 0)'], 'rows are not separate cards');
+  ok(r.rules, 'hairlines between the rows');
+  noErrors(page);
+});
+
+test('switching views slides podium and list cookies without mixing them up', async url => {
+  const { page } = await launch({ viewport: { width: 390, height: 844 }, state: { down: false } });
+  await results(page, url);
+  await page.click('.tabs button[data-tab="family"]'); await page.waitForTimeout(700);
+  await page.click('.tabs button[data-tab="mine"]'); await page.waitForTimeout(700);
+  eq(await page.$$eval('#rank li', l => l.length), 14, 'list complete after switching back');
+  noErrors(page);
+});
+
 run();

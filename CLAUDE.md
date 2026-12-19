@@ -172,7 +172,9 @@ continue after launch.
   views; drawn as a scrapbook ink sketch with gold/silver/bronze washes and
   drawn numbers, ta-da strokes above #1 — owner 2026-12-19; no bow, no medal
   discs) → taste
-  twin + opposite cards → "Další místa" 4–14 compact list. Family view shows
+  twin + opposite cards → "Celkové pořadí": all 14 (podium three
+  included, their numbers on gold/silver/bronze circles) as one white sheet with
+  hairlines between rows (owner 2026-12-19: a list, not stacked buttons). Family view shows
   "Počet hlasujících: N".
 - **Czech grammar rule**: never put a name inside a sentence (Czech declines
   names: "Díky, Ondro", "s Luckou" — impossible for free nicknames). Names

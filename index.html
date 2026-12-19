@@ -228,18 +228,23 @@
   .twin.opp { background: var(--paper); color: var(--ink); }
 
   .rank { list-style: none; padding: 0; margin: 0; }
-  .rank li { position: relative; background: var(--paper); border-radius: 14px; margin-bottom: 6px; }
+  /* The full results: one white sheet, rows split by hairlines (a list, not a stack of buttons) */
+  .rank { background: var(--paper); border-radius: 16px; padding: 4px 0; box-shadow: 0 1px 2px rgba(30,52,40,.08), 0 4px 14px rgba(30,52,40,.06); }
+  .rank li { position: relative; }
+  .rank li + li::before { content: ""; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: var(--line); }
+  .rank .t1 .pos, .rank .t2 .pos, .rank .t3 .pos { color: var(--ink); border-radius: 50%; height: 30px; display: grid; place-items: center; padding-bottom: 2px; }
+  .rank .t1 .pos { background: #ecd593; } .rank .t2 .pos { background: #cfd7dc; } .rank .t3 .pos { background: #e8bf9e; }
   /* every cookie in the results is a link to its Keksář entry, but looks just like before */
-  .rank a.row { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; min-height: 54px; border-radius: 14px; color: inherit; text-decoration: none; }
+  .rank a.row { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 10px; min-height: 54px; border-radius: 12px; color: inherit; text-decoration: none; }
   a.pod { color: inherit; text-decoration: none; }
   a.pod, .rank a.row { -webkit-touch-callout: none; } /* iPhone: no link menu on long-press */
   #toKeksar { margin-top: 20px; }
-  .rank .pos { width: 28px; text-align: center; font: 700 19px/1 var(--head); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .rank .thumb { position: relative; width: 46px; height: 46px; border-radius: 5px; flex-shrink: 0; background: var(--scrap, #f3e9d9); }
+  .rank .pos { width: 30px; flex-shrink: 0; text-align: center; font: 700 19px/1 var(--head); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rank .thumb { position: relative; width: 42px; height: 42px; border-radius: 5px; flex-shrink: 0; background: var(--scrap, #f3e9d9); }
   .rank .thumb .photo { position: absolute; inset: 3px; }
   .rank .thumb img { filter: drop-shadow(0 2px 2px rgba(70,40,15,.25)); }
   .rank .thumb svg { height: 76%; filter: none; }
-  .rank .nm { font-size: 18px; font-weight: 700; flex: 1; }
+  .rank .nm { font-size: 18px; font-weight: 600; flex: 1; }
   /* Keksář: the cookie book. One long page, every cookie on its own taped scrap, then its story. */
   #s-keksar { width: 100%; max-width: 560px; margin: 0 auto; }
   #kxBack { align-self: flex-start; margin: 0 0 4px -14px; padding: 0 14px; }
@@ -344,7 +349,7 @@
     <div class="twin" id="twin" hidden></div>
     <div class="twin opp" id="opp" hidden></div>
     <p class="note" id="twinNote" hidden>Chuťové dvojče se ukáže, až bude hlasovat víc lidí.</p>
-    <h2 id="moreHead">Další místa</h2>
+    <h2 id="moreHead">Celkové pořadí</h2>
     <ol class="rank" id="rank"></ol>
     <button class="btn secondary" id="toKeksar">Listovat Keksářem</button>
     <p class="again"><button class="undo" id="another" hidden>Hlasuje někdo další?</button></p>
@@ -808,7 +813,9 @@ function renderRank(s, isFamily) {
   voters.textContent = `Počet hlasujících: ${familyVoters}`;
   // remember where each cookie sat, so switching views can slide them to their new place
   const before = {};
-  document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => before[el.dataset.id] = el.getBoundingClientRect());
+  // (a cookie on the podium is also in the full list, so the key says which one)
+  const key = el => (el.closest('#podium') ? 'p' : 'r') + el.dataset.id;
+  document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => before[key(el)] = el.getBoundingClientRect());
   // Personal: your own clear picks first, then the score. Family: the score. Ties share a place (4, 4, 6).
   const o = isFamily ? order(s) : personalOrder(votes, s), place = placeNumbers(o, s, isFamily ? null : votes);
   // Cookies first (screen readers hear 1, 2, 3), then the drawn tiers they stand on; CSS lays it out 2 | 1 | 3.
@@ -819,13 +826,14 @@ function renderRank(s, isFamily) {
     return `<a class="pod p${pos + 1}" href="#keksar" data-id="${c.id}"><span class="sr">${place[pos]}. místo: </span>${photoHTML(c)}<span class="name">${esc(c.name)}</span></a>`;
   }).join('') + top3.map((i, pos) => tierHTML(pos + 1, place[pos])).join('') + PODIUM_FLOOR;
   placeBurst();
-  $('#rank').innerHTML = o.slice(3).map((i, k) => {
+  // The full results: all 14, the podium three included (their numbers washed gold, silver, bronze)
+  $('#rank').innerHTML = o.map((i, k) => {
     const c = COOKIES[i];
-    return `<li data-id="${c.id}"><a class="row" href="#keksar"><span class="pos">${place[k + 3]}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></a></li>`;
+    return `<li data-id="${c.id}"${place[k] <= 3 ? ` class="t${place[k]}"` : ''}><a class="row" href="#keksar"><span class="pos">${place[k]}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></a></li>`;
   }).join('');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => {
-    const was = before[el.dataset.id]; if (!was) return;
+    const was = before[key(el)]; if (!was) return;
     const now = el.getBoundingClientRect(), dx = was.left - now.left, dy = was.top - now.top;
     if (Math.abs(dx) + Math.abs(dy) < 1) return;
     el.style.zIndex = 3;
