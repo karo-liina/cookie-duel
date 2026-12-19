@@ -103,7 +103,7 @@ test('tapping a result row jumps to that cookie; Zpět restores the scroll', asy
   eq(await landed(page, id), true, 'landed on the entry');
   await page.click('#kxBack'); await page.waitForTimeout(200);
   eq(await active(page), 's-results', 'back on results');
-  const y2 = await page.evaluate(() => scrollY); ok(Math.abs(y2 - y) <= 2, `same scroll: ${y} (at tap ${kxY}) → ${y2}`);
+  const y2 = await page.evaluate(() => scrollY); ok(Math.abs(y2 - kxY) <= 2, `same scroll as at the tap: ${kxY} → ${y2}`);
   noErrors(page);
 });
 
