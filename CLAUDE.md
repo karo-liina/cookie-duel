@@ -89,6 +89,18 @@ continue after launch.
   "Hlasuje někdo další?" (shared phone; hidden until the vote is sent).
   Tap guard: taps are ignored for 250 ms after a new pair appears.
   Design/plan: `docs/superpowers/specs|plans/2026-12-19-real-votes*`.
+- **Keksář (cookie book, built 2026-12-19):** 4th screen in `index.html`
+  (`#s-keksar`, link `cookie-duel.vercel.app/#keksar`). Reached from a quiet
+  link on the welcome screen, a button under the results list, and by tapping
+  any cookie in the results (jumps to its entry). Back / "Zpět" returns to
+  where you came from. Entries are alphabetical (a sorted *copy* — never
+  reorder `COOKIES` itself while voting is live, saved progress depends on it).
+  **Texts come from the owner**, per cookie in `COOKIES`: `about` (how it's
+  made, 2–4 sentences; for alcohol say how much), `ingredients: [...]`,
+  `tags: [...]` from `TAGS` (`alkohol`, `bezmouky`, `orechy`, `cokolada`;
+  `[]` = checked, no marks). Missing text shows "Popis brzy doplním." The
+  filter chips stay **hidden until every cookie has `tags`** (so an alcohol
+  cookie can never go unmarked). Tests: `node tests/keksar.test.mjs`.
 - **Clearing test votes:** Supabase dashboard → Table Editor → `ballots` →
   tick the rows → Delete. (Not possible from the app, on purpose.)
 - **Tests:** `node tests/votes.test.mjs` (Playwright, fakes Supabase — never
@@ -202,15 +214,17 @@ try with caution) — so that tag must be complete; curiosity about which are
 **naturally flourless**. **Everything is baked with gluten-free flour**, so
 no gluten filter (say it once at the top instead). **Design approved
 2026-12-18:** `docs/superpowers/specs/2026-12-18-keksar-design.md` (approach:
-a 4th screen inside `index.html`, `#keksar` link). Build after/alongside step 6.
+a 4th screen inside `index.html`, `#keksar` link). **Built 2026-12-19** (first
+rough version, to fine-tune with the owner) — waiting for the owner's texts,
+ingredients and marks per cookie.
 
-## ▶ Resume here (updated 2026-12-19, step 6 done; next: Keksář, photos, names)
+## ▶ Resume here (updated 2026-12-19, Keksář v1 built; next: Keksář fine-tuning + texts, photos, names)
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
 3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← in progress (3 of 14 in,
 collage look built)** · 6 Supabase ✅ (2026-12-19: real votes, real family
 ranking + twin, soft "already voted", progress on device, tap guard) ·
-then the Keksář (plan `docs/superpowers/plans/2026-12-18-keksar.md`) · 7 real family names ·
+Keksář ✅ v1 (2026-12-19; fine-tune with the owner, texts/marks from the owner) · 7 real family names ·
 8 final phone test + owner view to see results / clear test votes.
 Check in with the owner between steps; after each step update this file, commit
 and push to `main`.
@@ -236,8 +250,8 @@ and push to `main`.
   built with the first 3 cut-outs; waiting for the owner's phone check and the
   remaining photos (the 3 new cookies by Dec 21).
 - Open questions to remind the owner of when relevant: photos by Dec 21
-  (the 3 new cookies have none yet); higher-res cut-outs (~800px). Keksář (cookie atlas):
-  design in progress (texts must come from the owner).
+  (the 3 new cookies have none yet); higher-res cut-outs (~800px). Keksář: per cookie, how it's made,
+  ingredients and marks (alcohol / no flour / nuts / chocolate) from the owner.
 
 ## Plan / next steps
 

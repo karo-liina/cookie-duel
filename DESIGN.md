@@ -188,6 +188,7 @@ One column, at most 520px wide on phones, padded 16px at the sides (14px at the 
 
 - **Duel:** count, full-width twig, question, then two paper-scrap cards that split the remaining height (cut-out on top, name below). A card is never flatter than about 1.8:1 (2:1 on short screens). "nebo" is written in the gap between the cards; the question keeps 16px below it so the first card's tape never touches it. The undo link sits below the cards, where the thumb reaches.
 - **Results:** ripe twig, title, toggle, podium (#1 full width at 3:2, #2 and #3 side by side as squares with 15px names, each a tilted paper scrap), twin card, opposite card, places 4–14 as compact rows.
+- **Keksář:** "Zpět" link at top left, title, lead, gluten line, the filter chips (wrapping, centred), then one entry per cookie in Czech alphabetical order: a tilted taped paper scrap at 16:10 (2:1 on wide screens) with the cut-out, the name in 26px Brygada, mint marks, "Jak se dělají" and "Co v nich je" labels, the text and white ingredient pills. A white "Zpět" slab closes the page. The column stays 560px wide on wide screens.
 - **Short screens** (height up to 620px): smaller question and "nebo", slimmer tape, tighter padding, so the cards keep their space without scrolling.
 - **Wide screens** (from 700px): the column widens to 860px, the cards sit side by side at 4:3, and the count and twig are centred at 560px.
 
@@ -247,6 +248,12 @@ On reaching results, about 32 small gloss-chrome six-point stars and red berries
 
 ### Motion
 Calm and quick, easing `cubic-bezier(.2,.8,.2,1)`: screens fade up 6px, each new duel pair fades in from 6px below (0.2s), the berry pops, cards press and grow, and switching "Moje / Rodinné" slides each cookie to its new place. With reduced motion turned on, the celebration, screen fade, card fade-in, berry pop and reranking slide are all switched off.
+
+### Keksář (cookie book)
+A 4th screen, also reachable as `#keksar`. Reached from a quiet "Listovat Keksářem" link under "Jdeme na to!" (styled like the undo link, so Start stays the only slab on the welcome screen), a white secondary "Listovat Keksářem" slab after the results list, and by tapping any cookie on the podium or in the list (jumps to its entry; smooth scroll, instant with reduced motion). The phone's back button and "Zpět" return to the screen you came from, results at the same scroll.
+- **Filter chips:** white pills with a 2px ink outline, 17px bold, at least 44px tall. One at a time; the active chip is berry red with white text (red = your choice), tap it again to show all. A muted count line follows: "S alkoholem: 3 ze 14". Chips stay hidden until every cookie has been checked for marks.
+- **Marks:** matte mint pills, 15px bold ink ("obsahuje alkohol", "bez mouky", "s ořechy", "s čokoládou"), right under the name, so a parent sees them without filtering.
+- **Ingredients:** white pills, 17px regular. Labels "Jak se dělají" / "Co v nich je" are 15px bold muted. Missing text reads "Popis brzy doplním."
 
 ### Quiet notes
 Calm muted 16px centred lines carry every waiting or failure state, never an alarm colour: "Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál." under the thanks, "Rodinné pořadí se teď nepodařilo načíst." in the family view, "Chuťové dvojče se ukáže, až bude hlasovat víc lidí." in place of the twin cards.

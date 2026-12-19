@@ -211,4 +211,20 @@ test('tapping a filtered-out cookie in the results clears the filter', async url
   noErrors(page);
 });
 
+// ---- Task 4: small screens ----
+
+test('375×548 with 130% text and a long entry: no sideways scroll', async url => {
+  const { page } = await open({ viewport: { width: 375, height: 548 } });
+  await page.goto(url);
+  await page.evaluate(() => {
+    COOKIES[5].about = 'Dlouhý popis '.repeat(30) + 'Nejdelšíslovonasvětěbezmezerkterésemusízalomit';
+    COOKIES[5].ingredients = ['bezlepková mouka', 'máslo', 'moučkový cukr', 'vanilkový cukr', 'rybízová marmeláda', 'mandle'];
+    COOKIES.forEach(c => c.tags ??= []); COOKIES[5].tags = ['alkohol', 'bezmouky', 'orechy', 'cokolada']; renderKeksar();
+  });
+  await page.click('text=Listovat Keksářem');
+  await page.addStyleTag({ content: 'html{font-size:130%} #s-keksar *{font-size:1.3em !important}' });
+  eq(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth), true, 'no sideways scroll');
+  noErrors(page);
+});
+
 run();
