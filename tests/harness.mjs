@@ -9,7 +9,11 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT ?? '/Users/karolina/.npm/_npx/bbb8a2c4738e2b0c/node_modules/playwright');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-export async function startServer(port = 8790) {
+// TEST_PORT picks another port when a second copy of the project runs its tests at the same time.
+export async function startServer(port = +process.env.TEST_PORT || 8790) {
+  const url0 = `http://127.0.0.1:${port}/`;
+  // Someone else's server on this port would serve a different folder: refuse instead of testing the wrong code.
+  if (await fetch(url0).then(() => true, () => false)) throw new Error(`port ${port} is busy; run with TEST_PORT=<free port>`);
   const proc = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
   const url = `http://127.0.0.1:${port}/`;
   for (let i = 0; i < 50; i++) {
