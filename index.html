@@ -415,6 +415,7 @@ const COOKIES = [
 // The family's names for the suggestion list (from the owner, 2026-12-19). Free nicknames still work.
 const FAMILY = ['Bára', 'Honza', 'Františka', 'Jana', 'Zdeněk', 'Karel', 'Svatava', 'Jirka', 'Ondra', 'Iva', 'Ivka', 'Petra', 'Lukáš'];
 const APPEARANCES = 3; // each cookie appears 3x per voter
+const FINALE_MAX = 7;  // at most 7 Finále duels after the 21 (the database accepts 21–28)
 
 const $ = s => document.querySelector(s);
 // Names are typed by people, so never insert them into the page as raw HTML.
@@ -476,8 +477,9 @@ function makeSchedule() {
 function scores(votes) {
   const n = COOKIES.length, games = votes.map(v => [v.winner, v.loser]);
   let s = Array(n).fill(1);
-  for (let it = 0; it < 100; it++) {
-    s = s.map((si, i) => {
+  // Repeat until the scores stop moving (a fixed 100 rounds left ~1 ballot in 100 with two neighbours swapped).
+  for (let it = 0; it < 10000; it++) {
+    const next = s.map((si, i) => {
       let wins = 0.5, denom = 1 / (si + 1); // prior: half a win vs. a virtual average cookie
       games.forEach(([a, b]) => {
         if (a === i) { wins++; denom += 1 / (si + s[b]); }
@@ -485,10 +487,63 @@ function scores(votes) {
       });
       return wins / denom;
     });
+    const moved = Math.max(...next.map((x, i) => Math.abs(x - s[i]) / s[i]));
+    s = next;
+    if (moved < 1e-12) break;
   }
   return s;
 }
 const order = s => s.map((v, i) => i).sort((a, b) => s[b] - s[a]);
+// Equal scores, allowing for rounding: such cookies share a place (ties are shown, never hidden).
+const near = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(x, y);
+
+// R[a][b]: the voter put a above b, directly or through a chain of picks (a beat c, c beat b).
+function beats(votes) {
+  const n = COOKIES.length, R = Array.from({ length: n }, () => Array(n).fill(false));
+  votes.forEach(v => R[v.winner][v.loser] = true);
+  for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) if (R[i][k]) for (let j = 0; j < n; j++) if (R[k][j]) R[i][j] = true;
+  return R;
+}
+const met = (votes, a, b) => votes.some(v => (v.winner === a && v.loser === b) || (v.winner === b && v.loser === a));
+
+// ---- Finále: after the 21 duels, settle the podium with at most FINALE_MAX extra duels ----
+// Next duel: two of the current top 5 (at least one on the podium) that never met and whose order the
+// voter's picks don't already decide; the closest race first. null = podium settled (or limit reached).
+// Never repeats a pair, so it always ends.
+function nextFinalePair(votes) {
+  if (votes.length >= BALLOT_SIZE + FINALE_MAX) return null;
+  const s = scores(votes), top = order(s).slice(0, 5), R = beats(votes);
+  let best = null, bestGap = Infinity;
+  for (let x = 0; x < 3; x++) for (let y = x + 1; y < 5; y++) {
+    const a = top[x], b = top[y];
+    if (met(votes, a, b) || R[a][b] !== R[b][a]) continue; // already asked, or the picks decide it
+    const gap = Math.abs(Math.log(s[a]) - Math.log(s[b]));
+    if (gap < bestGap) { bestGap = gap; best = [a, b]; } // a is the higher-scored one: it goes on top
+  }
+  return best;
+}
+
+// Personal ranking: the voter's own clear picks first (never show B above A right after "A over B"),
+// the score orders everything the picks don't decide. Contradicting picks (circles) are left to the score.
+function personalOrder(votes, s) {
+  const R = beats(votes), left = s.map((v, i) => i), out = [];
+  while (left.length) {
+    const free = left.filter(c => !left.some(o => o !== c && R[o][c] && !R[c][o]));
+    const c = free.reduce((a, b) => s[b] > s[a] ? b : a);
+    out.push(c); left.splice(left.indexOf(c), 1);
+  }
+  return out;
+}
+// Place number for each position of o: equal scores share a place (4, 4, 6) unless the voter's own
+// picks put one of them above the other (personal ranking only: pass votes).
+function placeNumbers(o, s, votes = null) {
+  const R = votes && beats(votes);
+  return o.reduce((pl, c, k) => {
+    const p = o[k - 1];
+    pl.push(k > 0 && near(s[p], s[c]) && !(R && R[p][c] !== R[c][p]) ? pl[k - 1] : k + 1);
+    return pl;
+  }, []);
+}
 
 function spearman(a, b) {
   const rank = s => { const r = []; order(s).forEach((i, pos) => r[i] = pos); return r; };
