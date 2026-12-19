@@ -216,6 +216,25 @@
   .rank .thumb img { filter: drop-shadow(0 2px 2px rgba(70,40,15,.25)); }
   .rank .thumb svg { height: 76%; filter: none; }
   .rank .nm { font-size: 18px; font-weight: 700; flex: 1; }
+  /* Keksář: the cookie book. One long page, every cookie on its own taped scrap, then its story. */
+  #s-keksar { width: 100%; max-width: 560px; margin: 0 auto; }
+  #kxBack { align-self: flex-start; margin: 0 0 4px -14px; padding: 0 14px; }
+  .kxNote { font-size: 17px; color: var(--muted); text-align: center; margin: -12px 0 8px; text-wrap: balance; }
+  .kx { margin-top: 44px; scroll-margin-top: 28px; }
+  .kscrap {
+    position: relative; aspect-ratio: 16 / 10; padding: 18px 16px 14px; border-radius: 6px;
+    background: var(--scrap, #f3e9d9); rotate: var(--tilt, 0deg); display: flex;
+    box-shadow: 0 2px 3px rgba(30,52,40,.14), 0 10px 20px rgba(30,52,40,.12);
+  }
+  .kscrap .photo { flex: 1; }
+  .kscrap .tape { left: 50%; margin-left: -43px; transform: rotate(-3deg); }
+  .kx:nth-child(even) .kscrap .tape { left: auto; right: 22px; margin: 0; transform: rotate(4deg); }
+  .kx h3 { font: 700 26px/1.15 var(--head); margin: 20px 0 10px; text-wrap: balance; overflow-wrap: anywhere; }
+  .klbl { font-size: 15px; font-weight: 700; color: var(--muted); margin: 14px 0 4px; }
+  .about { font-size: 18px; line-height: 1.55; margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+  .ing { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ing li { background: var(--paper); border-radius: 99px; padding: 5px 12px; font-size: 16px; overflow-wrap: anywhere; }
+  #kxBack2 { margin-top: 48px; }
   [hidden] { display: none !important; }
   .note { font-size: 16px; color: var(--muted); text-align: center; margin: 10px 0 0; }
 
@@ -251,6 +270,7 @@
       <button class="btn secondary" id="votedNo">Ne, jsem někdo jiný</button>
     </div>
     <button class="btn" id="start" disabled>Jdeme na to!</button>
+    <button class="undo" id="welcomeKeksar">Listovat Keksářem</button>
   </section>
 
   <!-- 2. Duel -->
@@ -286,6 +306,16 @@
     <p class="again"><button class="undo" id="another" hidden>Hlasuje někdo další?</button></p>
   </section>
 
+  <!-- 4. Keksář: the cookie book (#keksar) -->
+  <section class="screen" id="s-keksar">
+    <button class="undo" id="kxBack"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Zpět</button>
+    <h1>Keksář</h1>
+    <p class="lead" id="kxLead"></p>
+    <p class="kxNote">Všechno je pečené z bezlepkové mouky.</p>
+    <div id="kxList"></div>
+    <button class="btn secondary" id="kxBack2">Zpět</button>
+  </section>
+
 </div>
 
 <script>
@@ -293,6 +323,10 @@
 // tone = [hue, saturation]: tints the cookie's paper scrap (and the placeholder star).
 // photo = 'photos/…': a cut-out PNG with a transparent background (ideally ~800 px, cookie filling the frame).
 // isNew = "Letošní novinka" badge (confirmed by the owner 2026-12-18).
+// Keksář (cookie book), all optional, texts from the owner:
+//   about = how they're made (2–4 sentences; for alcohol say how much),
+//   ingredients = ['máslo', …] (shown as pills), tags = keys of TAGS below, e.g. ['alkohol', 'orechy'].
+//   tags: [] means "checked, no marks". The filters only appear once EVERY cookie has a tags list.
 const COOKIES = [
   { id: 'vanil',   name: 'Vanilkové rohlíčky',            tone: [44, 60] },
   { id: 'mak',     name: 'Makové formičkové cukroví',     tone: [215, 14] },
@@ -665,6 +699,50 @@ function snow() {
   }
 }
 
+// ---- Keksář: the cookie book (a 4th screen, also reachable as cookie-duel.vercel.app/#keksar) ----
+const TAGS = [
+  { key: 'alkohol',  chip: 'S alkoholem', mark: 'obsahuje alkohol' },
+  { key: 'bezmouky', chip: 'Bez mouky',   mark: 'bez mouky' },
+  { key: 'orechy',   chip: 'S ořechy',    mark: 's ořechy' },
+  { key: 'cokolada', chip: 'S čokoládou', mark: 's čokoládou' },
+];
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function renderKeksar() {
+  $('#kxLead').textContent = `Všech ${COOKIES.length} cukroví: jak vznikají a co v nich je.`;
+  // alphabetical by Czech rules (Š after S); a sorted copy, so COOKIES keeps its order (saved progress depends on it)
+  const list = [...COOKIES].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  $('#kxList').innerHTML = list.map((c, i) => `<article class="kx" id="k-${c.id}" data-id="${c.id}">
+    <div class="kscrap" style="${scrap(c.tone)};--tilt:${i % 2 ? 1.1 : -1.2}deg"><span class="tape"></span>${c.isNew ? '<span class="novinka">Letošní novinka</span>' : ''}${photoHTML(c)}</div>
+    <h3>${esc(c.name)}</h3>
+    <p class="klbl">Jak se dělají</p><p class="about">${esc(c.about || 'Popis brzy doplním.')}</p>
+    ${c.ingredients?.length ? `<p class="klbl">Co v nich je</p><ul class="ing">${c.ingredients.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  </article>`).join('');
+}
+renderKeksar();
+// Opening adds a #keksar step to the browser history, so the phone's back button closes it again.
+history.scrollRestoration = 'manual'; // we put the results back at the same place ourselves
+let kxFrom = 's-welcome', kxY = 0, kxPushed = false;
+const keksarOpen = () => $('#s-keksar').classList.contains('active');
+function openKeksar(from, cookieId, push = true) {
+  if (!keksarOpen()) { kxFrom = from; kxY = scrollY; }
+  if (push && location.hash !== '#keksar') { history.pushState({ kx: 1 }, '', '#keksar'); kxPushed = true; }
+  show('s-keksar');
+  if (cookieId) $('#k-' + cookieId)?.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+}
+function closeKeksar() {
+  kxPushed = false;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  show(kxFrom); scrollTo(0, kxY);
+}
+const keksarBack = () => kxPushed ? history.back() : closeKeksar();
+$('#kxBack').addEventListener('click', keksarBack);
+$('#kxBack2').addEventListener('click', keksarBack);
+$('#welcomeKeksar').addEventListener('click', () => openKeksar('s-welcome'));
+addEventListener('popstate', () => {
+  if (keksarOpen() && location.hash !== '#keksar') closeKeksar();
+  else if (!keksarOpen() && location.hash === '#keksar') openKeksar($('.screen.active').id, null, false);
+});
+
 // ---- Start: continue where this phone left off ----
 function boot() {
   const p = store.get('cd.progress'), b = store.get('cd.ballot');
@@ -678,6 +756,8 @@ function boot() {
   }
 }
 boot();
+// A shared #keksar link opens the book on top of whatever this phone would show (welcome, duel or results).
+if (location.hash === '#keksar') openKeksar($('.screen.active').id, null, false);
 </script>
 </body>
 </html>
