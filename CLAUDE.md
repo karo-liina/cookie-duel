@@ -256,6 +256,14 @@ filters are now visible.
 
 ## ▶ Resume here (updated 2026-12-19: Keksář complete, family names in; next: photos, step 8)
 
+**Finále (2026-12-19) waits on branch `finale`** (worktree `.claude/worktrees/finale`,
+built while another session edited `main`): the owner must first run the
+Supabase ALTER from `supabase/schema.sql` (ballots 21–28 duels), **only then**
+merge into `main` and push. Pushed earlier, Finále ballots are refused by the
+database (they wait on the phones, retried, nothing lost; the voter sees the
+"neodeslal" line). Open with the owner: re-confirm "own picks first" with the
+real rate (changes the list in 5–25 % of ballots, the podium in 0.5–2.4 %).
+
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
 3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← in progress (3 of 14 in,
 collage look built)** · 6 Supabase ✅ (2026-12-19: real votes, real family

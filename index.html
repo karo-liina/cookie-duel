@@ -487,17 +487,15 @@ function makeSchedule() {
 
 // ---- Bradley–Terry scores (with a light prior so 3 duels/cookie gives sensible order) ----
 function scores(votes) {
-  const n = COOKIES.length, games = votes.map(v => [v.winner, v.loser]);
+  const n = COOKIES.length, wins = Array(n).fill(0.5), opp = Array.from({ length: n }, () => []);
+  votes.forEach(({ winner: a, loser: b }) => { wins[a]++; opp[a].push(b); opp[b].push(a); }); // once, not every round
   let s = Array(n).fill(1);
   // Repeat until the scores stop moving (a fixed 100 rounds left ~1 ballot in 100 with two neighbours swapped).
   for (let it = 0; it < 10000; it++) {
     const next = s.map((si, i) => {
-      let wins = 0.5, denom = 1 / (si + 1); // prior: half a win vs. a virtual average cookie
-      games.forEach(([a, b]) => {
-        if (a === i) { wins++; denom += 1 / (si + s[b]); }
-        if (b === i) { denom += 1 / (si + s[a]); }
-      });
-      return wins / denom;
+      let denom = 1 / (si + 1); // prior: half a win (in wins[]) vs. a virtual average cookie
+      for (const o of opp[i]) denom += 1 / (si + s[o]);
+      return wins[i] / denom;
     });
     const moved = Math.max(...next.map((x, i) => Math.abs(x - s[i]) / s[i]));
     s = next;
@@ -530,10 +528,13 @@ function nextFinalePair(votes) {
     const a = top[x], b = top[y];
     if (met(votes, a, b) || R[a][b] !== R[b][a]) continue; // already asked, or the picks decide it
     const gap = Math.abs(Math.log(s[a]) - Math.log(s[b]));
-    if (gap < bestGap) { bestGap = gap; best = [a, b]; } // a is the higher-scored one: it goes on top
+    if (gap < bestGap) { bestGap = gap; best = [a, b]; }
   }
   return best;
 }
+// The next Finále duel as shown: the two cookies in random card order (like the 21), so a tap on the
+// top card never just confirms the current leader.
+function nextFinaleDuel(votes) { const p = nextFinalePair(votes); return p && shuffle(p); }
 
 // Personal ranking: the voter's own clear picks first (never show B above A right after "A over B"),
 // the score orders everything the picks don't decide. Contradicting picks (circles) are left to the score.
@@ -684,7 +685,7 @@ function pick(winEl, loseEl) {
   setTimeout(() => {
     busy = false; step++;
     // After the 21: one more Finále duel while the podium is still open (nextFinalePair decides)
-    if (step >= BALLOT_SIZE) { schedule.length = step; const p = nextFinalePair(votes); if (p) schedule.push(p); }
+    if (step >= BALLOT_SIZE) { schedule.length = step; const p = nextFinaleDuel(votes); if (p) schedule.push(p); }
     if (step < schedule.length) { saveProgress(); renderDuel(step - 1); } else finish();
   }, 380);
 }

@@ -104,4 +104,35 @@ test('a pick splits equal scores', async url => {
   assert(r.p0 !== r.p1, `0 and 1 got the same place ${r.p0}`);
 });
 
+test('Finále cards are not always leader on top', async url => {
+  const page = await page0(url);
+  const r = await page.evaluate(() => {
+    let top = 0, n = 0;
+    for (let i = 0; i < 400; i++) {
+      const t = COOKIES.map(() => Math.random());
+      const v = makeSchedule().map(([a, b]) => t[a] > t[b] ? { winner: a, loser: b } : { winner: b, loser: a });
+      const d = nextFinaleDuel(v); if (!d) continue;
+      const s = scores(v); n++; if (s[d[0]] >= s[d[1]]) top++;
+    }
+    return { share: top / n, n };
+  });
+  assert(r.n > 300, `only ${r.n} Finále duels`);
+  assert(r.share > .35 && r.share < .65, `higher-scored cookie on the top card in ${Math.round(r.share * 100)} % of duels`);
+});
+
+test('family-sized scores are quick', async url => {
+  const page = await page0(url);
+  const ms = await page.evaluate(() => {
+    // 30 voters who largely agree, 28 duels each: the slow case (the scores take long to settle)
+    const t = COOKIES.map(() => Math.random()), all = [];
+    for (let k = 0; k < 30; k++) {
+      const v = makeSchedule().map(([a, b]) => t[a] + Math.random() * .2 > t[b] + Math.random() * .2 ? { winner: a, loser: b } : { winner: b, loser: a });
+      let p; while ((p = nextFinalePair(v))) v.push(t[p[0]] > t[p[1]] ? { winner: p[0], loser: p[1] } : { winner: p[1], loser: p[0] });
+      all.push(...v);
+    }
+    scores(all); const t0 = performance.now(); scores(all); return performance.now() - t0;
+  });
+  assert(ms < 100, `family scores took ${Math.round(ms)} ms`);
+});
+
 run();
