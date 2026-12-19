@@ -21,6 +21,11 @@ async function vote(page, url) {
   }
   await page.waitForSelector('#s-results.active');
 }
+// After a jump the entry sits at the top of the screen, or the page is as far down as it goes (last entries).
+const landed = (page, id) => page.$eval(`#k-${id}`, e => {
+  const top = e.getBoundingClientRect().top, max = document.scrollingElement.scrollHeight - innerHeight;
+  return (top >= -2 && top < 60) || (top >= 0 && Math.abs(scrollY - max) <= 2) ? true : `top ${top}, scrollY ${scrollY}, max ${max}`;
+});
 // Pretend the owner has checked every cookie: Amaretti and Išlské dortíčky contain alcohol.
 const withTags = page => page.evaluate(() => {
   COOKIES.forEach(c => c.tags = []); COOKIES[2].tags = ['alkohol', 'orechy']; COOKIES[6].tags = ['alkohol']; renderKeksar();
@@ -94,8 +99,7 @@ test('tapping a result row jumps to that cookie; Zpět restores the scroll', asy
   const id = await page.getAttribute('#rank li:last-child', 'data-id');
   await page.click('#rank li:last-child a'); await page.waitForTimeout(900);
   eq(await active(page), 's-keksar', 'Keksář opened');
-  const top = await page.$eval(`#k-${id}`, e => e.getBoundingClientRect().top);
-  ok(top >= -2 && top < 200, 'entry near the top: ' + top);
+  eq(await landed(page, id), true, 'landed on the entry');
   await page.click('#kxBack'); await page.waitForTimeout(200);
   eq(await active(page), 's-results', 'back on results');
   ok(Math.abs(await page.evaluate(() => scrollY) - y) <= 2, 'same scroll');
@@ -120,8 +124,10 @@ test('reduced motion: jump lands instantly', async url => {
   const id = await page.getAttribute('#podium .pod', 'data-id');
   await page.click('#podium .pod'); await page.waitForTimeout(50);
   eq(await active(page), 's-keksar', 'Keksář opened');
-  const top = await page.$eval(`#k-${id}`, e => e.getBoundingClientRect().top);
-  ok(top >= -2 && top < 200, 'instant: ' + top);
+  const y = await page.evaluate(() => scrollY);
+  eq(await landed(page, id), true, 'already there after 50 ms');
+  await page.waitForTimeout(600);
+  eq(await page.evaluate(() => scrollY), y, 'no further scrolling');
   noErrors(page);
 });
 
@@ -132,6 +138,75 @@ test('result rows and podium look the same as before (no underline, ink colour)'
   eq(st, ['none', 'rgb(36, 57, 47)', 'flex'], 'row link style');
   const pod = await page.$eval('#podium .pod', a => getComputedStyle(a).textDecorationLine);
   eq(pod, 'none', 'podium link');
+  noErrors(page);
+});
+
+// ---- Task 3: marks and filters ----
+
+test('filters hidden until every cookie has tags', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('text=Listovat Keksářem');
+  eq(await page.isVisible('#kxChips'), false, 'chips hidden');
+  await page.evaluate(() => { COOKIES.forEach((c, i) => { if (i) c.tags = []; }); renderKeksar(); });
+  eq(await page.isVisible('#kxChips'), false, 'still hidden with one cookie unchecked');
+  await withTags(page);
+  eq(await page.isVisible('#kxChips'), true, 'shown once all are checked');
+  eq(await page.$$eval('.chip', c => c.map(x => x.textContent)), ['S alkoholem', 'Bez mouky', 'S ořechy', 'S čokoládou'], 'chip labels');
+  noErrors(page);
+});
+
+test('one filter at a time, with count; tap again shows all', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
+  await page.click('.chip[data-tag=alkohol]');
+  eq(await page.textContent('#kxCount'), 'S alkoholem: 2 ze 14', 'count line');
+  eq(await page.$$eval('#kxList article:not([hidden])', a => a.map(x => x.id)), ['k-amar', 'k-isl'], 'shown');
+  eq(await page.getAttribute('.chip[data-tag=alkohol]', 'aria-pressed'), 'true', 'pressed');
+  await page.click('.chip[data-tag=orechy]');
+  eq(await page.$$eval('.chip[aria-pressed=true]', c => c.map(x => x.dataset.tag)), ['orechy'], 'only one on');
+  eq(await page.textContent('#kxCount'), 'S ořechy: 1 ze 14', 'count line 2');
+  await page.click('.chip[data-tag=orechy]');
+  eq(await page.$$eval('#kxList article:not([hidden])', a => a.length), 14, 'all back');
+  eq(await page.isVisible('#kxCount'), false, 'count hidden');
+  noErrors(page);
+});
+
+test('active chip is berry red with white text', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
+  await page.click('.chip[data-tag=alkohol]');
+  eq(await page.$eval('.chip[data-tag=alkohol]', c => [getComputedStyle(c).backgroundColor, getComputedStyle(c).color]),
+     ['rgb(196, 31, 46)', 'rgb(255, 255, 255)'], 'active colours');
+  noErrors(page);
+});
+
+test('marks show on the entry', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
+  eq(await page.$$eval('#k-amar .marks li', m => m.map(x => x.textContent)), ['obsahuje alkohol', 's ořechy'], 'amaretti marks');
+  eq(await page.$$eval('#k-vanil .marks li', m => m.length), 0, 'no marks');
+  noErrors(page);
+});
+
+test('chips are at least 44px tall', async url => {
+  const { page } = await open();
+  await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
+  const hs = await page.$$eval('.chip', c => c.map(x => x.getBoundingClientRect().height));
+  ok(hs.length === 4 && hs.every(h => h >= 44), 'heights ' + hs);
+  noErrors(page);
+});
+
+test('tapping a filtered-out cookie in the results clears the filter', async url => {
+  const { page } = await open();
+  await vote(page, url);
+  await page.click('#toKeksar'); await withTags(page);
+  await page.click('.chip[data-tag=alkohol]'); await page.click('#kxBack'); await page.waitForTimeout(200);
+  const id = await page.$$eval('#rank li', ls => ls.map(l => l.dataset.id).find(i => !['amar', 'isl'].includes(i)));
+  await page.$eval(`#rank li[data-id=${id}]`, e => e.scrollIntoView({ block: 'center' }));
+  await page.click(`#rank li[data-id=${id}] a`); await page.waitForTimeout(900);
+  eq(await page.isVisible(`#k-${id}`), true, 'entry visible');
+  eq(await page.$$eval('.chip[aria-pressed=true]', c => c.length), 0, 'filter off');
+  eq(await landed(page, id), true, 'landed on the entry');
   noErrors(page);
 });
 

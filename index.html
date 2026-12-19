@@ -239,6 +239,15 @@
   .ing { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .ing li { background: var(--paper); border-radius: 99px; padding: 5px 12px; font-size: 16px; overflow-wrap: anywhere; }
   #kxBack2 { margin-top: 48px; }
+  /* Filters: one at a time; the one you picked turns berry red (red = your choice) */
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 0; }
+  .chip { min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--paper); color: var(--ink);
+          box-shadow: 0 0 0 2px var(--ink) inset; font-size: 17px; font-weight: 700; cursor: pointer; }
+  .chip[aria-pressed=true] { background: var(--red); color: #fff; box-shadow: none; }
+  #kxCount { font-size: 17px; margin-top: 12px; }
+  /* Marks (e.g. "obsahuje alkohol") on each entry, so a parent sees them even without a filter */
+  .marks { list-style: none; padding: 0; margin: -2px 0 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .marks li { background: var(--mint); color: var(--ink); font-size: 15px; font-weight: 700; padding: 4px 11px; border-radius: 99px; }
   [hidden] { display: none !important; }
   .note { font-size: 16px; color: var(--muted); text-align: center; margin: 10px 0 0; }
 
@@ -317,6 +326,8 @@
     <h1>Keksář</h1>
     <p class="lead" id="kxLead"></p>
     <p class="kxNote">Všechno je pečené z bezlepkové mouky.</p>
+    <div class="chips" id="kxChips" role="group" aria-label="Ukázat jen cukroví" hidden></div>
+    <p class="note" id="kxCount" hidden></p>
     <div id="kxList"></div>
     <button class="btn secondary" id="kxBack2">Zpět</button>
   </section>
@@ -712,17 +723,41 @@ const TAGS = [
   { key: 'cokolada', chip: 'S čokoládou', mark: 's čokoládou' },
 ];
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const marksOf = c => (c.tags || []).map(k => TAGS.find(t => t.key === k)).filter(Boolean);
+let kxFilter = null;
 function renderKeksar() {
+  // filters only once the owner has checked every cookie (a cookie with alcohol must never go unmarked)
+  const checked = COOKIES.every(c => Array.isArray(c.tags));
+  $('#kxChips').hidden = !checked;
+  $('#kxChips').innerHTML = TAGS.map(t => `<button class="chip" data-tag="${t.key}" aria-pressed="false">${t.chip}</button>`).join('');
   $('#kxLead').textContent = `Všech ${COOKIES.length} cukroví: jak vznikají a co v nich je.`;
   // alphabetical by Czech rules (Š after S); a sorted copy, so COOKIES keeps its order (saved progress depends on it)
   const list = [...COOKIES].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   $('#kxList').innerHTML = list.map((c, i) => `<article class="kx" id="k-${c.id}" data-id="${c.id}">
     <div class="kscrap" style="${scrap(c.tone)};--tilt:${i % 2 ? 1.1 : -1.2}deg"><span class="tape"></span>${c.isNew ? '<span class="novinka">Letošní novinka</span>' : ''}${photoHTML(c)}</div>
     <h3>${esc(c.name)}</h3>
+    ${marksOf(c).length ? `<ul class="marks">${marksOf(c).map(t => `<li>${t.mark}</li>`).join('')}</ul>` : ''}
     <p class="klbl">Jak se dělají</p><p class="about">${esc(c.about || 'Popis brzy doplním.')}</p>
     ${c.ingredients?.length ? `<p class="klbl">Co v nich je</p><ul class="ing">${c.ingredients.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   </article>`).join('');
+  setFilter(checked ? kxFilter : null);
 }
+// Show only the cookies with this mark (null = all of them)
+function setFilter(key) {
+  const tag = TAGS.find(t => t.key === key);
+  kxFilter = tag ? key : null;
+  let n = 0;
+  document.querySelectorAll('#kxList .kx').forEach(a => {
+    const on = !tag || marksOf(COOKIES.find(c => c.id === a.dataset.id)).includes(tag);
+    a.hidden = !on; n += on;
+  });
+  document.querySelectorAll('#kxChips .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.tag === kxFilter));
+  $('#kxCount').hidden = !tag;
+  if (tag) $('#kxCount').textContent = `${tag.chip}: ${n} ze ${COOKIES.length}`;
+}
+$('#kxChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (b) setFilter(b.dataset.tag === kxFilter ? null : b.dataset.tag);
+});
 renderKeksar();
 // Opening adds a #keksar step to the browser history, so the phone's back button closes it again.
 history.scrollRestoration = 'manual'; // we put the results back at the same place ourselves
@@ -732,6 +767,7 @@ function openKeksar(from, cookieId, push = true) {
   if (!keksarOpen()) { kxFrom = from; kxY = scrollY; }
   if (push && location.hash !== '#keksar') { history.pushState({ kx: 1 }, '', '#keksar'); kxPushed = true; }
   show('s-keksar');
+  if (cookieId && $('#k-' + cookieId)?.hidden) setFilter(null); // the filter would hide the cookie you tapped
   if (cookieId) $('#k-' + cookieId)?.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
 }
 function closeKeksar() {
