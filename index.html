@@ -406,13 +406,16 @@ const COOKIES = [
     ingredients: ['drcené sušenkové korpusy (zbytky ostatního cukroví)', 'máslo', 'marmeláda', 'kakao', 'kakaový likér', 'bourbon', 'mrazem sušené jahody'],
     tags: ['alkohol', 'cokolada'] },
 ];
-const FAMILY = ['Babička', 'Děda', 'Ondra', 'Jana', 'Petr', 'Lucka', 'Tomáš', 'Markéta', 'Honza', 'Eliška', 'Strejda Pavel', 'Teta Věra'];
+// The family's names for the suggestion list (from the owner, 2026-12-19). Free nicknames still work.
+const FAMILY = ['Bára', 'Honza', 'Františka', 'Jana', 'Zdeněk', 'Karel', 'Svatava', 'Jirka', 'Ondra', 'Iva', 'Ivka', 'Petra', 'Lukáš'];
 const APPEARANCES = 3; // each cookie appears 3x per voter
 
 const $ = s => document.querySelector(s);
 // Names are typed by people, so never insert them into the page as raw HTML.
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const sameName = (a, b) => a.trim().toLocaleLowerCase('cs') === b.trim().toLocaleLowerCase('cs');
+// For the suggestions only: ignore case and accents, so "bar" or "lukas" still finds Bára / Lukáš.
+const plain = s => s.trim().toLocaleLowerCase('cs').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---- Pictures: the cut-out photo if we have one, otherwise a drawn star cookie ----
@@ -525,8 +528,7 @@ nameEl.addEventListener('input', () => {
   hideVoted();
   const v = nameEl.value.trim();
   startEl.disabled = v.length < 2;
-  const lower = v.toLocaleLowerCase('cs');
-  const hits = v.length >= 2 ? FAMILY.filter(n => n.toLocaleLowerCase('cs').startsWith(lower) && !sameName(n, v)) : [];
+  const hits = v.length >= 2 ? FAMILY.filter(n => plain(n).startsWith(plain(v)) && !sameName(n, v)) : [];
   sugEl.innerHTML = hits.map(h => `<button type="button">${esc(h)}</button>`).join('');
   sugEl.hidden = hits.length === 0;
   hintEl.textContent = FAMILY.some(n => sameName(n, v)) ? 'Ahoj!' : '';

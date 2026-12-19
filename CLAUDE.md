@@ -119,7 +119,9 @@ continue after launch.
   `tests/`, `docs/`, `supabase/` off the live site.
 - Free Supabase projects pause after ~1 week without visits → dashboard →
   Restore (votes wait on the phones meanwhile).
-- The name list `FAMILY` is still a placeholder (step 7).
+- **Family names (step 7, 2026-12-19):** `FAMILY` = Bára, Honza, Františka,
+  Jana, Zdeněk, Karel, Svatava, Jirka, Ondra, Iva, Ivka, Petra, Lukáš (from the
+  owner). Suggestions ignore case and accents ("lukas" → Lukáš).
 - **Photos are cut-outs** (PNG with a transparent background) in `photos/`, set
   per cookie with `photo: 'photos/…'`. Done so far (2026-12-18): Amaretti
   (`amaretti.png`), Rozhodně-ne-linecké hvězdičky (`hvezdicky.png`), Ořechové
@@ -230,13 +232,13 @@ rough version, to fine-tune with the owner). **All 14 texts, ingredients and
 marks filled in 2026-12-19** (descriptions in the owner's words), so the
 filters are now visible.
 
-## ▶ Resume here (updated 2026-12-19, Keksář v1 built; next: Keksář fine-tuning + texts, photos, names)
+## ▶ Resume here (updated 2026-12-19: Keksář complete, family names in; next: photos, step 8)
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
 3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← in progress (3 of 14 in,
 collage look built)** · 6 Supabase ✅ (2026-12-19: real votes, real family
 ranking + twin, soft "already voted", progress on device, tap guard) ·
-Keksář ✅ v1 + all texts (2026-12-19; fine-tune with the owner) · 7 real family names ·
+Keksář ✅ v1 + all texts (2026-12-19; fine-tune with the owner) · 7 real family names ✅ ·
 8 final phone test + owner view to see results / clear test votes.
 Check in with the owner between steps; after each step update this file, commit
 and push to `main`.
@@ -274,7 +276,7 @@ and push to `main`.
    it loads fast on mobile data.
 4. ✅ Supabase (2026-12-19) — see "Real votes" above. Still open (step 8):
    an owner-only way to see/clear results (for now: the dashboard).
-5. Real name list for autocomplete (owner to provide; ~12 voters).
+5. ✅ Real name list for autocomplete (2026-12-19, 13 names).
 6. Test run with 1–2 family members, then share the link (family group chat).
 
 ## Inspiration / references

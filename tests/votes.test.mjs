@@ -345,4 +345,25 @@ test('every new pair fades in', async url => {
   noErrors(page);
 });
 
+// ---- Step 7: the real family names ----
+
+test('name suggestions come from the family list', async url => {
+  const { page } = await launch();
+  await page.goto(url);
+  const sugg = async typed => {
+    await page.fill('#name', typed);
+    return page.$$eval('#suggest button', b => b.map(x => x.textContent));
+  };
+  eq(await sugg('Fr'), ['Františka'], 'Fr');
+  eq(await sugg('iv'), ['Iva', 'Ivka'], 'iv, any case');
+  eq(await sugg('Ba'), ['Bára'], 'Ba');
+  eq(await sugg('Lu'), ['Lukáš'], 'Lu');
+  eq(await sugg('lukas'), ['Lukáš'], 'typed without accents');
+  eq(await sugg('Františka'), [], 'full name typed: nothing left to suggest');
+  eq(await sugg('Ma'), [], 'placeholder names are gone');
+  await page.fill('#name', 'Svatava');
+  eq(await page.textContent('#hint'), 'Ahoj!', 'known name greeted');
+  noErrors(page);
+});
+
 run();
