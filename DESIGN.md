@@ -122,7 +122,7 @@ components:
 
 The app is dressed like the owner's Christmas tree: a pale eucalyptus-grey room, sprigs of eucalyptus, red berries, a few pieces of gloss chrome and matte mint glass. Taken from the owner's own moodboard, it replaces both the earlier cream-and-Georgia look and the cibulák look.
 
-The cookies stay the heroes. Since 2026-12-18 they are real photo cut-outs (transparent PNGs) stuck into a little collage: each cookie lies on its own scrap of paper tinted from its colour, held down by a strip of red-and-white striped washi tape and set slightly crooked, with its name written on the paper underneath. "nebo" is simply written in italic serif between the two scraps. The other decoration is a small set of drawn objects that each carry meaning: the berry twig shows progress, the medals and striped bow crown the winners. Everything is light, calm and legible for a grandmother on a phone in a chat app's browser. The owner rejected kitsch, dark and moody screens, and Santa, reindeer and candy canes.
+The cookies stay the heroes. Since 2026-12-18 they are real photo cut-outs (transparent PNGs) stuck into a little collage: each cookie lies on its own scrap of paper tinted from its colour, held down by a strip of red-and-white striped washi tape and set slightly crooked, with its name written on the paper underneath. "nebo" is simply written in italic serif between the two scraps. The other decoration is a small set of drawn objects that each carry meaning: the berry twig shows progress, the gold, silver and bronze medals on the podium crown the winners. Everything is light, calm and legible for a grandmother on a phone in a chat app's browser. The owner rejected kitsch, dark and moody screens, and Santa, reindeer and candy canes.
 
 **Key Characteristics:**
 - Pale eucalyptus ground, deep eucalyptus ink, berry red used rarely and always meaningfully.
@@ -136,16 +136,16 @@ The cookies stay the heroes. Since 2026-12-18 they are real photo cut-outs (tran
 Cool eucalyptus neutrals with one warm voice (berry red) and two quiet ornaments (chrome and mint).
 
 ### Primary
-- **Berry Red** (berry-red): the only call to action and the only "you chose this" signal: the main button, the picked card's outline, ripe berries on the twig, the #1 medal, the stripes on the #1 bow, falling berries in the celebration. Also the text caret.
-- **Deep Berry** (berry-red-deep): button hover, berry and bow outlines.
+- **Berry Red** (berry-red): the only call to action and the only "you chose this" signal: the main button, the picked card's outline, ripe berries on the twig, falling berries in the celebration. Also the text caret.
+- **Deep Berry** (berry-red-deep): button hover, berry outlines.
 
 ### Secondary
 - **Eucalyptus Leaf** (eucalyptus-leaf): twig leaves.
 - **Twig Brown** (twig-brown): the twig stem only.
 
 ### Tertiary
-- **Glassor Mint** (glassor-mint): matte. Taste-twin card, "Letošní novinka" pill, #3 medal.
-- **Gloss Chrome** (gradient, see sidecar): #2 medal and the 6-point stars in the celebration. A light silver gradient with a highlight band, never a flat grey.
+- **Glassor Mint** (glassor-mint): matte. Taste-twin card, "Letošní novinka" pill.
+- **Gloss Chrome** (gradient, see sidecar): the 6-point stars in the celebration and the Finále berries. A light silver gradient with a highlight band, never a flat grey.
 
 ### Neutral
 - **Eucalyptus Ground** (eucalyptus-ground): the page.
@@ -156,7 +156,7 @@ Cool eucalyptus neutrals with one warm voice (berry red) and two quiet ornaments
 - **Frost Line** (frost-line): the toggle track.
 
 ### Named Rules
-**The One Berry Rule.** Red means "choice or action" (or a ripe berry, which is a choice made). Nothing decorative or informational turns solid red. The one exception is the owner's red-and-white stripe accent (washi tape, the #1 bow): always striped with white, always small.
+**The One Berry Rule.** Red means "choice or action" (or a ripe berry, which is a choice made). Nothing decorative or informational turns solid red. The one exception is the owner's red-and-white stripe accent (washi tape): always striped with white, always small.
 
 **The Gloss Not Glitter Rule.** Shine is a smooth highlight (a gradient or an inset light), as on a glass bauble or a polished berry. No sparkle textures, no glitter, no shimmer animation.
 
@@ -200,9 +200,8 @@ Light and physical: objects sit on a table. Shadows are soft, double-layered and
 - **Paper scrap** (`0 2px 3px rgba(30,52,40,.14), 0 10px 20px rgba(30,52,40,.12)`): duel cards; the podium tiers use a softer version.
 - **Cut-out** (`drop-shadow(0 6px 7px rgba(70,40,15,.28))`, warm brown): the cookie photo lying on its paper; smaller on thumbnails.
 - **Berry lift** (`0 2px 3px rgba(110,15,25,.25), 0 8px 18px rgba(196,31,46,.22)`): the main button; the picked card gets a 4px berry outline plus a red-tinted lift.
-- **Small object** (`0 2px 5px rgba(30,52,40,.2–.28)`): medals, novinka pill, bow (as a drop shadow).
+- **Small object** (`0 2px 5px rgba(30,52,40,.2–.28)`): medals, novinka pill.
 - **Dropdown** (`0 2px 4px rgba(30,52,40,.1), 0 10px 26px rgba(30,52,40,.16)`): name suggestions.
-- **Berry gloss** (inset white highlight on the upper left): the #1 medal.
 
 ### Named Rules
 **The Tinted Shadow Rule.** Shadows take the colour of what casts them (eucalyptus or berry), never neutral black or grey.
@@ -240,8 +239,8 @@ Just the word, written in italic Brygada in ink between the two scraps, with no 
 ### Photos
 Cut-out PNGs with transparent backgrounds in `photos/`, ideally about 800px on the long side with the cookie filling the frame. They are shown whole (`contain`) on the paper with a warm drop shadow, and preloaded on start.
 
-### Medals and Bow
-Round medals on the front of each podium tier: #1 glossy berry red with white numeral, #2 gloss chrome, #3 matte mint, ink numerals. #1 is larger (44px vs 36px) and wears the red-and-white striped bow (owner's moodboard stripes) like a prize rosette: loops behind the medal, tails hanging down.
+### Medals
+Round medals on the front of each podium tier, medals only (the striped bow was removed, owner 2026-12-19): gold, silver, bronze in a quiet brushed-metal finish: a soft 155° gradient from light top left to darker bottom right, a 2px inner rim in the metal's own tone, one faint white highlight on the top edge, a small drop shadow. No shiny bands, bevels or glow (owner: must not look like late-90s WordArt). Dark numerals in each metal's own ink (gold #4a340c, silver #24392f, bronze #3a2010), ≥5:1 at the centre. #1 is larger (44px vs 36px).
 
 ### Celebration
 On reaching results, about 32 small gloss-chrome six-point stars and red berries drift down behind the content (never over it), then remove themselves.
@@ -270,7 +269,7 @@ Calm muted 16px centred lines carry every waiting or failure state, never an ala
 
 ### Don't:
 - **Don't** use glitter, sparkle textures or shimmer; gloss only.
-- **Don't** use Santa, reindeer or candy canes; red-and-white stripes stay a small accent (like the bow), never a large fill or a cane.
+- **Don't** use Santa, reindeer or candy canes; red-and-white stripes stay a small accent (like the washi tape), never a large fill or a cane.
 - **Don't** go dark or moody, or childish and kitsch.
 - **Don't** use neutral black or grey shadows.
 - **Don't** put a badge, berry or other ornament behind "nebo"; it stays a written word.

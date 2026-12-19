@@ -31,7 +31,9 @@ const geometry = page => page.evaluate(() => {
     ids: pods.map(p => p.dataset.id),
     pods: pods.map(p => ({ box: r(p), photo: r(p.querySelector('.photo')), name: r(p.querySelector('.name')),
       fit: getComputedStyle(p.querySelector('.photo img, .photo svg')).objectPosition })),
-    tiers: tiers.map(t => ({ box: r(t), medal: t.querySelector('.medal')?.textContent, bow: !!t.querySelector('.bow') })),
+    tiers: tiers.map(t => { const m = t.querySelector('.medal'), st = m && getComputedStyle(m);
+      return { box: r(t), medal: m?.textContent, bg: st?.backgroundImage, ink: st?.color }; }),
+    bows: document.querySelectorAll('#podium .bow').length,
     overflow: document.scrollingElement.scrollWidth - innerWidth,
     podWidth: r(document.querySelector('#podium')).r - r(document.querySelector('#podium')).l,
   };
@@ -49,7 +51,12 @@ for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['small
     ok(t1.h > t2.h && t2.h > t3.h, `1st tallest, 3rd lowest (${t1.h}, ${t2.h}, ${t3.h})`);
     ok(Math.abs(t1.b - t2.b) < 1 && Math.abs(t1.b - t3.b) < 1, 'all tiers stand on the same floor');
     eq(g.tiers.map(t => t.medal), ['1', '2', '3'], 'each tier carries its place number');
-    eq(g.tiers.map(t => t.bow), [true, false, false], 'the striped bow is on the winner tier');
+    eq(g.bows, 0, 'no bow, medals only (owner 2026-12-19)');
+    g.tiers.forEach((t, i) => {
+      ok(t.bg.startsWith('linear-gradient') && !t.bg.includes('196, 31, 46'), `medal ${i + 1} is metal, not berry red (${t.bg})`);
+      ok(t.ink !== 'rgb(255, 255, 255)', `medal ${i + 1} has a dark numeral`);
+    });
+    ok(new Set(g.tiers.map(t => t.bg)).size === 3, 'gold, silver and bronze all differ');
     g.pods.forEach((p, i) => {
       const t = g.tiers[i].box;
       ok(Math.abs(p.photo.b - t.t) <= 3, `cookie ${i + 1} sits on its tier (photo bottom ${p.photo.b}, tier top ${t.t})`);

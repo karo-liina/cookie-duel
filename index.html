@@ -19,8 +19,8 @@
 
   /* Look: the owner's own Christmas tree (moodboard): a eucalyptus sprig with red berries on a
      pale eucalyptus-grey ground. Berry red means one thing only: your choice / the action
-     (button, picked card, "nebo", ripe berries, #1 medal). Gloss is allowed on berries and the
-     chrome medal, never glitter. Matte Glassor mint for the taste twin. */
+     (button, picked card, ripe berries). Gloss is allowed on berries and the chrome Finále berries,
+     never glitter. Medals are quiet brushed gold, silver, bronze. Matte Glassor mint for the taste twin. */
   :root {
     --ground: #e5ece7;     /* pale eucalyptus grey */
     --paper: #ffffff;
@@ -191,7 +191,7 @@
   .tabs button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(30,52,40,.12), 0 3px 8px rgba(30,52,40,.1); }
 
   /* The podium: three paper tiers, 2 | 1 | 3, each cookie cut-out standing on its own tier with its
-     name written under the podium. The tiers (place number, the winner's striped bow) never move:
+     name written under the podium. The tiers (with the place medals) never move:
      switching Moje/Rodinné slides only the cookies (with their names) onto their new tier. */
   .podium { --stack: 224px; display: grid; grid-template-columns: 1fr 1.24fr 1fr; grid-template-areas: "p2 p1 p3";
             align-items: start; width: 100%; max-width: 440px; margin: 0 auto; }
@@ -218,11 +218,13 @@
     box-shadow: 0 2px 5px rgba(30,52,40,.28);
   }
   .p1 .medal { top: 13px; margin-left: -22px; width: 44px; height: 44px; font-size: 23px; }
-  /* The winner's medal wears the striped bow like a prize rosette: loops behind it, tails hanging down */
-  .bow { position: absolute; top: 8px; left: 50%; margin-left: -36px; width: 72px; height: 63px; filter: drop-shadow(0 2px 3px rgba(30,52,40,.3)); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .m1 { background: radial-gradient(circle at 45% 38%, #d12a39 0, #c41f2e 45%, #8e1420 100%); color: #fff; box-shadow: inset 5px 6px 0 -4px rgba(255,255,255,.4), 0 2px 5px rgba(30,52,40,.28); }
-  .m2 { background: var(--chrome); } .m3 { background: var(--mint); }
+  /* Gold, silver, bronze: a quiet brushed-metal finish (soft light from the top left, a thin inner rim, one
+     faint highlight on the top edge). No shiny bands, no bevel, no glow. Dark numerals, ≥5:1 at the centre. */
+  .m1, .m2, .m3 { box-shadow: inset 0 0 0 2px var(--rim), inset 0 1px 0 2px rgba(255,255,255,.35), 0 2px 5px rgba(30,52,40,.24); }
+  .m1 { background: linear-gradient(155deg, #f0dc9f 0%, #d8b45c 48%, #bf9440 100%); --rim: #c9a24c; color: #4a340c; }
+  .m2 { background: linear-gradient(155deg, #f4f6f7 0%, #cdd3d8 48%, #a9b1b8 100%); --rim: #b9c0c6; color: #24392f; }
+  .m3 { background: linear-gradient(155deg, #efc6a2 0%, #cb9064 48%, #ad6d43 100%); --rim: #b97a4e; color: #3a2010; }
 
   .twin { background: var(--mint); color: var(--ink); border-radius: var(--radius); padding: 18px 20px; text-align: center; margin-top: 12px; font-size: 17px; }
   .twin .lbl { font-weight: 700; }
@@ -476,7 +478,7 @@ function twigSVG(done, total, pop = -1, chromeFrom = total) {
     berries += `<g class="b${ripe ? ' ripe' : ''}${chrome ? ' chrome' : ''}${i === pop ? ' pop' : ''}"><circle cx="${x}" cy="${y}" r="5.4"${chrome ? ` style="fill:url(#${gid})"` : ''}/>` +
                (ripe ? `<circle class="hl" cx="${(x - 1.8).toFixed(1)}" cy="${y - 1.8}" r="1.5"/>` : '') + '</g>';
   }
-  // the chrome gradient of the #2 medal (a CSS gradient can't fill SVG, so it's drawn here)
+  // the gloss chrome gradient (--chrome; a CSS gradient can't fill SVG, so it's drawn here)
   const defs = chromeFrom < total ? `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfc"/><stop offset=".38" stop-color="#d3d8dc"/><stop offset=".52" stop-color="#f4f6f7"/><stop offset=".8" stop-color="#9aa2a9"/><stop offset="1" stop-color="#e9ecee"/></linearGradient></defs>` : '';
   return `<svg viewBox="0 12 ${W} 26" aria-hidden="true">${defs}<path class="stem" d="M2 26 C${W * .26} 20 ${W * .56} 31 ${W - 2} 23"/><g class="leaves">${leaves}</g>${berries}</svg>`;
 }
@@ -776,7 +778,7 @@ function renderRank(s, isFamily) {
     const c = COOKIES[i];
     return `<a class="pod p${pos + 1}" href="#keksar" data-id="${c.id}"><span class="sr">${place[pos]}. místo: </span>${photoHTML(c)}<span class="name">${esc(c.name)}</span></a>`;
   }).join('') + top3.map((i, pos) =>
-    `<div class="tier p${pos + 1}" aria-hidden="true">${pos === 0 ? BOW : ''}<span class="medal m${place[pos]}">${place[pos]}</span></div>`).join('');
+    `<div class="tier p${pos + 1}" aria-hidden="true"><span class="medal m${place[pos]}">${place[pos]}</span></div>`).join('');
   $('#rank').innerHTML = o.slice(3).map((i, k) => {
     const c = COOKIES[i];
     return `<li data-id="${c.id}"><a class="row" href="#keksar"><span class="pos">${place[k + 3]}</span><span class="thumb" style="${scrap(c.tone)}">${photoHTML(c)}</span><span class="nm">${esc(c.name)}</span></a></li>`;
@@ -848,12 +850,6 @@ $('#another').addEventListener('click', () => {
 const resultsOpen = () => $('#s-results').classList.contains('active');
 addEventListener('online', () => { if (resultsOpen()) flushPending().then(refreshFamily); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && resultsOpen()) flushPending().then(refreshFamily); });
-
-// Red-and-white striped bow (from the tree moodboard) on the #1 cookie
-const BOW = '<svg class="bow" viewBox="0 0 64 56" aria-hidden="true"><defs><pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="7" height="7" fill="#fff"/><rect width="3.4" height="7" fill="#c41f2e"/></pattern></defs>' +
-  '<g fill="url(#stripes)" stroke="#9c1623" stroke-width="1.2" stroke-linejoin="round"><path d="M30 26 L19 51 L25 48 L28 54 L33 28Z"/><path d="M34 26 L45 51 L39 48 L36 54 L31 28Z"/>' +
-  '<path d="M32 23 C20 5 3 8 6 20 C8 30 22 28 32 25Z"/><path d="M32 23 C44 5 61 8 58 20 C56 30 42 28 32 25Z"/></g>' +
-  '<ellipse cx="32" cy="24" rx="5.5" ry="5" fill="#c41f2e" stroke="#9c1623" stroke-width="1.2"/></svg>';
 
 // Celebration: small gloss-chrome stars (from the tree moodboard) and red berries drift down behind the content
 const FLAKE = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="chr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c3c9ce"/><stop offset=".6" stop-color="#f4f6f7"/><stop offset="1" stop-color="#8c949b"/></linearGradient></defs>' +
