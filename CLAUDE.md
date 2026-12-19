@@ -258,7 +258,7 @@ filters are now visible.
 
 **Finále live (2026-12-19):** the owner ran the Supabase ALTER (checked from the
 app's key: 21–28 duels accepted, 20 and 29 refused), then `finale` was merged
-into `main` and pushed. Open with the owner: re-confirm "own picks first" with
+into `main` and pushed; owner checked it on their phone (looks good). Open with the owner: re-confirm "own picks first" with
 the real rate (changes the list in 5–25 % of ballots, the podium in 0.5–2.4 %).
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
