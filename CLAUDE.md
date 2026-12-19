@@ -174,7 +174,18 @@ continue after launch.
   discs) → taste
   twin + opposite cards → "Celkové pořadí": all 14 (podium three
   included, their numbers on gold/silver/bronze circles) as one white sheet with
-  hairlines between rows (owner 2026-12-19: a list, not stacked buttons). Family view shows
+  hairlines between rows (owner 2026-12-19: a list, not stacked buttons).
+  **Family view extras (2026-12-20):** a "Srovnání s loňskem" switch (off by
+  default) shows chart marks against last year's family ranking (`LAST_YEAR`
+  in `index.html`): green ▲ +2, red ▼ −1, "=" or "novinka", plain places like
+  music charts. The last family place (ties included) is tinted pale berry with
+  a bitten-cookie icon + "Hrozí vyřazení": the last cookie is dropped next year
+  and replaced by a new one (that is why Rozhodně-ne-linecké hvězdičky exist:
+  last year's Linecké cukroví came last). Old → new names: Lískooříškové rožky
+  → Ořechové rožky, Pistáciové plněné kuličky → bliss balls, Arašídové oválky →
+  Linecké arašídové, Kakaové kuličky s whiskey a višněmi → Kompostové kuličky,
+  Košíčky s ořechy a rumem → Ořechové košíčky, Makové s citronovou polevou →
+  Makové formičkové (owner confirmed). Family view shows
   "Počet hlasujících: N".
 - **Czech grammar rule**: never put a name inside a sentence (Czech declines
   names: "Díky, Ondro", "s Luckou" — impossible for free nicknames). Names

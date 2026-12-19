@@ -164,4 +164,61 @@ test('switching views slides podium and list cookies without mixing them up', as
   noErrors(page);
 });
 
+// The family view with two more (random) family ballots besides mine.
+async function familyResults(page, url, state) {
+  await results(page, url);
+  const mine = await page.evaluate(() => JSON.parse(localStorage.getItem('cd.ballot')));
+  state.rows = [mine, ...await page.evaluate(() => [1, 2].map(n => ({ client_id: crypto.randomUUID(), name: 'R' + n,
+    votes: makeSchedule().map(([a, b]) => Math.random() < .5 ? [COOKIES[a].id, COOKIES[b].id] : [COOKIES[b].id, COOKIES[a].id]) })))];
+  await page.reload(); await page.waitForSelector('#s-results.active'); // fetch the family with them in
+  await page.click('.tabs button[data-tab="family"]');
+  await page.waitForFunction(() => document.querySelector('#voters').textContent === 'Počet hlasujících: 3', null, { timeout: 8000 });
+  await page.waitForTimeout(600);
+}
+const rows = page => page.$$eval('#rank li', ls => ls.map(l => ({
+  id: l.dataset.id, place: +l.querySelector('.pos').textContent, out: l.classList.contains('outrow'),
+  label: l.querySelector('.out')?.textContent || '', move: l.querySelector('.move'),
+  moveText: l.querySelector('.move')?.textContent || '', moveCls: l.querySelector('.move')?.className || '',
+  moveShown: !!l.querySelector('.move') && getComputedStyle(l.querySelector('.move')).display !== 'none',
+})).map(({ move, ...r }) => r));
+
+test('Srovnání s loňskem: family view only, off by default, chart marks against last year', async url => {
+  const { page, state } = await launch({ viewport: { width: 390, height: 844 }, state: { down: false } });
+  ok(!(await page.goto(url), await page.isVisible('#cmpWrap')), 'no switch before results');
+  await familyResults(page, url, state);
+  ok(await page.isVisible('#cmpWrap'), 'switch shown in the family view');
+  eq(await page.textContent('#cmpWrap'), 'Srovnání s loňskem', 'label');
+  eq(await page.isChecked('#cmp'), false, 'off by default');
+  ok((await rows(page)).every(r => !r.moveShown), 'off: no marks');
+  ok(!(await page.textContent('#rank')).includes('loni'), 'no "loni 5." text');
+  await page.click('#cmpWrap');
+  eq(await page.isChecked('#cmp'), true, 'switched on');
+  const last = await page.evaluate(() => LAST_YEAR);
+  for (const r of await rows(page)) {
+    ok(r.moveShown, `${r.id}: mark shown`);
+    const was = last[r.id];
+    const want = !was ? 'novinka' : r.place < was ? `+${was - r.place}` : r.place > was ? `−${r.place - was}` : '=';
+    eq(r.moveText, want, `${r.id} at ${r.place} (last year ${was})`);
+    ok(r.moveCls.includes(!was ? 'new' : r.place < was ? 'up' : r.place > was ? 'down' : 'same'), `${r.id} colour class`);
+  }
+  await page.click('.tabs button[data-tab="mine"]'); await page.waitForTimeout(300);
+  ok(!(await page.isVisible('#cmpWrap')), 'no switch in my own ranking');
+  ok((await rows(page)).every(r => !r.moveShown && !r.out), 'my ranking: no marks, nothing up for elimination');
+  noErrors(page);
+});
+
+test('the last family place is marked as up for elimination (switch on or off)', async url => {
+  const { page, state } = await launch({ viewport: { width: 390, height: 844 }, state: { down: false } });
+  await familyResults(page, url, state);
+  for (const on of [false, true]) {
+    if (on) await page.click('#cmpWrap');
+    const r = await rows(page);
+    const lastPlace = r[r.length - 1].place;
+    eq(r.map(x => x.out), r.map(x => x.place === lastPlace), 'every cookie on the last place, and only those, is marked');
+    ok(r.filter(x => x.out).every(x => x.label === 'Hrozí vyřazení'), 'label');
+    eq(await page.$eval('#rank li.outrow', l => getComputedStyle(l).backgroundColor), 'rgb(248, 238, 238)', 'tinted row');
+  }
+  noErrors(page);
+});
+
 run();
