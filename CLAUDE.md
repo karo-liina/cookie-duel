@@ -62,9 +62,27 @@ continue after launch.
 - 14 cookies → 91 possible pairs; each voter gets **21 duels** so that **every
   cookie appears exactly 3 times**, no pair repeats, and no cookie appears in
   two consecutive duels (`makeSchedule()` in `index.html`).
-- Optional "keep going / more duels" for enthusiasts — idea, not built.
+- **Finále (built 2026-12-19, owner's design):** after the 21 duels, a
+  *surprise* run of at most **7** extra duels (`FINALE_MAX`) that settles the
+  voter's **podium**. `nextFinalePair()` picks, live, two of the current top 5
+  (at least one in the top 3) that never met and whose order the voter's picks
+  (direct or through a chain) don't decide — closest scores first; none left →
+  results. Never repeats a pair. Heading "Finále · o stupně vítězů", no total,
+  a short chrome twig. A ballot is therefore **21–28 duels**. Why: with 21
+  duels the true favourite came 1st only ~46% of the time (simulation);
+  with the Finále ~100% (consistent taster) / ~75% (wavering).
+  Spec/plan: `docs/superpowers/specs|plans/2026-12-19-finale*`.
 - Ranking: **Bradley–Terry** scores with a light prior (half a virtual win vs.
-  an average cookie) — used for both personal and family rankings.
+  an average cookie) — used for both personal and family rankings; computed
+  until the scores settle (a fixed 100 rounds got ~1 Finále ballot in 100
+  wrong). All duels count everywhere, Finále included.
+- **Personal ranking keeps the voter's own clear picks** (`personalOrder()`):
+  a cookie the voter put above another (directly or by a chain, with nothing
+  contradicting it) is never shown below it; the score orders the rest.
+- **Ties are shown, never hidden** (`placeNumbers()`): equal scores share a
+  place, sport style (4, 4, 6); medals too. A shared 3rd place puts the other
+  "3" at the top of the list. **No tie-break by the family's taste** — the
+  owner rejected it (tastes differ a lot; a personal ranking stays personal).
 - Taste twin: **Spearman correlation** between personal score vectors, shown
   as "shoda X %" ((r+1)*50).
 
@@ -72,7 +90,7 @@ continue after launch.
 
 - `index.html` — single self-contained file (HTML+CSS+JS, no build step, no
   dependencies). Three screens: welcome/name → duels → results.
-- **Real votes (step 6, 2026-12-19):** finished ballots (all 21 duels) are
+- **Real votes (step 6, 2026-12-19):** finished ballots (21 duels + the Finále, 21–28) are
   saved to **Supabase** (owner's personal account, project `cookie-duel`,
   region Central EU / Frankfurt). Called with plain `fetch` to the REST API;
   `SUPA_URL` + the **publishable** key sit in `index.html` (public by design).
@@ -114,8 +132,12 @@ continue after launch.
   this repo and these notes are public).
 - **Clearing test votes:** Supabase dashboard → Table Editor → `ballots` →
   tick the rows → Delete. (Not possible from the app, on purpose.)
-- **Tests:** `node tests/votes.test.mjs` (Playwright, fakes Supabase — never
-  touches the real DB; `tests/harness.mjs` is shared). `.vercelignore` keeps
+- **Tests:** `node tests/votes.test.mjs`, `node tests/ranking.test.mjs`
+  (Playwright, fakes Supabase — never touches the real DB; the fake refuses
+  ballots outside 21–28 like the real table; `tests/harness.mjs` is shared,
+  `voteAll(page)` votes through the Finále). Another session running tests at
+  the same time? Use `TEST_PORT=8823 node tests/…` (a busy port is refused,
+  never silently reused). `.vercelignore` keeps
   `tests/`, `docs/`, `supabase/` off the live site.
 - Free Supabase projects pause after ~1 week without visits → dashboard →
   Restore (votes wait on the phones meanwhile).
