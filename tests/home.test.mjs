@@ -361,4 +361,65 @@ test('ranking load failure has Zkusit znovu', async url => {
   noErrors(page);
 });
 
+// ---- Final review fixes ----
+
+test('the next-voter link never wipes a half-finished ballot', async url => {
+  const { page } = await launch({ state: { rows: [] } });
+  await withBallot(page, url, { name: 'Jana' });
+  await tab(page, 'results');
+  await until(() => visible(page, '#another'), 6000, 'next-voter link');
+  await page.click('#another');
+  await page.fill('#name', 'Druhý'); await page.click('#start');
+  await page.waitForSelector('#s-duel.active'); await page.waitForTimeout(280);
+  for (let i = 0; i < 3; i++) await tapTop(page);
+  await page.goto('about:blank'); await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
+  await tab(page, 'results'); await page.waitForTimeout(800);
+  eq(await visible(page, '#another'), false, 'no "Hlasuje někdo další?" while someone is mid-vote');
+  await page.evaluate(() => openPop()); // any other way into the popup
+  await page.waitForTimeout(200);
+  eq([await active(page), await visible(page, '#pop')], ['s-duel', false], 'resumes the duel instead of the name box');
+  eq(await page.textContent('#count'), 'Souboj 4 z 21', 'same duel');
+  eq((await local(page, 'cd.progress')).name, 'Druhý', 'half-finished ballot kept');
+  noErrors(page);
+});
+
+test('after voting, back goes to the book and then off the site (no dead presses)', async url => {
+  for (const via of ['popup', 'empty results', 'already voted']) {
+    const { page, state } = await launch({ state: { rows: [] } });
+    await page.goto(url);
+    if (via === 'empty results') { await page.click('#popX'); await tab(page, 'results'); await page.click('#resEmptyBtn'); }
+    if (via === 'already voted') {
+      state.rows = [await page.evaluate(() => ({ client_id: crypto.randomUUID(), name: 'Jana',
+        votes: makeSchedule().map(([a, b]) => [COOKIES[a].id, COOKIES[b].id]) }))];
+      await page.fill('#name', 'Jana'); await page.click('#start');
+      await until(() => visible(page, '#votedYes'), 6000, 'already-voted question');
+      await page.click('#votedYes');
+    } else {
+      await page.fill('#name', 'Ondra'); await page.click('#start');
+      await page.waitForSelector('#s-duel.active'); await page.waitForTimeout(280);
+      await voteAll(page);
+    }
+    await page.waitForSelector('#s-results.active'); await page.waitForTimeout(300);
+    await page.goBack(); await page.waitForTimeout(300);
+    eq(await active(page), 's-keksar', via + ': one back press → the book');
+    await page.goBack(); await page.waitForTimeout(300);
+    assert(!page.url().startsWith(url), via + ': second back press leaves the site, got ' + page.url());
+    noErrors(page);
+  }
+});
+
+test("an old send finishing late never marks a newer ballot as sent", async url => {
+  const { page, state } = await launch({ state: { rows: [], delay: 800 } });
+  await page.goto(url);
+  await page.evaluate(() => {
+    const mk = n => ({ client_id: crypto.randomUUID(), name: n, sent: false, votes: makeSchedule().map(([a, b]) => [COOKIES[a].id, COOKIES[b].id]) });
+    myBallot = mk('A'); flushPending();           // A is on its way…
+    myBallot = mk('B'); store.set('cd.ballot', myBallot); // …when B is finished on this phone
+  });
+  await until(() => state.posts.length >= 1, 4000, "A's send");
+  await page.waitForTimeout(1500);
+  eq(await page.evaluate(() => [myBallot.name, myBallot.sent]), ['B', false], "B isn't marked sent by A's reply");
+  noErrors(page);
+});
+
 run();

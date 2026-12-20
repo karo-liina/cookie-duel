@@ -793,7 +793,7 @@ $('#votedYes').addEventListener('click', () => {
   // it's you (maybe on another device): this phone now remembers your saved ballot
   myBallot = { client_id: votedRow.client_id, name: votedRow.name, votes: votedRow.votes, sent: true };
   store.set('cd.ballot', myBallot);
-  hideVoted(); leavePop(); history.pushState(null, '', '#vysledky'); showResults();
+  hideVoted(); leavePop(() => { toResultsStep(); showResults(); });
 });
 $('#votedNo').addEventListener('click', () => {
   hideVoted();
@@ -875,11 +875,14 @@ async function sendBallot(b) {
 }
 // This phone's finished ballot. Kept in memory too, so it is still sent when storage is blocked.
 let myBallot = null, sending = null;
+// "Hlasuje někdo další?": only once this phone's vote is sent, and never while someone is mid-vote
+function showAnother() { $('#another').hidden = !myBallot?.sent || voting; }
 function flushPending() {
   if (!myBallot || myBallot.sent) return Promise.resolve();
-  return sending ??= sendBallot(myBallot).then(ok => {
-    if (ok) { myBallot.sent = true; store.set('cd.ballot', myBallot); }
-    $('#another').hidden = !myBallot.sent;
+  const b = myBallot; // a reply that arrives late only ever marks the ballot it was sending
+  return sending ??= sendBallot(b).then(ok => {
+    if (ok) { b.sent = true; if (b === myBallot) store.set('cd.ballot', b); }
+    showAnother();
     if (!$('#banRetry').dataset.busy) renderBanner();
     sending = null;
   });
@@ -978,7 +981,7 @@ function finish() {
   myBallot = { client_id: newId(), name: player, votes: toWire(votes), sent: false };
   store.set('cd.ballot', myBallot);
   store.del('cd.progress'); voting = false;
-  history.pushState(null, '', '#vysledky'); // the phone's back button then leads to the book
+  toResultsStep(); // the phone's back button then leads to the book
   showResults({ fresh: true });
 }
 function showResults({ fresh = false } = {}) {
@@ -988,7 +991,7 @@ function showResults({ fresh = false } = {}) {
   $('#hero2').innerHTML = twigSVG(myVotes.length, myVotes.length, -1, BALLOT_SIZE); // 21 red berries + the Finále's chrome ones
   mine = scores(myVotes); family = undefined; famTab = false;
   renderTwins(null);
-  $('#another').hidden = !myBallot?.sent;
+  showAnother();
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
   renderRank(mine, false); show('s-results'); if (fresh) snow();
   return flushPending().then(refreshFamily); // send first, so the family ranking already includes you
@@ -1108,7 +1111,7 @@ function goPage(page, { push = true, cookieId = null } = {}) {
       show('s-results'); return;
     }
     if (resFor !== myBallot) showResults();
-    else { show('s-results'); flushPending().then(refreshFamily); } // "Hotovo!" stays for this visit, so nothing jumps
+    else { show('s-results'); showAnother(); flushPending().then(refreshFamily); } // "Hotovo!" stays for this visit, so nothing jumps
     scrollTo(0, resY);
   } else {
     if (push && location.hash) history.pushState(null, '', location.pathname + location.search);
@@ -1132,6 +1135,7 @@ $('#resEmptyBtn').addEventListener('click', () => phoneState() === 'unfinished' 
 // Android: a long-press on these links would open the browser's link menu ("open in new tab…")
 ['#podium', '#rank'].forEach(sel => $(sel).addEventListener('contextmenu', e => { if (e.target.closest('[data-id]')) e.preventDefault(); }));
 addEventListener('popstate', () => {
+  if (afterPop) { const f = afterPop; afterPop = null; return f(); } // the popup's step was taken back: carry on
   if (popOpen() && !history.state?.pop) { popPushed = false; hidePop(); return; } // phone back closes the popup
   if (kxFrom && location.hash !== '#keksar') return closeKeksar(); // the book opened over a duel
   if ($('#s-duel').classList.contains('active')) return; // back never drops a duel halfway
@@ -1145,6 +1149,7 @@ addEventListener('popstate', () => {
 let popPushed = false;
 const popOpen = () => !$('#pop').hidden;
 function openPop(push = true) {
+  if (voting) return resumeDuel(); // a new name would replace the ballot in progress: continue that one instead
   if (popOpen()) return;
   $('#pop').hidden = false; document.documentElement.classList.add('popped');
   if (push) { history.pushState({ pop: 1 }, ''); popPushed = true; }
@@ -1153,12 +1158,16 @@ function hidePop() {
   $('#pop').hidden = true; document.documentElement.classList.remove('popped');
   sugEl.hidden = true; store.set('cd.popSeen', 1);
 }
-// Leaving the popup for the duels or the results: its history step is reused, not left behind.
-function leavePop() {
-  if (!popOpen()) return;
+// Leaving the popup for the duels or the results: its history step is taken back (not left behind as a copy
+// of the page underneath, which made the back button do nothing once). `then` runs once that is done.
+let afterPop = null;
+function leavePop(then = null) {
+  if (!popOpen()) return then?.();
   $('#pop').hidden = true; document.documentElement.classList.remove('popped');
-  if (popPushed) { popPushed = false; history.replaceState(null, ''); }
+  if (popPushed) { popPushed = false; afterPop = then; history.back(); } else then?.();
 }
+// The results get their own history step (#vysledky), unless the page already is on it
+const toResultsStep = () => location.hash === '#vysledky' ? history.replaceState(null, '', '#vysledky') : history.pushState(null, '', '#vysledky');
 // ✕ and the quiet link: going back removes the popup's history step (popstate then hides it)
 function closePop() {
   if (!popOpen()) return;
