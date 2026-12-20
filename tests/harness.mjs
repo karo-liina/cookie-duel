@@ -28,7 +28,7 @@ export async function fakeSupabase(page, state) {
   state.rows ??= []; state.posts ??= [];
   await page.route(/supabase\.co/, route => route.abort()); // anything else: never reach the real server
   await page.route(/supabase\.co\/rest\/v1\/ballots/, async route => {
-    if (state.down) return route.abort('internetdisconnected');
+    if (state.down || (state.getDown && route.request().method() === 'GET')) return route.abort('internetdisconnected'); // getDown: reading fails, sending works
     const req = route.request();
     if (state.delay) await new Promise(r => setTimeout(r, state.delay));
     if (req.method() === 'GET') { state.gets = (state.gets || 0) + 1; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state.rows) }); }

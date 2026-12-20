@@ -142,7 +142,7 @@ test('signal drops at the end', async url => {
   eq(await page.textContent('#banText'), 'Hlasování se nepodařilo odeslat, zkontroluj připojení a zkus to znovu.', 'unsent text');
   eq([await visible(page, '#twin'), await visible(page, '#opp')], [false, false], 'twins hidden');
   await familyTab(page);
-  eq(await page.textContent('#voters'), 'Rodinné pořadí se teď nepodařilo načíst.', 'family failure note');
+  eq(await page.textContent('#voters'), 'Celkové pořadí se nepodařilo načíst, zkontroluj připojení a zkus to znovu.', 'family failure note');
   state.down = false;
   await page.reload();
   await until(() => state.posts.length === 1, 8000, 'POST after signal returns');

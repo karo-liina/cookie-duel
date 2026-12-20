@@ -325,4 +325,40 @@ test('shared phone: second person mid-vote', async url => {
   noErrors(page);
 });
 
+// ---- Task 4: Celkové pořadí, Kompletní pořadí, retry when the ranking can't load ----
+
+test('renamed texts', async url => {
+  const { page, state } = await launch({ state: { rows: [], delay: 3000 } });
+  await withBallot(page, url);
+  await tab(page, 'results');
+  eq(await text(page, '[data-tab=family]'), 'Celkové pořadí', 'switch');
+  eq(await text(page, '#moreHead'), 'Kompletní pořadí', 'list heading');
+  await page.click('[data-tab=family]');
+  eq(await text(page, '#voters'), 'Načítá se celkové pořadí…', 'loading');
+  await page.evaluate(() => { delete COOKIES.find(c => c.id === 'vanil').about; renderKeksar(); });
+  assert((await text(page, '#k-vanil')).includes('Popis bude brzy doplněn.'), 'missing description');
+  const src = await (await fetch(url)).text();
+  eq(src.match(/[Rr]odinn\S*/g), null, 'no "rodinné" left anywhere in the page');
+  noErrors(page);
+});
+
+test('ranking load failure has Zkusit znovu', async url => {
+  const { page, state } = await launch({ state: { rows: [] } });
+  await withBallot(page, url);
+  state.getDown = true;
+  await tab(page, 'results'); await page.click('[data-tab=family]');
+  await until(async () => (await text(page, '#voters')).startsWith('Celkové pořadí se'), 9000, 'failure note');
+  eq(await text(page, '#voters'), 'Celkové pořadí se nepodařilo načíst, zkontroluj připojení a zkus to znovu.', 'failure text');
+  eq(await visible(page, '#famRetry'), true, 'retry shown');
+  eq(await text(page, '#famRetry'), 'Zkusit znovu', 'retry label');
+  state.getDown = false;
+  await page.click('#famRetry');
+  eq(await text(page, '#famRetry'), 'Načítá se…', 'busy label');
+  await page.waitForTimeout(600);
+  eq(await text(page, '#famRetry'), 'Načítá se…', 'busy label stays a moment');
+  await until(async () => /^Počet hlasujících: \d+$/.test(await text(page, '#voters')), 6000, 'loaded');
+  eq(await visible(page, '#famRetry'), false, 'retry gone');
+  noErrors(page);
+});
+
 run();

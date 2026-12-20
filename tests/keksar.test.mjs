@@ -47,7 +47,7 @@ test('the book is home with 14 alphabetical entries', async url => {
   ok(text.includes('Všechno cukroví obsahuje ořechy.'), 'nuts line');
   eq(await page.$$eval('#kxList .marks li', m => m.filter(x => x.textContent === 's ořechy').length), 0, 'no per-cookie nuts mark');
   await page.evaluate(() => { delete COOKIES.find(c => c.id === 'vanil').about; renderKeksar(); });
-  ok((await page.textContent('#k-vanil')).includes('Popis brzy doplním.'), 'placeholder text when a cookie has no description');
+  ok((await page.textContent('#k-vanil')).includes('Popis bude brzy doplněn.'), 'placeholder text when a cookie has no description');
   noErrors(page);
 });
 

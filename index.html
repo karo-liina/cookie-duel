@@ -225,7 +225,7 @@
   /* The podium is a quick ink sketch (scrapbook): three hand-drawn tiers, 2 | 1 | 3, washed in gold, silver
      and bronze a little off the outline, the place number drawn on each, one wobbly floor line and three
      small ta-da strokes above the winner. Each cookie cut-out stands on its tier with its name under the
-     podium. The tiers never move: switching Moje/Rodinné slides only the cookies onto their new tier. */
+     podium. The tiers never move: switching Moje/Celkové slides only the cookies onto their new tier. */
   .podium { --stack: 224px; display: grid; grid-template-columns: 1fr 1.24fr 1fr; grid-template-areas: "p2 p1 p3";
             align-items: start; width: 100%; max-width: 440px; margin: 0 auto; padding-top: 26px; }
   .podium > .p1 { grid-area: p1; --tier: 100px; --ph: 124px; --sit: 4px; }
@@ -397,14 +397,15 @@
     <p class="lead fresh-only" id="thanks">Díky za hlasování!</p>
     <div class="tabs">
       <button class="on" data-tab="mine">Moje pořadí</button>
-      <button data-tab="family">Rodinné pořadí</button>
+      <button data-tab="family">Celkové pořadí</button>
     </div>
     <div class="podium" id="podium"></div>
     <p class="note" id="voters" hidden></p>
+    <p class="again" id="famRetryWrap" hidden><button class="undo" id="famRetry">Zkusit znovu</button></p>
     <div class="twin" id="twin" hidden></div>
     <div class="twin opp" id="opp" hidden></div>
     <p class="note" id="twinNote" hidden>Chuťové dvojče se ukáže, až bude hlasovat víc lidí.</p>
-    <h2 id="moreHead">Celkové pořadí</h2>
+    <h2 id="moreHead">Kompletní pořadí</h2>
     <label class="cmp" id="cmpWrap" hidden><span>Srovnání s loňskem</span><input type="checkbox" id="cmp" role="switch"><span class="sw" aria-hidden="true"></span></label>
     <ol class="rank" id="rank"></ol>
     <p class="again"><button class="undo" id="another" hidden>Hlasuje někdo další?</button></p>
@@ -888,14 +889,16 @@ function flushPending() {
 let myVotes = [], mine, family, familyVoters = 0, famTab = false; // family: undefined = loading, null = couldn't load
 function renderRank(s, isFamily) {
   const voters = $('#voters');
-  voters.hidden = !isFamily;
+  voters.hidden = !isFamily; if (!isFamily) $('#famRetryWrap').hidden = true;
   if (!s) { // family ranking not here (yet)
     $('#podium').innerHTML = $('#rank').innerHTML = ''; $('#moreHead').hidden = true;
-    voters.textContent = s === null ? 'Rodinné pořadí se teď nepodařilo načíst.' : 'Načítám rodinné pořadí…';
+    voters.textContent = s === null ? 'Celkové pořadí se nepodařilo načíst, zkontroluj připojení a zkus to znovu.' : 'Načítá se celkové pořadí…';
+    $('#famRetryWrap').hidden = s !== null;
     return;
   }
   $('#moreHead').hidden = false; $('#cmpWrap').hidden = !isFamily;
   voters.textContent = `Počet hlasujících: ${familyVoters}`;
+  $('#famRetryWrap').hidden = true;
   // remember where each cookie sat, so switching views can slide them to their new place
   const before = {};
   // (a cookie on the podium is also in the full list, so the key says which one)
@@ -1048,7 +1051,7 @@ function renderKeksar() {
     <h3>${esc(c.name)}</h3>
     ${marks.length ? `<ul class="marks">${marks.map(m => `<li>${m}</li>`).join('')}</ul>` : ''}
     <div class="kscrap" style="${scrap(c.tone)};--tilt:${i % 2 ? 1.6 : -1.8}deg"><span class="tape"></span>${photoHTML(c)}</div>
-    <p class="about">${esc(c.about || 'Popis brzy doplním.')}</p>
+    <p class="about">${esc(c.about || 'Popis bude brzy doplněn.')}</p>
     ${c.ingredients?.length ? `<p class="ing"><b>Složení:</b> ${c.ingredients.map(esc).join(', ')}</p>` : ''}
   </article>`;
   }).join('');
@@ -1191,6 +1194,14 @@ function resumeDuel() {
 }
 $('#banBtn').addEventListener('click', () => phoneState() === 'unfinished' ? resumeDuel() : openPop());
 // Retry an unsent vote by hand; the label stays a moment so a failed try is still visible
+// The overall ranking couldn't load: try again by hand (same calm label trick)
+$('#famRetry').addEventListener('click', async () => {
+  const b = $('#famRetry'); if (b.dataset.busy) return;
+  b.dataset.busy = 1; b.textContent = 'Načítá se…';
+  await Promise.all([refreshFamily(), new Promise(r => setTimeout(r, 900))]);
+  delete b.dataset.busy; b.textContent = 'Zkusit znovu';
+  if (famTab) renderRank(family, true);
+});
 $('#banRetry').addEventListener('click', async () => {
   const b = $('#banRetry'); if (b.dataset.busy) return;
   b.dataset.busy = 1; b.textContent = 'Odesílá se…';

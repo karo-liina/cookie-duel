@@ -129,7 +129,7 @@ test('the ta-da strokes sit just above the winning cookie', async url => {
   noErrors(page);
 });
 
-test('Celkové pořadí: all 14 cookies, podium three included, as one sheet', async url => {
+test('Kompletní pořadí: all 14 cookies, podium three included, as one sheet', async url => {
   const { page } = await launch({ viewport: { width: 390, height: 844 } });
   await results(page, url);
   const r = await page.evaluate(() => {
@@ -145,7 +145,7 @@ test('Celkové pořadí: all 14 cookies, podium three included, as one sheet', a
       rules: lis.slice(1).every(l => getComputedStyle(l, '::before').height === '1px'),
     };
   });
-  eq(r.head, 'Celkové pořadí', 'heading');
+  eq(r.head, 'Kompletní pořadí', 'heading');
   eq(r.count, 14, 'every cookie listed');
   eq(r.top.map(t => t[0]), r.podium, 'the list starts with the podium three');
   eq(r.top.map(t => t[1]), ['t1', 't2', 't3'], 'their numbers washed gold, silver, bronze');
