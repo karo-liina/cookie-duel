@@ -113,7 +113,7 @@ test('the ta-da strokes sit just above the winning cookie', async url => {
   for (const photo of [true, false]) {
     const gap = await page.evaluate(async photo => {
       // drawn while the results are still hidden (as on opening the app), then shown
-      if (!photo) { COOKIES.forEach(c => delete c.photo); show('s-welcome'); renderRank(mine, false); show('s-results'); await new Promise(r => setTimeout(r, 100)); }
+      if (!photo) { COOKIES.forEach(c => delete c.photo); show('s-keksar'); renderRank(mine, false); show('s-results'); await new Promise(r => setTimeout(r, 100)); }
       const img = document.querySelector('#podium .pod.p1 img');
       if (img && !img.complete) await new Promise(r => img.onload = r);
       await new Promise(r => requestAnimationFrame(r));

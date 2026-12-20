@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Souboj cukroví 2026</title>
+<title>Keksář · Souboj cukroví 2026</title>
 <style>
   /* Self-hosted fonts (served from /fonts, no Google request; Czech letters live in latin-ext) */
   @font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fonts/atkinson-next-latin-ext.woff2) format("woff2"); font-weight: 400 700; font-display: swap;
@@ -57,8 +57,21 @@
   h2 { font-family: var(--head); font-weight: 700; color: var(--ink); font-size: 24px; margin: 32px 0 12px; }
   p.lead { font-size: 19px; line-height: 1.5; text-align: center; margin: 0 0 24px; text-wrap: pretty; }
 
-  /* Welcome */
-  .twig.sprig { width: 280px; max-width: 80%; margin: 36px auto 14px; }
+  /* Souboj cukroví popup: a sheet over the book. Only ✕, its quiet link or the phone's back button close it
+     (a tap on the dimmed book does nothing, so grandma can't lose it by accident). */
+  .veil { position: fixed; inset: 0; z-index: 20; background: rgba(28,46,37,.5); display: flex; align-items: flex-end; justify-content: center; }
+  .veil[hidden] { display: none; }
+  html.popped { overflow: hidden; }
+  .sheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: 92vh; max-height: 92dvh; overflow: auto;
+           overscroll-behavior: contain; background: var(--ground); border-radius: 26px 26px 0 0; padding: 8px 18px max(22px, env(safe-area-inset-bottom));
+           box-shadow: 0 -8px 30px rgba(0,0,0,.2); animation: sheetUp .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes sheetUp { from { translate: 0 40px; opacity: .6; } }
+  .sheet .x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 99px; background: var(--paper);
+              color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(30,52,40,.2); }
+  .sheet p.lead { margin-bottom: 6px; }
+  .sheet p.sub { font-size: 17px; color: var(--muted); text-align: center; margin: 0 0 24px; text-wrap: balance; }
+  /* Welcome (inside the popup) */
+  .twig.sprig { width: 280px; max-width: 80%; margin: 26px auto 14px; }
   .twig.done { margin: 18px -6px 6px; }
   label { font-size: 19px; font-weight: 700; display: block; margin-bottom: 8px; }
   .field { position: relative; }
@@ -266,7 +279,7 @@
   .rank .out svg { width: 16px; height: 16px; fill: #9c1623; } .rank .out .ck { fill: none; stroke: #9c1623; stroke-width: 1.5; }
   /* Keksář: the cookie book. One long page, every cookie on its own taped scrap, then its story. */
   #s-keksar { width: 100%; max-width: 560px; margin: 0 auto; }
-  #kxBack { align-self: flex-start; margin: 0 0 4px -14px; padding: 0 14px; }
+  #kxLead { margin-top: 20px; }
   .kxNote { font-size: 17px; color: var(--muted); text-align: center; margin: -12px 0 8px; text-wrap: balance; }
   #kxLead { text-wrap: balance; }
   /* One entry = name + marks across the top; a small photo scrap with the description in its own column
@@ -291,7 +304,6 @@
   .ing { margin: 14px 0 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; text-wrap: pretty; }
   .ing { color: var(--muted); } /* secondary information: quieter than name and description, still ≈5:1 */
   @media (min-width: 700px) { .kx { grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; } }
-  #kxBack2 { margin-top: 48px; }
   /* Filters: one at a time; the one you picked turns berry red (red = your choice) */
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 0; }
   .chip { min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--paper); color: var(--ink);
@@ -314,31 +326,11 @@
           filter: drop-shadow(0 1px 2px rgba(30,52,40,.5)); }
   .snow svg { display: block; width: 100%; height: 100%; }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .screen, .twig .pop, .card.enter, #s-duel.finale .top, #s-duel.finale .twig { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .sheet, .screen, .twig .pop, .card.enter, #s-duel.finale .top, #s-duel.finale .twig { animation: none; } }
 </style>
 </head>
 <body>
 <div class="app">
-
-  <!-- 1. Welcome -->
-  <section class="screen active" id="s-welcome">
-    <div class="twig sprig" id="hero"></div>
-    <h1>Souboj cukroví 2026</h1>
-    <p class="lead">Ukážu ti vždy dvě cukroví a&nbsp;ty klepneš na to, které ti chutná víc.<br><strong>Žádné „obě jsou dobré“</strong> – musíš si vybrat!</p>
-    <label for="name">Jak ti říkají?</label>
-    <div class="field">
-      <input type="text" id="name" maxlength="40" autocomplete="off" enterkeyhint="go" placeholder="Tvoje jméno">
-      <div class="suggest" id="suggest" hidden></div>
-    </div>
-    <div class="hint" id="hint"></div>
-    <div class="voted" id="voted" hidden>
-      <p>Tohle jméno už hlasovalo. Jsi to ty?</p>
-      <button class="btn" id="votedYes">Ano, ukaž výsledky</button>
-      <button class="btn secondary" id="votedNo">Ne, jsem někdo jiný</button>
-    </div>
-    <button class="btn" id="start" disabled>Jdeme na to!</button>
-    <button class="undo" id="welcomeKeksar">Listovat Keksářem</button>
-  </section>
 
   <!-- 2. Duel -->
   <section class="screen" id="s-duel">
@@ -376,17 +368,38 @@
   </section>
 
   <!-- 4. Keksář: the cookie book (#keksar) -->
-  <section class="screen" id="s-keksar">
-    <button class="undo" id="kxBack"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Zpět</button>
-    <h1>Keksář</h1>
+  <section class="screen active" id="s-keksar">
     <p class="lead" id="kxLead"></p>
     <p class="kxNote">Všechno je pečené z bezlepkové mouky.<br>Všechno cukroví obsahuje ořechy.</p>
     <div class="chips" id="kxChips" role="group" aria-label="Ukázat jen cukroví" hidden></div>
     <p class="note" id="kxCount" hidden></p>
     <div id="kxList"></div>
-    <button class="btn secondary" id="kxBack2">Zpět</button>
   </section>
 
+</div>
+
+<!-- Souboj cukroví: a popup over the book (opens by itself on the first visit of someone who hasn't voted) -->
+<div class="veil" id="pop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="popHead">
+    <button class="x" id="popX" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div class="twig sprig" id="hero"></div>
+    <h1 id="popHead">Souboj cukroví 2026</h1>
+    <p class="lead">Které cukroví vzejde ze série duelů jako vítěz?</p>
+    <p class="sub">Žádné „obě jsou dobré“ – musíš si vybrat!</p>
+    <label for="name">Jak ti říkají?</label>
+    <div class="field">
+      <input type="text" id="name" maxlength="40" autocomplete="off" enterkeyhint="go" placeholder="Tvoje jméno">
+      <div class="suggest" id="suggest" hidden></div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="voted" id="voted" hidden>
+      <p>Tohle jméno už hlasovalo. Jsi to ty?</p>
+      <button class="btn" id="votedYes">Ano, ukaž výsledky</button>
+      <button class="btn secondary" id="votedNo">Ne, jsem někdo jiný</button>
+    </div>
+    <button class="btn" id="start" disabled>Jdeme na to!</button>
+    <button class="undo" id="welcomeKeksar">Zatím jen listovat Keksářem</button>
+  </div>
 </div>
 
 <script>
@@ -705,8 +718,8 @@ sugEl.addEventListener('click', e => {
   hintEl.textContent = 'Ahoj!';
 });
 function startVoting(name) {
-  player = name.slice(0, 40); schedule = makeSchedule(); step = 0; votes = [];
-  saveProgress(); renderDuel(); show('s-duel');
+  player = name.slice(0, 40); schedule = makeSchedule(); step = 0; votes = []; voting = true;
+  saveProgress(); renderDuel(); leavePop(); show('s-duel');
 }
 // Soft double-vote check: if this name already voted, ask first. If the server can't answer, just start.
 let votedRow = null;
@@ -719,7 +732,7 @@ startEl.addEventListener('click', async () => {
   startEl.dataset.busy = 1; startEl.textContent = 'Moment…';
   const rows = await loadBallots();
   delete startEl.dataset.busy; startEl.textContent = 'Jdeme na to!';
-  if (keksarOpen()) return; // went to read the Keksář meanwhile: don't start voting behind it
+  if (!popOpen()) return; // closed the popup meanwhile: don't start voting behind the book
   votedRow = rows?.filter(r => usableRow(r) && sameName(r.name, name)).pop();
   if (!votedRow) return startVoting(name);
   sugEl.hidden = true; hintEl.textContent = '';
@@ -733,7 +746,7 @@ $('#votedYes').addEventListener('click', () => {
   myBallot = { client_id: votedRow.client_id, name: votedRow.name, votes: votedRow.votes, sent: true };
   store.set('cd.ballot', myBallot);
   player = myBallot.name; votes = fromWire(myBallot.votes);
-  hideVoted(); showResults();
+  hideVoted(); leavePop(); showResults();
 });
 $('#votedNo').addEventListener('click', () => {
   hideVoted();
@@ -914,7 +927,7 @@ async function refreshFamily() {
 function finish() {
   myBallot = { client_id: newId(), name: player, votes: toWire(votes), sent: false };
   store.set('cd.ballot', myBallot);
-  store.del('cd.progress');
+  store.del('cd.progress'); voting = false;
   showResults();
 }
 function showResults() {
@@ -935,7 +948,8 @@ $('#cmp').addEventListener('change', e => $('#s-results').classList.toggle('cmp-
 // Shared phone: the next person starts fresh. This phone keeps the last ballot until the new one is done.
 $('#another').addEventListener('click', () => {
   nameEl.value = ''; startEl.disabled = true; hintEl.textContent = ''; hideVoted();
-  show('s-welcome'); document.querySelectorAll('.snow').forEach(f => f.remove());
+  document.querySelectorAll('.snow').forEach(f => f.remove());
+  show('s-keksar'); openPop();
 });
 // Back online, or back to this tab later: send a waiting vote and show the latest family ranking.
 const resultsOpen = () => $('#s-results').classList.contains('active');
@@ -1008,10 +1022,11 @@ $('#kxChips').addEventListener('click', e => {
 renderKeksar();
 // Opening adds a #keksar step to the browser history, so the phone's back button closes it again.
 history.scrollRestoration = 'manual'; // we put the results back at the same place ourselves
-let kxFrom = 's-welcome', kxY = 0, kxPushed = false;
+// The book is home. kxFrom = the screen it was opened over (the results), null when it is just home.
+let kxFrom = null, kxY = 0, kxPushed = false;
 const keksarOpen = () => $('#s-keksar').classList.contains('active');
 function openKeksar(from, cookieId, push = true) {
-  if (!keksarOpen()) { kxFrom = from; kxY = scrollY; }
+  if (from !== 's-keksar' && !kxFrom) { kxFrom = from; kxY = scrollY; }
   document.querySelectorAll('.snow').forEach(f => f.remove()); // no celebration falling behind the book
   if (push && location.hash !== '#keksar') { history.pushState({ kx: 1 }, '', '#keksar'); kxPushed = true; }
   show('s-keksar');
@@ -1021,13 +1036,9 @@ function openKeksar(from, cookieId, push = true) {
 function closeKeksar() {
   kxPushed = false;
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  show(kxFrom); scrollTo(0, kxY);
+  if (kxFrom) { show(kxFrom); scrollTo(0, kxY); }
+  kxFrom = null;
 }
-// a second quick tap must not go back a second time (that would leave the site)
-function keksarBack() { if (kxPushed) { kxPushed = false; history.back(); } else closeKeksar(); }
-$('#kxBack').addEventListener('click', keksarBack);
-$('#kxBack2').addEventListener('click', keksarBack);
-$('#welcomeKeksar').addEventListener('click', () => openKeksar('s-welcome'));
 $('#toKeksar').addEventListener('click', () => openKeksar('s-results'));
 // tapping a cookie on the podium or in the list jumps to its entry
 ['#podium', '#rank'].forEach(sel => $(sel).addEventListener('click', e => {
@@ -1037,9 +1048,45 @@ $('#toKeksar').addEventListener('click', () => openKeksar('s-results'));
 // Android: a long-press on these links would open the browser's link menu ("open in new tab…")
 ['#podium', '#rank'].forEach(sel => $(sel).addEventListener('contextmenu', e => { if (e.target.closest('[data-id]')) e.preventDefault(); }));
 addEventListener('popstate', () => {
-  if (keksarOpen() && location.hash !== '#keksar') closeKeksar();
+  if (popOpen() && !history.state?.pop) { popPushed = false; hidePop(); return; } // phone back closes the popup
+  if (kxFrom && location.hash !== '#keksar') closeKeksar();
   else if (!keksarOpen() && location.hash === '#keksar') openKeksar($('.screen.active').id, null, false);
 });
+
+// ---- The Souboj popup over the book ----
+// Opening it adds a history step, so the phone's back button closes it. Closing it once (✕, the quiet link, back)
+// is remembered: after that it only opens from the invitation, never by itself.
+let popPushed = false;
+const popOpen = () => !$('#pop').hidden;
+function openPop(push = true) {
+  if (popOpen()) return;
+  $('#pop').hidden = false; document.documentElement.classList.add('popped');
+  if (push) { history.pushState({ pop: 1 }, ''); popPushed = true; }
+}
+function hidePop() {
+  $('#pop').hidden = true; document.documentElement.classList.remove('popped');
+  sugEl.hidden = true; store.set('cd.popSeen', 1);
+}
+// Leaving the popup for the duels or the results: its history step is reused, not left behind.
+function leavePop() {
+  if (!popOpen()) return;
+  $('#pop').hidden = true; document.documentElement.classList.remove('popped');
+  if (popPushed) { popPushed = false; history.replaceState(null, ''); }
+}
+// ✕ and the quiet link: going back removes the popup's history step (popstate then hides it)
+function closePop() {
+  if (!popOpen()) return;
+  if (popPushed) { popPushed = false; hidePop(); history.back(); } else hidePop();
+}
+$('#popX').addEventListener('click', closePop);
+$('#welcomeKeksar').addEventListener('click', closePop);
+// Where this phone stands: a ballot in progress, nothing yet, or a finished ballot (sent or still waiting).
+let voting = false; // a ballot in progress on this phone
+function phoneState() {
+  if (voting) return 'unfinished';
+  if (!myBallot) return 'new';
+  return myBallot.sent ? 'voted' : 'unsent';
+}
 
 // ---- Start: continue where this phone left off ----
 function boot() {
@@ -1047,20 +1094,20 @@ function boot() {
   if (p && Array.isArray(p.schedule) && p.schedule.length >= BALLOT_SIZE && p.schedule.length <= BALLOT_SIZE + FINALE_MAX
       && p.step < p.schedule.length) {
     ({ name: player, schedule, step, votes } = p);
-    votes = votes.slice(0, step);
+    votes = votes.slice(0, step); voting = true;
     renderDuel(); show('s-duel');
   } else if (b && Array.isArray(b.votes)) {
     myBallot = b; player = b.name; votes = fromWire(b.votes);
     showResults();
   }
 }
+const linkedToBook = location.hash === '#keksar';
 boot();
-// A shared #keksar link opens the book on top of whatever this phone would show (welcome, duel or results).
-// It also puts that screen into the history underneath, so the phone's back button lands there, not off the site.
-if (location.hash === '#keksar') {
+// A shared #keksar link opens the book: on top of the duel or the results (back lands there), or as plain home.
+if (linkedToBook) {
   history.replaceState(null, '', location.pathname + location.search);
-  openKeksar($('.screen.active').id);
-}
+  if (!keksarOpen()) openKeksar($('.screen.active').id);
+} else if (phoneState() === 'new' && !store.get('cd.popSeen')) openPop();
 </script>
 </body>
 </html>

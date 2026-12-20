@@ -208,7 +208,7 @@ test('name already voted', async url => {
     await page.click('#start');
     await until(() => visible(page, '#voted'), 6000, 'already-voted question');
     eq((await page.textContent('#voted p')).trim(), 'Tohle jméno už hlasovalo. Jsi to ty?', 'question');
-    eq(await active(page), 's-welcome', 'no duel started');
+    eq([await active(page), await visible(page, '#name')], ['s-keksar', true], 'no duel started, still in the popup');
     eq(await visible(page, '#start'), false, 'start button out of the way');
     if (answer === 'yes') {
       eq((await page.textContent('#votedYes')).trim(), 'Ano, ukaž výsledky', 'yes label');
@@ -237,7 +237,7 @@ test('someone else on this phone', async url => {
   await until(() => visible(page, '#another'), 6000, 'next-voter link');
   eq((await page.textContent('#another')).trim(), 'Hlasuje někdo další?', 'link text');
   await page.click('#another');
-  eq(await active(page), 's-welcome', 'welcome');
+  eq([await active(page), await page.isVisible('#pop')], ['s-keksar', true], 'the popup over the book');
   eq(await page.inputValue('#name'), '', 'empty name box');
   assert(await local(page, 'cd.ballot'), 'old ballot kept until the next one is done');
   await page.fill('#name', 'Druhý'); await page.click('#start');

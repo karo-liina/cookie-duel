@@ -6,6 +6,12 @@ const noErrors = page => eq(page.errors, [], 'page errors');
 const open = (o = {}) => launch({ viewport: { width: 390, height: 700 }, ...o });
 const hash = page => new URL(page.url()).hash;
 const active = page => page.$eval('.screen.active', el => el.id);
+// The book is home; a fresh phone first gets the Souboj popup over it: close it.
+async function book(page, url) {
+  await page.goto(url);
+  if (await page.isVisible('#pop')) await page.click('#popX');
+  await page.waitForSelector('#pop', { state: 'hidden' });
+}
 
 // Vote all duels (21 + the Finále) as "Ondra" (always the top card), ending on the results.
 async function vote(page, url) {
@@ -27,15 +33,14 @@ const withTags = page => page.evaluate(() => {
 
 // ---- Task 1: the screen, the welcome link, the #keksar link, back ----
 
-test('welcome link opens Keksář with 14 alphabetical entries', async url => {
+test('the book is home with 14 alphabetical entries', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem');
+  await book(page, url);
   eq(await page.isVisible('#s-keksar'), true, 'Keksář visible');
   eq(await page.$$eval('#kxList article h3', h => h.map(x => x.textContent)), [
     'Amaretti', 'Išlské dortíčky', 'Kokosové stromečky', 'Kompostové kuličky', 'Linecké arašídové',
     'Makové formičkové cukroví', 'Ořechové košíčky', 'Ořechové rožky', 'Pařížské cinnamon latté',
     'Perníčky s povidlím', 'Pistáciové bliss balls', 'Rozhodně-ne-linecké hvězdičky', 'Štoličky', 'Vanilkové rohlíčky'], 'order');
-  eq(await page.textContent('#s-keksar h1'), 'Keksář', 'title');
   const text = await page.textContent('#s-keksar');
   eq(await page.textContent('#kxLead'), 'Všech 14 druhů cukroví napečených na Vánoce 2026', 'lead');
   ok(text.includes('Všechno je pečené z bezlepkové mouky.'), 'gluten line');
@@ -43,50 +48,30 @@ test('welcome link opens Keksář with 14 alphabetical entries', async url => {
   eq(await page.$$eval('#kxList .marks li', m => m.filter(x => x.textContent === 's ořechy').length), 0, 'no per-cookie nuts mark');
   await page.evaluate(() => { delete COOKIES.find(c => c.id === 'vanil').about; renderKeksar(); });
   ok((await page.textContent('#k-vanil')).includes('Popis brzy doplním.'), 'placeholder text when a cookie has no description');
-  eq(hash(page), '#keksar', 'hash');
   noErrors(page);
 });
 
-test('welcome link is quiet: Start is the only big button on welcome', async url => {
+test('popup link is quiet: Start is the only big button in the popup', async url => {
   const { page } = await open();
   await page.goto(url);
-  eq(await page.$$eval('#s-welcome .btn:not([hidden])', b => b.filter(x => !x.closest('[hidden]')).length), 1, 'big buttons');
+  eq(await page.$$eval('#pop .btn:not([hidden])', b => b.filter(x => !x.closest('[hidden]')).length), 1, 'big buttons');
   const h = await page.$eval('#welcomeKeksar', e => e.getBoundingClientRect().height);
   ok(h >= 44, 'link tap height ' + h);
   noErrors(page);
 });
 
-test('Zpět returns to welcome', async url => {
-  const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem'); await page.click('#kxBack');
-  eq(await page.isVisible('#s-welcome'), true, 'welcome visible');
-  eq(hash(page), '', 'hash');
-  noErrors(page);
-});
-
-test('#keksar link opens it; Zpět then voting works and the hash is gone', async url => {
-  const { page } = await open();
-  await page.goto(url + '#keksar');
-  eq(await page.isVisible('#s-keksar'), true, 'opened from the link');
-  await page.click('#kxBack');
-  await page.fill('#name', 'Ondra'); await page.click('#start');
-  await page.waitForSelector('#s-duel.active', { timeout: 3000 });
-  eq(hash(page), '', 'hash');
-  noErrors(page);
-});
-
-test('#keksar link on a phone that already voted: Zpět goes to its results', async url => {
+test('#keksar link on a phone that already voted: back goes to its results', async url => {
   const { page } = await open();
   await vote(page, url);
   await page.goto('about:blank'); await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
-  await page.click('#kxBack');
+  await page.goBack(); await page.waitForTimeout(200);
   eq(await active(page), 's-results', 'back to results');
   noErrors(page);
 });
 
 // ---- Task 2: getting there from the results ----
 
-test('tapping a result row jumps to that cookie; Zpět restores the scroll', async url => {
+test('tapping a result row jumps to that cookie; back restores the scroll', async url => {
   const { page } = await open();
   await vote(page, url);
   // scroll down so the row is on screen (like a person would), then remember where we are
@@ -98,7 +83,7 @@ test('tapping a result row jumps to that cookie; Zpět restores the scroll', asy
   await page.waitForTimeout(900);
   eq(await active(page), 's-keksar', 'Keksář opened');
   eq(await landed(page, id), true, 'landed on the entry');
-  await page.click('#kxBack'); await page.waitForTimeout(200);
+  await page.goBack(); await page.waitForTimeout(200);
   eq(await active(page), 's-results', 'back on results');
   const y2 = await page.evaluate(() => scrollY); ok(Math.abs(y2 - kxY) <= 2, `same scroll as at the tap: ${kxY} → ${y2}`);
   noErrors(page);
@@ -143,7 +128,7 @@ test('result rows and podium look the same as before (no underline, ink colour)'
 
 test('filters hidden until every cookie has tags', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem');
+  await book(page, url);
   eq(await page.isVisible('#kxChips'), true, 'shown: every cookie in the app is checked');
   await page.evaluate(() => { COOKIES.forEach((c, i) => { if (i) c.tags = []; else delete c.tags; }); renderKeksar(); });
   eq(await page.isVisible('#kxChips'), false, 'still hidden with one cookie unchecked');
@@ -155,7 +140,7 @@ test('filters hidden until every cookie has tags', async url => {
 
 test('one filter at a time, with count; tap again shows all', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
+  await book(page, url); await withTags(page);
   await page.click('.chip[data-tag=alkohol]');
   eq(await page.textContent('#kxCount'), 'S alkoholem: 2 ze 14', 'count line');
   eq(await page.$$eval('#kxList article:not([hidden])', a => a.map(x => x.id)), ['k-amar', 'k-isl'], 'shown');
@@ -171,7 +156,7 @@ test('one filter at a time, with count; tap again shows all', async url => {
 
 test('active chip is berry red with white text', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
+  await book(page, url); await withTags(page);
   await page.click('.chip[data-tag=alkohol]');
   eq(await page.$eval('.chip[data-tag=alkohol]', c => [getComputedStyle(c).backgroundColor, getComputedStyle(c).color]),
      ['rgb(196, 31, 46)', 'rgb(255, 255, 255)'], 'active colours');
@@ -180,7 +165,7 @@ test('active chip is berry red with white text', async url => {
 
 test('marks show on the entry', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
+  await book(page, url); await withTags(page);
   eq(await page.$$eval('#k-amar .marks li', m => m.map(x => x.textContent)), ['obsahuje alkohol', 'bez mouky'], 'amaretti marks');
   eq(await page.$$eval('#k-vanil .marks li', m => m.length), 0, 'no marks');
   noErrors(page);
@@ -188,7 +173,7 @@ test('marks show on the entry', async url => {
 
 test('chips are at least 44px tall', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem'); await withTags(page);
+  await book(page, url); await withTags(page);
   const hs = await page.$$eval('.chip', c => c.map(x => x.getBoundingClientRect().height));
   ok(hs.length === 4 && hs.every(h => Math.round(h) >= 44), 'heights ' + hs);
   noErrors(page);
@@ -198,7 +183,7 @@ test('tapping a filtered-out cookie in the results clears the filter', async url
   const { page } = await open();
   await vote(page, url);
   await page.click('#toKeksar'); await withTags(page);
-  await page.click('.chip[data-tag=alkohol]'); await page.click('#kxBack'); await page.waitForTimeout(200);
+  await page.click('.chip[data-tag=alkohol]'); await page.goBack(); await page.waitForTimeout(200);
   const id = await page.$$eval('#rank li', ls => ls.map(l => l.dataset.id).find(i => !['amar', 'isl'].includes(i)));
   await page.$eval(`#rank li[data-id=${id}]`, e => e.scrollIntoView({ block: 'center' }));
   await page.click(`#rank li[data-id=${id}] a`); await page.waitForTimeout(900);
@@ -218,7 +203,7 @@ test('375×548 with 130% text and a long entry: no sideways scroll', async url =
     COOKIES[5].ingredients = ['bezlepková mouka', 'máslo', 'moučkový cukr', 'vanilkový cukr', 'rybízová marmeláda', 'mandle'];
     COOKIES.forEach(c => c.tags ??= []); COOKIES[5].tags = ['alkohol', 'bezmouky', 'cokolada']; renderKeksar();
   });
-  await page.click('text=Listovat Keksářem');
+  await page.click('#popX');
   await page.addStyleTag({ content: 'html{font-size:130%} #s-keksar *{font-size:1.3em !important}' });
   eq(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth), true, 'no sideways scroll');
   noErrors(page);
@@ -226,26 +211,13 @@ test('375×548 with 130% text and a long entry: no sideways scroll', async url =
 
 // ---- Final review fixes ----
 
-test('opening the Keksář while Start waits for the server does not start voting behind it', async url => {
-  const { page } = await open({ state: { rows: [], delay: 1200 } });
-  await page.goto(url); await page.fill('#name', 'Ondra');
-  await page.click('#start'); await page.click('#welcomeKeksar');
-  await page.waitForTimeout(1800);
-  eq(await active(page), 's-keksar', 'still in the book');
-  eq(hash(page), '#keksar', 'hash');
-  await page.click('#kxBack'); await page.waitForTimeout(200);
-  eq(await active(page), 's-welcome', 'back on welcome, not mid-duel');
-  eq(hash(page), '', 'hash gone');
-  noErrors(page);
-});
-
-test('two quick taps on Zpět stay in the app', async url => {
+test('two quick taps on ✕ stay in the app', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('#welcomeKeksar');
-  await page.evaluate(() => { const b = document.querySelector('#kxBack'); b.click(); b.click(); });
+  await page.goto(url);
+  await page.evaluate(() => { const b = document.querySelector('#popX'); b.click(); b.click(); });
   await page.waitForTimeout(400);
   ok(page.url().startsWith(url), 'still on the site: ' + page.url());
-  eq(await active(page), 's-welcome', 'welcome');
+  eq(await active(page), 's-keksar', 'book');
   noErrors(page);
 });
 
@@ -262,16 +234,6 @@ test('long-press on a cookie in the results opens no link menu', async url => {
   noErrors(page);
 });
 
-test('phone back on a page opened from a #keksar link stays in the app', async url => {
-  const { page } = await open();
-  await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
-  await page.evaluate(() => history.back()); await page.waitForTimeout(400);
-  ok(page.url().startsWith(url), 'still on the site: ' + page.url());
-  eq(await active(page), 's-welcome', 'welcome screen');
-  eq(hash(page), '', 'hash gone');
-  noErrors(page);
-});
-
 test('a #keksar link on a phone that already voted shows no falling stars', async url => {
   const { page } = await open();
   await vote(page, url);
@@ -284,7 +246,7 @@ test('a #keksar link on a phone that already voted shows no falling stars', asyn
 
 test('compact entries: photo beside the text, ingredients as plain text', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem');
+  await book(page, url);
   await page.evaluate(() => document.fonts.ready);
   const g = await page.$eval('#k-amar', a => {
     const r = sel => a.querySelector(sel).getBoundingClientRect();
@@ -320,7 +282,7 @@ test('compact entries: photo beside the text, ingredients as plain text', async 
 
 test('Novinky filter shows the three new cookies', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem');
+  await book(page, url);
   await page.click('.chip[data-tag=novinka]');
   eq(await page.$$eval('#kxList .kx:not([hidden])', a => a.map(x => x.id)), ['k-pariz', 'k-hvezd', 'k-stol'], 'new ones only');
   eq(await page.textContent('#kxCount'), 'Novinky: 3 ze 14', 'count line');
@@ -330,7 +292,7 @@ test('Novinky filter shows the three new cookies', async url => {
 
 test('Složení is quieter than the description, still readable', async url => {
   const { page } = await open();
-  await page.goto(url); await page.click('text=Listovat Keksářem');
+  await book(page, url);
   const c = await page.$eval('#k-amar', a => ['.about', '.ing'].map(s => getComputedStyle(a.querySelector(s)).color));
   eq(c, ['rgb(36, 57, 47)', 'rgb(70, 96, 79)'], 'ink description, muted ingredients (#46604f, about 5:1 on the background)');
   noErrors(page);
