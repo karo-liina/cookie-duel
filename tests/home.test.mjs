@@ -217,4 +217,112 @@ test('no Listovat Keksářem button under the results', async url => {
 });
 
 
+// ---- Task 3: the top banner (join / continue / unsent) ----
+
+const UNSENT = 'Hlasování se nepodařilo odeslat, zkontroluj připojení a zkus to znovu.';
+async function until(fn, ms = 8000, what = 'condition') {
+  for (const end = Date.now() + ms; Date.now() < end; await new Promise(r => setTimeout(r, 100))) if (await fn()) return;
+  throw new Error('timed out waiting for ' + what);
+}
+async function startAndVote(page, url, n) {
+  await page.goto(url);
+  await page.fill('#name', 'Ondra'); await page.click('#start');
+  await page.waitForSelector('#s-duel.active'); await page.waitForTimeout(280);
+  if (n === 'all') await voteAll(page); else for (let i = 0; i < n; i++) await tapTop(page);
+}
+
+test('banner for someone who hasn\'t voted', async url => {
+  const { page } = await launch();
+  await page.goto(url); await page.click('#popX');
+  eq(await visible(page, '#topban'), true, 'banner on the book');
+  const t = await text(page, '#topban');
+  assert(t.includes('Souboj cukroví 2026') && t.includes('Hlasování je otevřené!'), 'texts: ' + t);
+  eq(await text(page, '#banBtn'), 'Zapojit se', 'button');
+  await tab(page, 'results');
+  eq(await visible(page, '#topban'), true, 'banner on the empty results too');
+  await page.click('#banBtn');
+  eq(await visible(page, '#pop'), true, 'popup opens');
+  await page.fill('#name', 'Ondra'); await page.click('#start');
+  await page.waitForSelector('#s-duel.active');
+  eq(await visible(page, '#topban'), false, 'no banner during the duels');
+  noErrors(page);
+});
+
+test('no banner after voting (sent)', async url => {
+  const { page, state } = await launch({ state: { rows: [] } });
+  await startAndVote(page, url, 'all');
+  await until(() => state.posts.length === 1, 6000, 'sent');
+  await page.waitForTimeout(300);
+  eq(await visible(page, '#topban'), false, 'none on the results');
+  await tab(page, 'keksar');
+  eq(await visible(page, '#topban'), false, 'none on the book');
+  noErrors(page);
+});
+
+test('unsent vote: banner with Zkusit znovu, gone once sent', async url => {
+  const { page, state } = await launch({ state: { rows: [], down: true } });
+  await startAndVote(page, url, 'all');
+  await until(() => visible(page, '#topban'), 9000, 'banner');
+  assert((await text(page, '#topban')).includes(UNSENT), 'unsent text');
+  eq(await text(page, '#banRetry'), 'Zkusit znovu', 'retry');
+  eq(await visible(page, '#banBtn'), false, 'no red button');
+  eq(await visible(page, '#unsent'), false, 'no second copy of the message');
+  eq(await visible(page, '#another'), false, 'next voter hidden while unsent');
+  state.down = false;
+  await page.click('#banRetry');
+  eq(await text(page, '#banRetry'), 'Odesílá se…', 'busy label');
+  await page.waitForTimeout(600);
+  eq(await text(page, '#banRetry'), 'Odesílá se…', 'busy label stays a moment');
+  await until(async () => !(await visible(page, '#topban')), 4000, 'banner gone');
+  eq(state.posts.filter(p => p.votes).length >= 1, true, 'posted');
+  await until(() => visible(page, '#another'), 4000, 'next voter shown');
+  noErrors(page);
+});
+
+test('unsent vote is retried when the app opens', async url => {
+  const { page, state } = await launch({ state: { rows: [] } });
+  await withBallot(page, url, { sent: false });
+  await until(() => state.posts.length === 1, 6000, 'sent at start, without opening Výsledky');
+  eq(await active(page), 's-keksar', 'still on the book');
+  await until(async () => !(await visible(page, '#topban')), 3000, 'banner gone');
+  noErrors(page);
+});
+
+test('half-finished ballot via a #keksar link says Pokračovat and resumes', async url => {
+  const { page } = await launch();
+  await startAndVote(page, url, 5);
+  await page.goto('about:blank'); await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
+  eq(await visible(page, '#pop'), false, 'no popup');
+  const t = await text(page, '#topban');
+  assert(t.includes('Hlasování máš rozdělané.'), 'banner text: ' + t);
+  eq(await text(page, '#banBtn'), 'Pokračovat', 'button');
+  await tab(page, 'results');
+  eq(await text(page, '#resEmptyBtn'), 'Pokračovat', 'empty-state button');
+  await page.click('#resEmptyBtn');
+  await page.waitForSelector('#s-duel.active');
+  eq(await page.textContent('#count'), 'Souboj 6 z 21', 'same duel');
+  eq((await local(page, 'cd.progress')).step, 5, 'progress kept');
+  noErrors(page);
+});
+
+test('shared phone: second person mid-vote', async url => {
+  const { page } = await launch({ state: { rows: [] } });
+  await withBallot(page, url, { name: 'Jana' });
+  await tab(page, 'results');
+  await until(() => visible(page, '#another'), 6000, 'next-voter link');
+  await page.click('#another');
+  await page.fill('#name', 'Druhý'); await page.click('#start');
+  await page.waitForSelector('#s-duel.active'); await page.waitForTimeout(280);
+  for (let i = 0; i < 3; i++) await tapTop(page);
+  await page.goto('about:blank'); await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
+  eq(await text(page, '#banBtn'), 'Pokračovat', 'banner resumes the second person');
+  await tab(page, 'results');
+  eq(await visible(page, '#resEmpty'), false, 'not the empty state');
+  eq(await page.$$eval('#podium .pod', p => p.length), 3, "Jana's podium");
+  await page.click('#banBtn');
+  await page.waitForSelector('#s-duel.active');
+  eq(await page.textContent('#count'), 'Souboj 4 z 21', 'second person continues');
+  noErrors(page);
+});
+
 run();

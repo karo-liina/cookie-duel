@@ -138,15 +138,15 @@ test('twin cards by voter count', async url => {
 test('signal drops at the end', async url => {
   const { page, state } = await launch({ state: { down: true } });
   await begin(page, url); await voteAll(page);
-  await until(() => visible(page, '#unsent'), 9000, 'unsent line');
-  eq(await page.textContent('#unsent'), 'Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál.', 'unsent text');
+  await until(() => visible(page, '#banRetry'), 9000, 'unsent banner');
+  eq(await page.textContent('#banText'), 'Hlasování se nepodařilo odeslat, zkontroluj připojení a zkus to znovu.', 'unsent text');
   eq([await visible(page, '#twin'), await visible(page, '#opp')], [false, false], 'twins hidden');
   await familyTab(page);
   eq(await page.textContent('#voters'), 'Rodinné pořadí se teď nepodařilo načíst.', 'family failure note');
   state.down = false;
   await page.reload();
   await until(() => state.posts.length === 1, 8000, 'POST after signal returns');
-  await until(async () => !(await visible(page, '#unsent')), 4000, 'unsent line gone');
+  await until(async () => !(await page.isVisible('#topban')), 4000, 'unsent banner gone');
   await page.waitForTimeout(500);
   eq(state.posts.length, 1, 'sent exactly once');
   noErrors(page);
@@ -260,7 +260,7 @@ test('server down at welcome', async url => {
 test('no next voter while unsent', async url => {
   const { page, state } = await launch({ state: { down: true } });
   await begin(page, url); await voteAll(page);
-  await until(() => visible(page, '#unsent'), 9000, 'unsent line');
+  await until(() => visible(page, '#banRetry'), 9000, 'unsent banner');
   eq(await visible(page, '#another'), false, 'link hidden while the vote waits');
   noErrors(page);
 });

@@ -57,6 +57,19 @@
   h2 { font-family: var(--head); font-weight: 700; color: var(--ink); font-size: 24px; margin: 32px 0 12px; }
   p.lead { font-size: 19px; line-height: 1.5; text-align: center; margin: 0 0 24px; text-wrap: pretty; }
 
+  /* Top banner: a white strip edged with the red-and-white washi stripe */
+  .topban { position: relative; z-index: 1; background: var(--paper); padding: 12px 16px 14px; display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 2px 8px rgba(30,52,40,.1); }
+  .topban[hidden] { display: none; }
+  .topban::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px;
+                   background: repeating-linear-gradient(-45deg, rgba(196,31,46,.92) 0 6px, rgba(255,255,255,.92) 6px 11px); }
+  .topban .t { flex: 1; line-height: 1.25; }
+  .topban .ev { font: 700 18px/1.2 var(--head); }
+  .topban .st { font-size: 16px; font-weight: 700; color: var(--muted); }
+  .topban .btn { width: auto; flex: none; margin: 0; padding: 12px 16px; font-size: 17px; border-radius: 14px; white-space: nowrap; }
+  .topban.unsent { flex-wrap: wrap; row-gap: 0; }
+  .topban.unsent .t { flex-basis: 100%; }
+  .topban.unsent .undo { margin: 2px 0 -8px -18px; }
   /* Page tabs: two words, the current one underlined in berry red */
   .pnav { display: flex; justify-content: center; gap: 28px; margin: 18px 0 0; }
   .pnav[hidden] { display: none; }
@@ -342,6 +355,12 @@
 </style>
 </head>
 <body>
+<!-- Top banner (very top, outside the book): invites, resumes, or retries a vote that wasn't sent. None once voted. -->
+<div class="topban" id="topban" hidden>
+  <div class="t"><div class="ev">Souboj cukroví 2026</div><div class="st" id="banText"></div></div>
+  <button class="btn" id="banBtn"></button>
+  <button class="undo" id="banRetry" hidden>Zkusit znovu</button>
+</div>
 <div class="app">
 
   <!-- Page tabs: the book and the results (hidden during the duels) -->
@@ -376,7 +395,6 @@
     <div class="twig done" id="hero2"></div>
     <h1 class="fresh-only" id="doneHead">Hotovo!</h1>
     <p class="lead fresh-only" id="thanks">Díky za hlasování!</p>
-    <p class="note" id="unsent" hidden>Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál.</p>
     <div class="tabs">
       <button class="on" data-tab="mine">Moje pořadí</button>
       <button data-tab="family">Rodinné pořadí</button>
@@ -723,6 +741,7 @@ function show(id) {
   document.querySelectorAll('#pnav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.page === (id === 's-results' ? 'results' : 'keksar')));
   document.querySelectorAll('#pnav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   window.scrollTo(0, 0);
+  renderBanner();
   if (id === 's-results') placeBurst(); // drawn while hidden: place the ta-da strokes now that there is a layout
 }
 
@@ -773,7 +792,6 @@ $('#votedYes').addEventListener('click', () => {
   // it's you (maybe on another device): this phone now remembers your saved ballot
   myBallot = { client_id: votedRow.client_id, name: votedRow.name, votes: votedRow.votes, sent: true };
   store.set('cd.ballot', myBallot);
-  player = myBallot.name; votes = fromWire(myBallot.votes);
   hideVoted(); leavePop(); history.pushState(null, '', '#vysledky'); showResults();
 });
 $('#votedNo').addEventListener('click', () => {
@@ -860,13 +878,14 @@ function flushPending() {
   if (!myBallot || myBallot.sent) return Promise.resolve();
   return sending ??= sendBallot(myBallot).then(ok => {
     if (ok) { myBallot.sent = true; store.set('cd.ballot', myBallot); }
-    $('#unsent').hidden = myBallot.sent; $('#another').hidden = !myBallot.sent;
+    $('#another').hidden = !myBallot.sent;
+    if (!$('#banRetry').dataset.busy) renderBanner();
     sending = null;
   });
 }
 
 // Results: top 3 as a podium with pictures, then taste twin, then places 4–14
-let mine, family, familyVoters = 0, famTab = false; // family: undefined = loading, null = couldn't load
+let myVotes = [], mine, family, familyVoters = 0, famTab = false; // family: undefined = loading, null = couldn't load
 function renderRank(s, isFamily) {
   const voters = $('#voters');
   voters.hidden = !isFamily;
@@ -883,7 +902,7 @@ function renderRank(s, isFamily) {
   const key = el => (el.closest('#podium') ? 'p' : 'r') + el.dataset.id;
   document.querySelectorAll('#podium [data-id], #rank [data-id]').forEach(el => before[key(el)] = el.getBoundingClientRect());
   // Personal: your own clear picks first, then the score. Family: the score. Ties share a place (4, 4, 6).
-  const o = isFamily ? order(s) : personalOrder(votes, s), place = placeNumbers(o, s, isFamily ? null : votes);
+  const o = isFamily ? order(s) : personalOrder(myVotes, s), place = placeNumbers(o, s, isFamily ? null : myVotes);
   // Cookies first (screen readers hear 1, 2, 3), then the drawn tiers they stand on; CSS lays it out 2 | 1 | 3.
   // Tier shapes go by position; number and wash by place (two cookies sharing 1st are both gold "1").
   const top3 = o.slice(0, 3);
@@ -946,7 +965,7 @@ async function refreshFamily() {
   else {
     const others = rows.filter(r => usableRow(r) && r.client_id !== myBallot?.client_id)
                        .map(r => ({ name: r.name, votes: fromWire(r.votes) }));
-    family = scores([...votes, ...others.flatMap(o => o.votes)]);
+    family = scores([...myVotes, ...others.flatMap(o => o.votes)]);
     familyVoters = others.length + 1; // you count once, sent or not
     renderTwins(others);
   }
@@ -962,10 +981,11 @@ function finish() {
 function showResults({ fresh = false } = {}) {
   resFor = myBallot;
   $('#s-results').classList.remove('empty'); $('#s-results').classList.toggle('fresh', fresh);
-  $('#hero2').innerHTML = twigSVG(votes.length, votes.length, -1, BALLOT_SIZE); // 21 red berries + the Finále's chrome ones
-  mine = scores(votes); family = undefined; famTab = false;
+  myVotes = fromWire(myBallot.votes);
+  $('#hero2').innerHTML = twigSVG(myVotes.length, myVotes.length, -1, BALLOT_SIZE); // 21 red berries + the Finále's chrome ones
+  mine = scores(myVotes); family = undefined; famTab = false;
   renderTwins(null);
-  $('#unsent').hidden = true; $('#another').hidden = !myBallot?.sent;
+  $('#another').hidden = !myBallot?.sent;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
   renderRank(mine, false); show('s-results'); if (fresh) snow();
   return flushPending().then(refreshFamily); // send first, so the family ranking already includes you
@@ -983,8 +1003,9 @@ $('#another').addEventListener('click', () => {
 });
 // Back online, or back to this tab later: send a waiting vote and show the latest family ranking.
 const resultsOpen = () => $('#s-results').classList.contains('active') && !$('#s-results').classList.contains('empty');
-addEventListener('online', () => { if (resultsOpen()) flushPending().then(refreshFamily); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && resultsOpen()) flushPending().then(refreshFamily); });
+const catchUp = () => flushPending().then(() => { renderBanner(); if (resultsOpen()) refreshFamily(); });
+addEventListener('online', catchUp);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
 // Celebration: small gloss-chrome stars (from the tree moodboard) and red berries drift down behind the content
 const FLAKE = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="chr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c3c9ce"/><stop offset=".6" stop-color="#f4f6f7"/><stop offset="1" stop-color="#8c949b"/></linearGradient></defs>' +
@@ -1074,6 +1095,7 @@ let resFor, resY = 0; // resFor: the ballot the results were drawn for; resY: wh
 function goPage(page, { push = true, cookieId = null } = {}) {
   const from = $('.screen.active').id;
   if (from === 's-results') resY = scrollY;
+  kxFrom = null; // the book opened over a duel is now just home (the banner leads back to the duel)
   document.querySelectorAll('.snow').forEach(f => f.remove()); // the celebration belongs to the moment of voting
   if (page === 'results') {
     if (push && location.hash !== '#vysledky') history.pushState(null, '', '#vysledky');
@@ -1098,9 +1120,7 @@ $('#pnav').addEventListener('click', e => {
   if (a.hasAttribute('aria-current')) return;
   goPage(a.dataset.page);
 });
-$('#resEmptyBtn').addEventListener('click', () => {
-  if (phoneState() === 'unfinished') { renderDuel(); show('s-duel'); } else openPop();
-});
+$('#resEmptyBtn').addEventListener('click', () => phoneState() === 'unfinished' ? resumeDuel() : openPop());
 // tapping a cookie on the podium or in the list jumps to its entry
 ['#podium', '#rank'].forEach(sel => $(sel).addEventListener('click', e => {
   const el = e.target.closest('[data-id]'); if (!el) return;
@@ -1113,7 +1133,7 @@ addEventListener('popstate', () => {
   if (kxFrom && location.hash !== '#keksar') return closeKeksar(); // the book opened over a duel
   if ($('#s-duel').classList.contains('active')) return; // back never drops a duel halfway
   if (location.hash === '#vysledky') goPage('results', { push: false });
-  else if (!location.hash) goPage('keksar', { push: false });
+  else goPage('keksar', { push: false });
 });
 
 // ---- The Souboj popup over the book ----
@@ -1151,16 +1171,43 @@ function phoneState() {
   return myBallot.sent ? 'voted' : 'unsent';
 }
 
+// ---- The top banner ----
+const BANNER = { new: 'Hlasování je otevřené!', unfinished: 'Hlasování máš rozdělané.',
+                 unsent: 'Hlasování se nepodařilo odeslat, zkontroluj připojení a zkus to znovu.' };
+function renderBanner() {
+  const st = phoneState(), ban = $('#topban');
+  ban.hidden = st === 'voted' || $('#s-duel').classList.contains('active');
+  if (ban.hidden) return;
+  ban.classList.toggle('unsent', st === 'unsent');
+  $('#banText').textContent = BANNER[st];
+  $('#banBtn').hidden = st === 'unsent'; $('#banRetry').hidden = st !== 'unsent';
+  $('#banBtn').textContent = st === 'unfinished' ? 'Pokračovat' : 'Zapojit se';
+}
+// Back to the duel in progress, exactly where it stopped
+function resumeDuel() {
+  kxFrom = null; kxPushed = false;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  renderDuel(); show('s-duel');
+}
+$('#banBtn').addEventListener('click', () => phoneState() === 'unfinished' ? resumeDuel() : openPop());
+// Retry an unsent vote by hand; the label stays a moment so a failed try is still visible
+$('#banRetry').addEventListener('click', async () => {
+  const b = $('#banRetry'); if (b.dataset.busy) return;
+  b.dataset.busy = 1; b.textContent = 'Odesílá se…';
+  await Promise.all([flushPending(), new Promise(r => setTimeout(r, 900))]);
+  delete b.dataset.busy; b.textContent = 'Zkusit znovu';
+  renderBanner(); if (resultsOpen()) refreshFamily();
+});
+
 // ---- Start: continue where this phone left off ----
 function boot() {
   const p = store.get('cd.progress'), b = store.get('cd.ballot');
+  if (b && Array.isArray(b.votes)) myBallot = b; // shown on Výsledky even while the next person votes on this phone
   if (p && Array.isArray(p.schedule) && p.schedule.length >= BALLOT_SIZE && p.schedule.length <= BALLOT_SIZE + FINALE_MAX
       && p.step < p.schedule.length) {
     ({ name: player, schedule, step, votes } = p);
     votes = votes.slice(0, step); voting = true;
     renderDuel(); show('s-duel');
-  } else if (b && Array.isArray(b.votes)) {
-    myBallot = b; player = b.name; votes = fromWire(b.votes);
   }
 }
 const linkedToBook = location.hash === '#keksar';
@@ -1171,6 +1218,8 @@ if (linkedToBook) {
   if (!keksarOpen()) openKeksar($('.screen.active').id); // over a duel in progress
 } else if (location.hash === '#vysledky' && !voting) goPage('results', { push: false });
 else if (phoneState() === 'new' && !store.get('cd.popSeen')) openPop();
+renderBanner();
+flushPending(); // a vote that couldn't be sent last time goes now (the banner updates when it's through)
 </script>
 </body>
 </html>
