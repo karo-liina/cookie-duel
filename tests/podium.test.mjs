@@ -7,6 +7,8 @@ const noErrors = page => eq(page.errors, [], 'page errors');
 
 // Open the results straight away: a finished ballot on this phone where Amaretti, Rozhodně-ne-linecké
 // hvězdičky and Ořechové rožky (the cookies with photos) win all their duels.
+// Reload straight onto the results page (a returning phone lands on the book).
+const reloadToResults = async page => { await page.evaluate(() => history.replaceState(null, '', '#vysledky')); await page.reload(); };
 async function results(page, url) {
   await page.goto(url);
   await page.evaluate(() => {
@@ -16,7 +18,7 @@ async function results(page, url) {
       .map(([x, y]) => (rank(x) <= rank(y) ? [x, y] : [y, x]));
     localStorage.setItem('cd.ballot', JSON.stringify({ client_id: crypto.randomUUID(), name: 'Testík', votes, sent: true }));
   });
-  await page.reload();
+  await reloadToResults(page);
   await page.waitForSelector('#s-results.active');
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(400); // pictures loaded, entrance animation over
@@ -170,7 +172,7 @@ async function familyResults(page, url, state) {
   const mine = await page.evaluate(() => JSON.parse(localStorage.getItem('cd.ballot')));
   state.rows = [mine, ...await page.evaluate(() => [1, 2].map(n => ({ client_id: crypto.randomUUID(), name: 'R' + n,
     votes: makeSchedule().map(([a, b]) => Math.random() < .5 ? [COOKIES[a].id, COOKIES[b].id] : [COOKIES[b].id, COOKIES[a].id]) })))];
-  await page.reload(); await page.waitForSelector('#s-results.active'); // fetch the family with them in
+  await reloadToResults(page); await page.waitForSelector('#s-results.active'); // fetch the family with them in
   await page.click('.tabs button[data-tab="family"]');
   await page.waitForFunction(() => document.querySelector('#voters').textContent === 'Počet hlasujících: 3', null, { timeout: 8000 });
   await page.waitForTimeout(600);

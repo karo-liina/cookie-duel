@@ -57,6 +57,12 @@
   h2 { font-family: var(--head); font-weight: 700; color: var(--ink); font-size: 24px; margin: 32px 0 12px; }
   p.lead { font-size: 19px; line-height: 1.5; text-align: center; margin: 0 0 24px; text-wrap: pretty; }
 
+  /* Page tabs: two words, the current one underlined in berry red */
+  .pnav { display: flex; justify-content: center; gap: 28px; margin: 18px 0 0; }
+  .pnav[hidden] { display: none; }
+  .pnav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font: 700 20px/1 var(--head);
+            color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
+  .pnav a[aria-current=page] { color: var(--ink); border-bottom-color: var(--red); }
   /* Souboj cukroví popup: a sheet over the book. Only ✕, its quiet link or the phone's back button close it
      (a tap on the dimmed book does nothing, so grandma can't lose it by accident). */
   .veil { position: fixed; inset: 0; z-index: 20; background: rgba(28,46,37,.5); display: flex; align-items: flex-end; justify-content: center; }
@@ -251,7 +257,13 @@
   .rank a.row { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 10px; min-height: 54px; border-radius: 12px; color: inherit; text-decoration: none; }
   a.pod { color: inherit; text-decoration: none; }
   a.pod, .rank a.row { -webkit-touch-callout: none; } /* iPhone: no link menu on long-press */
-  #toKeksar { margin-top: 20px; }
+  /* Results: "Hotovo!" only right after voting; the empty state for someone who hasn't voted */
+  #s-results:not(.fresh) > .fresh-only { display: none; }
+  #s-results.empty > :not(#resEmpty), #s-results:not(.empty) > #resEmpty { display: none; }
+  #resEmpty { text-align: center; }
+  #resEmpty .twig.sprig { width: 220px; margin: 30px auto 10px; }
+  #resEmpty p.lead { margin-bottom: 6px; }
+  #resEmpty .note { font-size: 17px; margin: 0; }
   .rank .pos { width: 30px; flex-shrink: 0; text-align: center; font: 700 19px/1 var(--head); color: var(--muted); font-variant-numeric: tabular-nums; }
   .rank .thumb { position: relative; width: 42px; height: 42px; border-radius: 5px; flex-shrink: 0; background: var(--scrap, #f3e9d9); }
   .rank .thumb .photo { position: absolute; inset: 3px; }
@@ -279,7 +291,7 @@
   .rank .out svg { width: 16px; height: 16px; fill: #9c1623; } .rank .out .ck { fill: none; stroke: #9c1623; stroke-width: 1.5; }
   /* Keksář: the cookie book. One long page, every cookie on its own taped scrap, then its story. */
   #s-keksar { width: 100%; max-width: 560px; margin: 0 auto; }
-  #kxLead { margin-top: 20px; }
+  #kxLead { margin-top: 14px; }
   .kxNote { font-size: 17px; color: var(--muted); text-align: center; margin: -12px 0 8px; text-wrap: balance; }
   #kxLead { text-wrap: balance; }
   /* One entry = name + marks across the top; a small photo scrap with the description in its own column
@@ -332,6 +344,12 @@
 <body>
 <div class="app">
 
+  <!-- Page tabs: the book and the results (hidden during the duels) -->
+  <nav class="pnav" id="pnav" aria-label="Stránky">
+    <a href="./" data-page="keksar" aria-current="page">Keksář</a>
+    <a href="#vysledky" data-page="results">Výsledky</a>
+  </nav>
+
   <!-- 2. Duel -->
   <section class="screen" id="s-duel">
     <div class="top"><span class="count" id="count"></span></div>
@@ -347,9 +365,17 @@
 
   <!-- 3. Results -->
   <section class="screen" id="s-results">
+    <!-- not voted yet: no ranking at all (it isn't even downloaded) -->
+    <div id="resEmpty">
+      <div class="twig sprig" id="hero3"></div>
+      <h1>Výsledky</h1>
+      <p class="lead">Tvoje pořadí se ukáže, až odhlasuješ.</p>
+      <p class="note">Celkové pořadí vidí jen ti, kdo hlasovali.</p>
+      <button class="btn" id="resEmptyBtn">Zapojit se</button>
+    </div>
     <div class="twig done" id="hero2"></div>
-    <h1>Hotovo!</h1>
-    <p class="lead" id="thanks">Díky za hlasování!</p>
+    <h1 class="fresh-only" id="doneHead">Hotovo!</h1>
+    <p class="lead fresh-only" id="thanks">Díky za hlasování!</p>
     <p class="note" id="unsent" hidden>Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál.</p>
     <div class="tabs">
       <button class="on" data-tab="mine">Moje pořadí</button>
@@ -363,7 +389,6 @@
     <h2 id="moreHead">Celkové pořadí</h2>
     <label class="cmp" id="cmpWrap" hidden><span>Srovnání s loňskem</span><input type="checkbox" id="cmp" role="switch"><span class="sw" aria-hidden="true"></span></label>
     <ol class="rank" id="rank"></ol>
-    <button class="btn secondary" id="toKeksar">Listovat Keksářem</button>
     <p class="again"><button class="undo" id="another" hidden>Hlasuje někdo další?</button></p>
   </section>
 
@@ -694,6 +719,9 @@ const newId = () => crypto.randomUUID?.() ??
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   $('.app').classList.toggle('duel', id === 's-duel');
+  $('#pnav').hidden = id === 's-duel';
+  document.querySelectorAll('#pnav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.page === (id === 's-results' ? 'results' : 'keksar')));
+  document.querySelectorAll('#pnav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   window.scrollTo(0, 0);
   if (id === 's-results') placeBurst(); // drawn while hidden: place the ta-da strokes now that there is a layout
 }
@@ -746,7 +774,7 @@ $('#votedYes').addEventListener('click', () => {
   myBallot = { client_id: votedRow.client_id, name: votedRow.name, votes: votedRow.votes, sent: true };
   store.set('cd.ballot', myBallot);
   player = myBallot.name; votes = fromWire(myBallot.votes);
-  hideVoted(); leavePop(); showResults();
+  hideVoted(); leavePop(); history.pushState(null, '', '#vysledky'); showResults();
 });
 $('#votedNo').addEventListener('click', () => {
   hideVoted();
@@ -760,7 +788,7 @@ function cardHTML(c) {
 }
 let busy = false, readyAt = 0; // readyAt: ignore taps until the new pair has been on screen a moment
 COOKIES.forEach(c => { if (c.photo) new Image().src = c.photo; }); // load photos early so duels don't wait
-$('#hero').innerHTML = twigSVG(9, 9);
+$('#hero').innerHTML = $('#hero3').innerHTML = twigSVG(9, 9);
 
 function renderDuel(pop = -1) {
   const [a, b] = schedule[step];
@@ -928,15 +956,18 @@ function finish() {
   myBallot = { client_id: newId(), name: player, votes: toWire(votes), sent: false };
   store.set('cd.ballot', myBallot);
   store.del('cd.progress'); voting = false;
-  showResults();
+  history.pushState(null, '', '#vysledky'); // the phone's back button then leads to the book
+  showResults({ fresh: true });
 }
-function showResults() {
+function showResults({ fresh = false } = {}) {
+  resFor = myBallot;
+  $('#s-results').classList.remove('empty'); $('#s-results').classList.toggle('fresh', fresh);
   $('#hero2').innerHTML = twigSVG(votes.length, votes.length, -1, BALLOT_SIZE); // 21 red berries + the Finále's chrome ones
   mine = scores(votes); family = undefined; famTab = false;
   renderTwins(null);
   $('#unsent').hidden = true; $('#another').hidden = !myBallot?.sent;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mine'));
-  renderRank(mine, false); show('s-results'); snow();
+  renderRank(mine, false); show('s-results'); if (fresh) snow();
   return flushPending().then(refreshFamily); // send first, so the family ranking already includes you
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
@@ -948,11 +979,10 @@ $('#cmp').addEventListener('change', e => $('#s-results').classList.toggle('cmp-
 // Shared phone: the next person starts fresh. This phone keeps the last ballot until the new one is done.
 $('#another').addEventListener('click', () => {
   nameEl.value = ''; startEl.disabled = true; hintEl.textContent = ''; hideVoted();
-  document.querySelectorAll('.snow').forEach(f => f.remove());
-  show('s-keksar'); openPop();
+  goPage('keksar'); openPop();
 });
 // Back online, or back to this tab later: send a waiting vote and show the latest family ranking.
-const resultsOpen = () => $('#s-results').classList.contains('active');
+const resultsOpen = () => $('#s-results').classList.contains('active') && !$('#s-results').classList.contains('empty');
 addEventListener('online', () => { if (resultsOpen()) flushPending().then(refreshFamily); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && resultsOpen()) flushPending().then(refreshFamily); });
 
@@ -1039,18 +1069,51 @@ function closeKeksar() {
   if (kxFrom) { show(kxFrom); scrollTo(0, kxY); }
   kxFrom = null;
 }
-$('#toKeksar').addEventListener('click', () => openKeksar('s-results'));
+// ---- Two pages: the book (home, no hash) and the results (#vysledky). The phone's back button moves between them. ----
+let resFor, resY = 0; // resFor: the ballot the results were drawn for; resY: where the results were scrolled to
+function goPage(page, { push = true, cookieId = null } = {}) {
+  const from = $('.screen.active').id;
+  if (from === 's-results') resY = scrollY;
+  document.querySelectorAll('.snow').forEach(f => f.remove()); // the celebration belongs to the moment of voting
+  if (page === 'results') {
+    if (push && location.hash !== '#vysledky') history.pushState(null, '', '#vysledky');
+    if (!myBallot) { // not voted: no ranking, not even downloaded
+      $('#s-results').classList.add('empty'); $('#s-results').classList.remove('fresh');
+      $('#resEmptyBtn').textContent = phoneState() === 'unfinished' ? 'Pokračovat' : 'Zapojit se';
+      show('s-results'); return;
+    }
+    if (resFor !== myBallot) showResults();
+    else { show('s-results'); flushPending().then(refreshFamily); } // "Hotovo!" stays for this visit, so nothing jumps
+    scrollTo(0, resY);
+  } else {
+    if (push && location.hash) history.pushState(null, '', location.pathname + location.search);
+    show('s-keksar');
+    if (cookieId && $('#k-' + cookieId)?.hidden) setFilter(null); // the filter would hide the cookie you tapped
+    if (cookieId) $('#k-' + cookieId)?.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
+}
+$('#pnav').addEventListener('click', e => {
+  const a = e.target.closest('a[data-page]'); if (!a) return;
+  e.preventDefault();
+  if (a.hasAttribute('aria-current')) return;
+  goPage(a.dataset.page);
+});
+$('#resEmptyBtn').addEventListener('click', () => {
+  if (phoneState() === 'unfinished') { renderDuel(); show('s-duel'); } else openPop();
+});
 // tapping a cookie on the podium or in the list jumps to its entry
 ['#podium', '#rank'].forEach(sel => $(sel).addEventListener('click', e => {
   const el = e.target.closest('[data-id]'); if (!el) return;
-  e.preventDefault(); openKeksar('s-results', el.dataset.id);
+  e.preventDefault(); goPage('keksar', { cookieId: el.dataset.id });
 }));
 // Android: a long-press on these links would open the browser's link menu ("open in new tab…")
 ['#podium', '#rank'].forEach(sel => $(sel).addEventListener('contextmenu', e => { if (e.target.closest('[data-id]')) e.preventDefault(); }));
 addEventListener('popstate', () => {
   if (popOpen() && !history.state?.pop) { popPushed = false; hidePop(); return; } // phone back closes the popup
-  if (kxFrom && location.hash !== '#keksar') closeKeksar();
-  else if (!keksarOpen() && location.hash === '#keksar') openKeksar($('.screen.active').id, null, false);
+  if (kxFrom && location.hash !== '#keksar') return closeKeksar(); // the book opened over a duel
+  if ($('#s-duel').classList.contains('active')) return; // back never drops a duel halfway
+  if (location.hash === '#vysledky') goPage('results', { push: false });
+  else if (!location.hash) goPage('keksar', { push: false });
 });
 
 // ---- The Souboj popup over the book ----
@@ -1098,7 +1161,6 @@ function boot() {
     renderDuel(); show('s-duel');
   } else if (b && Array.isArray(b.votes)) {
     myBallot = b; player = b.name; votes = fromWire(b.votes);
-    showResults();
   }
 }
 const linkedToBook = location.hash === '#keksar';
@@ -1106,8 +1168,9 @@ boot();
 // A shared #keksar link opens the book: on top of the duel or the results (back lands there), or as plain home.
 if (linkedToBook) {
   history.replaceState(null, '', location.pathname + location.search);
-  if (!keksarOpen()) openKeksar($('.screen.active').id);
-} else if (phoneState() === 'new' && !store.get('cd.popSeen')) openPop();
+  if (!keksarOpen()) openKeksar($('.screen.active').id); // over a duel in progress
+} else if (location.hash === '#vysledky' && !voting) goPage('results', { push: false });
+else if (phoneState() === 'new' && !store.get('cd.popSeen')) openPop();
 </script>
 </body>
 </html>

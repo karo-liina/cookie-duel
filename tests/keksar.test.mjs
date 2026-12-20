@@ -60,17 +60,6 @@ test('popup link is quiet: Start is the only big button in the popup', async url
   noErrors(page);
 });
 
-test('#keksar link on a phone that already voted: back goes to its results', async url => {
-  const { page } = await open();
-  await vote(page, url);
-  await page.goto('about:blank'); await page.goto(url + '#keksar'); await page.waitForSelector('#s-keksar.active');
-  await page.goBack(); await page.waitForTimeout(200);
-  eq(await active(page), 's-results', 'back to results');
-  noErrors(page);
-});
-
-// ---- Task 2: getting there from the results ----
-
 test('tapping a result row jumps to that cookie; back restores the scroll', async url => {
   const { page } = await open();
   await vote(page, url);
@@ -79,13 +68,13 @@ test('tapping a result row jumps to that cookie; back restores the scroll', asyn
   const y = await page.evaluate(() => scrollY);
   ok(y > 300, 'results scrolled: ' + y);
   const id = await page.getAttribute('#rank li:last-child', 'data-id');
-  await page.click('#rank li:last-child a'); const kxY = await page.evaluate(() => kxY);
+  await page.click('#rank li:last-child a'); const resY = await page.evaluate(() => resY);
   await page.waitForTimeout(900);
   eq(await active(page), 's-keksar', 'Keksář opened');
   eq(await landed(page, id), true, 'landed on the entry');
   await page.goBack(); await page.waitForTimeout(200);
   eq(await active(page), 's-results', 'back on results');
-  const y2 = await page.evaluate(() => scrollY); ok(Math.abs(y2 - kxY) <= 2, `same scroll as at the tap: ${kxY} → ${y2}`);
+  const y2 = await page.evaluate(() => scrollY); ok(Math.abs(y2 - resY) <= 2, `same scroll as at the tap: ${resY} → ${y2}`);
   noErrors(page);
 });
 
@@ -93,7 +82,7 @@ test('phone back from Keksář returns to results (family view kept)', async url
   const { page } = await open({ state: { rows: [] } });
   await vote(page, url);
   await page.click('[data-tab=family]');
-  await page.click('#toKeksar'); eq(await active(page), 's-keksar', 'opened');
+  await page.click('#pnav [data-page=keksar]'); eq(await active(page), 's-keksar', 'opened');
   await page.goBack(); await page.waitForTimeout(200);
   eq(await active(page), 's-results', 'back on results');
   eq(await page.getAttribute('[data-tab=family]', 'class'), 'on', 'family tab still on');
@@ -182,7 +171,7 @@ test('chips are at least 44px tall', async url => {
 test('tapping a filtered-out cookie in the results clears the filter', async url => {
   const { page } = await open();
   await vote(page, url);
-  await page.click('#toKeksar'); await withTags(page);
+  await page.click('#pnav [data-page=keksar]'); await withTags(page);
   await page.click('.chip[data-tag=alkohol]'); await page.goBack(); await page.waitForTimeout(200);
   const id = await page.$$eval('#rank li', ls => ls.map(l => l.dataset.id).find(i => !['amar', 'isl'].includes(i)));
   await page.$eval(`#rank li[data-id=${id}]`, e => e.scrollIntoView({ block: 'center' }));

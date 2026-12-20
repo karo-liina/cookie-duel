@@ -26,6 +26,8 @@ const ballotFor = (page, name) => page.evaluate(n => ({
   votes: makeSchedule().map(([a, b]) => [COOKIES[a].id, COOKIES[b].id]),
 }), name);
 const visible = (page, sel) => page.$eval(sel, el => !el.hidden && el.offsetParent !== null).catch(() => false);
+// Reload straight onto the results page (a returning phone lands on the book).
+const reloadToResults = async page => { await page.evaluate(() => history.replaceState(null, '', '#vysledky')); await page.reload(); };
 const familyTab = page => page.click('.tabs button[data-tab="family"]');
 
 // ---- Task 1: device memory, tap guard, transition ----
@@ -156,7 +158,7 @@ test('lost reply is not a double', async url => {
   const mine = await ballotFor(page, 'Testík');
   state.rows = [mine];                       // the save arrived, but the phone never heard back
   await page.evaluate(b => localStorage.setItem('cd.ballot', JSON.stringify({ ...b, sent: false })), mine);
-  await page.reload();
+  await reloadToResults(page);
   await until(() => state.posts.length === 1, 8000, 'retry POST');
   await until(async () => (await local(page, 'cd.ballot')).sent === true, 4000, '409 counts as sent');
   await familyTab(page);
@@ -172,7 +174,7 @@ test('unknown cookie id is skipped', async url => {
   const mine = await ballotFor(page, 'Testík');
   state.rows = [mine, odd];
   await page.evaluate(b => localStorage.setItem('cd.ballot', JSON.stringify({ ...b, sent: true })), mine);
-  await page.reload();
+  await reloadToResults(page);
   await familyTab(page);
   await until(async () => (await page.textContent('#voters')) === 'Počet hlasujících: 2', 6000, 'family with odd ballot');
   eq(await page.$$eval('#rank [data-id]', els => els.length), 14, 'all 14 cookies ranked');
@@ -191,10 +193,10 @@ async function withMyBallot(page, url, state, sent = true) {
   return mine;
 }
 
-test('returning phone opens results', async url => {
+test('returning phone opens the book', async url => {
   const { page, state } = await launch({ state: { down: false } });
   await withMyBallot(page, url, state);
-  eq(await active(page), 's-results', 'opens on results');
+  eq(await active(page), 's-keksar', 'opens on the book');
   noErrors(page);
 });
 
@@ -234,6 +236,7 @@ test('name already voted', async url => {
 test('someone else on this phone', async url => {
   const { page, state } = await launch({ state: { down: false } });
   await withMyBallot(page, url, state);
+  await reloadToResults(page);
   await until(() => visible(page, '#another'), 6000, 'next-voter link');
   eq((await page.textContent('#another')).trim(), 'Hlasuje někdo další?', 'link text');
   await page.click('#another');
@@ -477,7 +480,7 @@ async function showBallot(url, pairs, opts = {}) {
   await page.evaluate(p => localStorage.setItem('cd.ballot', JSON.stringify({
     client_id: crypto.randomUUID(), name: 'Testík', sent: true,
     votes: p.map(([w, l]) => [COOKIES[w].id, COOKIES[l].id]) })), pairs);
-  await page.reload(); await page.waitForSelector('#s-results.active', { timeout: 3000 });
+  await reloadToResults(page); await page.waitForSelector('#s-results.active', { timeout: 3000 });
   return { page, state };
 }
 const medals = page => page.$$eval('#podium .tier', t => t.map(x => +x.dataset.place)); // the number drawn on each tier

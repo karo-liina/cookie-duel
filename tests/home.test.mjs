@@ -109,4 +109,112 @@ test('the book has no Zpět and no big Keksář heading', async url => {
   noErrors(page);
 });
 
+// ---- Task 2: Keksář · Výsledky tabs, results only for people who voted ----
+
+// This phone has a finished ballot (sent unless told otherwise); reloads so the app starts with it.
+async function withBallot(page, url, { sent = true, name = 'Jana' } = {}) {
+  await page.goto(url);
+  await page.evaluate(([n, s]) => localStorage.setItem('cd.ballot', JSON.stringify({
+    client_id: crypto.randomUUID(), name: n, sent: s,
+    votes: makeSchedule().map(([a, b]) => [COOKIES[a].id, COOKIES[b].id]) })), [name, sent]);
+  await page.reload(); await page.waitForTimeout(300);
+}
+const tab = (page, which) => page.click(`#pnav [data-page=${which}]`);
+const current = page => page.$eval('#pnav [aria-current=page]', a => a.dataset.page).catch(() => null);
+
+test('tabs on the book and the results, current one marked', async url => {
+  const { page } = await launch();
+  await withBallot(page, url);
+  eq(await visible(page, '#pnav'), true, 'tabs on the book');
+  eq(await page.$$eval('#pnav a', a => a.map(x => x.textContent.trim())), ['Keksář', 'Výsledky'], 'tab names');
+  eq(await current(page), 'keksar', 'Keksář marked');
+  await tab(page, 'results');
+  eq(await active(page), 's-results', 'results');
+  eq(new URL(page.url()).hash, '#vysledky', 'hash');
+  eq(await current(page), 'results', 'Výsledky marked');
+  await tab(page, 'keksar');
+  eq([await active(page), new URL(page.url()).hash], ['s-keksar', ''], 'back on the book');
+  noErrors(page);
+});
+
+test('no tabs during a duel', async url => {
+  const { page } = await launch();
+  await page.goto(url);
+  await page.fill('#name', 'Ondra'); await page.click('#start');
+  await page.waitForSelector('#s-duel.active');
+  eq(await visible(page, '#pnav'), false, 'tabs hidden');
+  noErrors(page);
+});
+
+test('not voted: Výsledky shows the empty state and fetches nothing', async url => {
+  const { page, state } = await launch({ state: { rows: [] } });
+  await page.goto(url); await page.click('#popX'); await page.waitForTimeout(300);
+  const before = state.gets || 0;
+  await tab(page, 'results'); await page.waitForTimeout(600);
+  eq((state.gets || 0) - before, 0, 'nothing fetched');
+  eq(await visible(page, '#resEmpty'), true, 'empty state');
+  const t = await text(page, '#resEmpty');
+  assert(t.includes('Tvoje pořadí se ukáže, až odhlasuješ.'), 'first line: ' + t);
+  assert(t.includes('Celkové pořadí vidí jen ti, kdo hlasovali.'), 'second line: ' + t);
+  eq(await text(page, '#resEmpty h1'), 'Výsledky', 'heading');
+  eq(await page.$eval('#podium', e => e.innerHTML), '', 'no podium');
+  eq(await page.$$eval('#rank li', l => l.length), 0, 'no list');
+  for (const sel of ['.tabs', '#voters', '#twin', '#opp', '#moreHead'])
+    eq(await visible(page, sel), false, sel + ' hidden');
+  eq(await text(page, '#resEmptyBtn'), 'Zapojit se', 'button');
+  await page.click('#resEmptyBtn');
+  eq(await visible(page, '#pop'), true, 'popup opens');
+  noErrors(page);
+});
+
+test('returning voter lands on the book; Výsledky has no Hotovo', async url => {
+  const { page } = await launch({ state: { rows: [] } });
+  await withBallot(page, url);
+  eq(await active(page), 's-keksar', 'book');
+  eq(await visible(page, '#pop'), false, 'no popup');
+  eq(await page.$$eval('.snow', f => f.length), 0, 'no falling stars');
+  await tab(page, 'results');
+  eq(await page.$$eval('#podium .pod', p => p.length), 3, 'podium');
+  eq(await visible(page, '#doneHead'), false, 'no Hotovo');
+  eq(await visible(page, '#thanks'), false, 'no thanks');
+  eq(await visible(page, '#resEmpty'), false, 'no empty state');
+  noErrors(page);
+});
+
+test('Hotovo and falling stars only right after voting', async url => {
+  const { page } = await launch({ state: { rows: [] } });
+  await page.goto(url);
+  await page.fill('#name', 'Ondra'); await page.click('#start');
+  await page.waitForSelector('#s-duel.active'); await page.waitForTimeout(280);
+  await voteAll(page);
+  eq(await text(page, '#doneHead'), 'Hotovo!', 'Hotovo');
+  assert(await page.$$eval('.snow', f => f.length) > 0, 'stars fall');
+  await tab(page, 'keksar'); await tab(page, 'results');
+  eq(await visible(page, '#doneHead'), true, 'Hotovo stays during this visit (the page doesn\'t jump)');
+  eq(await page.$$eval('.snow', f => f.length), 0, 'no new stars');
+  await page.reload(); await page.waitForTimeout(300);
+  if (await active(page) !== 's-results') await tab(page, 'results');
+  eq(await visible(page, '#doneHead'), false, 'no Hotovo on a later visit');
+  noErrors(page);
+});
+
+test('phone back from Výsledky returns to the book', async url => {
+  const { page } = await launch();
+  await withBallot(page, url);
+  await tab(page, 'results');
+  await page.goBack(); await page.waitForTimeout(200);
+  eq(await active(page), 's-keksar', 'book');
+  assert(page.url().startsWith(url), 'still in the app: ' + page.url());
+  eq(await current(page), 'keksar', 'Keksář marked');
+  noErrors(page);
+});
+
+test('no Listovat Keksářem button under the results', async url => {
+  const { page } = await launch();
+  await withBallot(page, url);
+  eq(await page.$$eval('#toKeksar', e => e.length), 0, 'gone');
+  noErrors(page);
+});
+
+
 run();

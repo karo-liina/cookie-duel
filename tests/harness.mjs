@@ -31,7 +31,7 @@ export async function fakeSupabase(page, state) {
     if (state.down) return route.abort('internetdisconnected');
     const req = route.request();
     if (state.delay) await new Promise(r => setTimeout(r, state.delay));
-    if (req.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state.rows) });
+    if (req.method() === 'GET') { state.gets = (state.gets || 0) + 1; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state.rows) }); }
     if (req.method() === 'POST') {
       const b = JSON.parse(req.postData());
       state.posts.push(b);
