@@ -187,6 +187,10 @@ continue after launch.
   Košíčky s ořechy a rumem → Ořechové košíčky, Makové s citronovou polevou →
   Makové formičkové (owner confirmed). Family view shows
   "Počet hlasujících: N".
+- **Voice: neutral (owner, 2026-12-20).** The app never speaks as "I" (no
+  "ukážu", "zkusím", "doplním"): it sounded odd to the owner. It still
+  addresses the visitor informally as "ty". All visible texts are listed in
+  `docs/copy.md` (copy sheet, numbered, for the owner's review).
 - **Czech grammar rule**: never put a name inside a sentence (Czech declines
   names: "Díky, Ondro", "s Luckou" — impossible for free nicknames). Names
   always stand alone, e.g. label "Tvoje chuťové dvojče" + name on its own line.
