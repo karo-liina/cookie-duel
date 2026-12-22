@@ -100,7 +100,9 @@ continue after launch.
   on the real DB). Family ranking, voter count, twin/opposite come from all
   ballots. Too few voters → the same-size card waits with a "?" for the name
   (owner 2026-12-22: 0 others → both wait, 1 other → twin + waiting opposite;
-  placement stays between the podium and the list, no third tab).
+  placement stays between the podium and the list, no third tab). Twin and
+  opposite show under **Moje pořadí only** (owner 2026-12-22). Podium cookies are
+  sized by visible area so 1st always looks biggest (`sizePodium()`, 1 / .8 / .72).
   The phone keeps `cd.progress` (unfinished ballot → resumes at the same duel)
   and `cd.ballot` (finished; unsent ones retry on load / `online`, a 409
   duplicate counts as sent). Returning phone → straight to results. Typing a

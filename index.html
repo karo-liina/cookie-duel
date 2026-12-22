@@ -217,7 +217,7 @@
   }
 
   /* Results */
-  .tabs { display: flex; background: var(--line); border-radius: 14px; padding: 4px; margin: 4px 0 14px; }
+  .tabs { display: flex; background: var(--line); border-radius: 14px; padding: 4px; margin: 14px 0 14px; }
   .tabs button { flex: 1; min-height: 48px; border: 0; background: none; font-size: 17px; font-weight: 700; border-radius: 10px; color: var(--muted); cursor: pointer; }
   .tabs button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(30,52,40,.12), 0 3px 8px rgba(30,52,40,.1); }
 
@@ -247,7 +247,7 @@
          padding-top: calc(var(--stack) - var(--tier) - var(--ph) + var(--sit)); }
   .pod .photo { flex: none; height: var(--ph); margin: 0 8px; }
   .pod .photo img, .pod .photo svg { object-position: 50% 100%; }
-  .pod .photo img { filter: drop-shadow(0 4px 3px rgba(70,40,15,.3)); }
+  .pod .photo img { filter: drop-shadow(0 4px 3px rgba(70,40,15,.3)); inset: auto 0 0; margin: 0 auto; } /* sizePodium() sets width and height; it stands on the tier, centred */
   .pod .photo svg { margin: auto auto 0; height: 80%; bottom: -10%; } /* the star's points touch the tier */
   .pod .name { margin-top: calc(var(--tier) - var(--sit)); font-size: 15px; line-height: 1.15; padding: 9px 3px 0; overflow-wrap: anywhere; }
   .pod.p1 .name { font-size: 18px; }
@@ -257,6 +257,8 @@
   .twin .lbl { font-weight: 700; }
   .twin .big { font: 700 32px/1.15 var(--head); margin: 4px 0 2px; overflow-wrap: anywhere; }
   .twin.opp { background: var(--paper); color: var(--ink); }
+  #twin { margin-top: 24px; }
+  #s-results.fam .twin { display: none; } /* your taste twin compares *your* ranking: shown with Moje pořadí only */ /* the podium (and its voter count) is one group, the two people cards another */
   /* Not enough voters yet: the same card, waiting (a ? for the name) */
   .twin.wait .big { color: var(--muted); }
   .twin.wait .sub { color: var(--muted); }
@@ -264,6 +266,7 @@
   .rank { list-style: none; padding: 0; margin: 0; }
   /* The full results: one white sheet, rows split by hairlines (a list, not a stack of buttons) */
   .rank { background: var(--paper); border-radius: 16px; padding: 4px 0; box-shadow: 0 1px 2px rgba(30,52,40,.08), 0 4px 14px rgba(30,52,40,.06); }
+  .rank:empty { display: none; } /* family ranking couldn't load: no blank sheet under "Zkusit znovu" */
   .rank li { position: relative; }
   .rank li + li::before { content: ""; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: var(--line); }
   .rank .t1 .pos, .rank .t2 .pos, .rank .t3 .pos { color: var(--ink); border-radius: 50%; height: 30px; display: grid; place-items: center; padding-bottom: 2px; }
@@ -298,6 +301,7 @@
   #s-results:not(.cmp-on) .rank .meta:not(:has(.out)) { display: none; }
   .rank li.outrow { background: #f8eeee; } .rank li.outrow::before, .rank li.outrow + li::before { display: none; }
   .rank li.outrow:last-child { border-radius: 0 0 16px 16px; }
+  .rank:has(> li.outrow:last-child) { padding-bottom: 0; } /* no white sliver under the pink row */
   .rank .move { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .rank .move svg { width: 10px; height: 10px; fill: currentColor; }
   .rank .move.up { color: #2d6a45; } .rank .move.down { color: #a3202c; } .rank .move.same, .rank .move.new { color: var(--muted); }
@@ -305,7 +309,7 @@
   .rank .out { display: inline-flex; align-items: center; gap: 4px; color: #9c1623; font-size: 15px; font-weight: 700; }
   .rank .out svg { width: 16px; height: 16px; fill: #9c1623; } .rank .out .ck { fill: none; stroke: #9c1623; stroke-width: 1.5; }
   /* Keksář: the cookie book. One long page, every cookie on its own taped scrap, then its story. */
-  #s-keksar { width: 100%; max-width: 560px; margin: 0 auto; }
+  #s-keksar, #s-results { width: 100%; max-width: 560px; margin: 0 auto; }
   #kxLead { margin-top: 14px; }
   .kxNote { font-size: 17px; color: var(--muted); text-align: center; margin: -12px 0 8px; text-wrap: balance; }
   #kxLead { text-wrap: balance; }
@@ -577,14 +581,38 @@ function placeBurst() {
   let picTop = 0; // top of the visible cookie inside its box
   if (img) {
     if (!img.naturalWidth) { img.addEventListener('load', placeBurst, { once: true }); return; }
-    picTop = H - Math.min(H, W * img.naturalHeight / img.naturalWidth);
+    picTop = H - (img.style.height ? img.offsetHeight : Math.min(H, W * img.naturalHeight / img.naturalWidth));
   } else if (star) {
     const r = star.getBoundingClientRect(); // a slide only moves box and star together, so the difference holds
     picTop = r.top - box.getBoundingClientRect().top + star.querySelector('path').getBBox().y / 100 * r.height;
   }
   burst.style.top = (pod.offsetTop + box.offsetTop + picTop - tier.offsetTop - 24 - 6) + 'px';
 }
-new ResizeObserver(placeBurst).observe($('#podium')); // shown, rotated or resized
+// Podium cookies are sized by how much of them you see (their area), not by their box: a tall amaretti on 1st
+// and a wide rohlíček on 2nd would otherwise look the same size. 1st is always the biggest, then 2nd, then 3rd;
+// cookies sharing a place get the same size. Photos are trimmed to the cookie, so the image is the cookie.
+const POD_SIZE = { 1: 1, 2: .8, 3: .72 };
+function sizePodium() {
+  const pods = [...document.querySelectorAll('#podium .pod')];
+  const first = pods[0]?.querySelector('.photo');
+  if (!first || !first.clientWidth) return; // hidden: sized again when the podium gets its size
+  const base = Math.min(first.clientWidth, first.clientHeight) * .95;
+  let prev = null; // { place, size } of the cookie one step higher
+  for (const pod of pods) {
+    const box = pod.querySelector('.photo'), img = box.querySelector('img'), place = +pod.dataset.place;
+    if (!img) { prev = null; continue; }
+    if (!img.naturalWidth) { img.addEventListener('load', sizePodium, { once: true }); return; }
+    const W = box.clientWidth, H = box.clientHeight, r = img.naturalWidth / img.naturalHeight;
+    let size = base * (POD_SIZE[place] || POD_SIZE[3]);
+    if (prev) size = Math.min(size, prev.size * (place > prev.place ? .85 : 1)); // never bigger than the place above
+    let w = size * Math.sqrt(r), h = size / Math.sqrt(r);
+    const k = Math.min(1, W / w, H / h); w *= k; h *= k; // still fits its box
+    img.style.width = w + 'px'; img.style.height = h + 'px';
+    prev = { place, size: Math.sqrt(w * h) };
+  }
+  placeBurst();
+}
+new ResizeObserver(sizePodium).observe($('#podium')); // shown, rotated or resized
 const PODIUM_FLOOR = `<svg class="floor" viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true">${paths(['M2 4.6 C70 3.4 150 5.4 298 3.8'])}</svg>`;
 function photoHTML(c) {
   return `<div class="photo">${c.photo ? `<img src="${c.photo}" alt="">` : starCookie(c.tone)}</div>`;
@@ -744,7 +772,7 @@ function show(id) {
   document.querySelectorAll('#pnav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   window.scrollTo(0, 0);
   renderBanner();
-  if (id === 's-results') placeBurst(); // drawn while hidden: place the ta-da strokes now that there is a layout
+  if (id === 's-results') sizePodium(); // drawn while hidden: size the cookies and place the ta-da strokes now that there is a layout
 }
 
 // Welcome: hidden-list autocomplete
@@ -892,6 +920,7 @@ function flushPending() {
 // Results: top 3 as a podium with pictures, then taste twin, then places 4–14
 let myVotes = [], mine, family, familyVoters = 0, famTab = false; // family: undefined = loading, null = couldn't load
 function renderRank(s, isFamily) {
+  $('#s-results').classList.toggle('fam', isFamily); // before measuring, so the slide only shows the reordering
   const voters = $('#voters');
   voters.hidden = !isFamily; if (!isFamily) $('#famRetryWrap').hidden = true;
   if (!s) { // family ranking not here (yet)
@@ -915,9 +944,9 @@ function renderRank(s, isFamily) {
   const top3 = o.slice(0, 3);
   $('#podium').innerHTML = top3.map((i, pos) => {
     const c = COOKIES[i];
-    return `<a class="pod p${pos + 1}" href="#keksar" data-id="${c.id}"><span class="sr">${place[pos]}. místo: </span>${photoHTML(c)}<span class="name">${esc(c.name)}</span></a>`;
+    return `<a class="pod p${pos + 1}" href="#keksar" data-id="${c.id}" data-place="${place[pos]}"><span class="sr">${place[pos]}. místo: </span>${photoHTML(c)}<span class="name">${esc(c.name)}</span></a>`;
   }).join('') + top3.map((i, pos) => tierHTML(pos + 1, place[pos])).join('') + PODIUM_FLOOR;
-  placeBurst();
+  sizePodium();
   // The full results: all 14, the podium three included (their numbers washed gold, silver, bronze)
   $('#rank').innerHTML = o.map((i, k) => {
     const c = COOKIES[i];

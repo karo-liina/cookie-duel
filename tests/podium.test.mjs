@@ -129,6 +129,32 @@ test('the ta-da strokes sit just above the winning cookie', async url => {
   noErrors(page);
 });
 
+test('1st always looks biggest: podium cookies are sized by area, shared places alike', async url => {
+  const { page } = await launch({ viewport: { width: 390, height: 844 } });
+  await results(page, url);
+  for (const ids of [['amar', 'vanil', 'pist'], ['linar', 'amar', 'koko'], ['hvezd', 'orroz', 'pern'], ['stol', 'isl', 'komp']]) {
+    const sizes = await page.evaluate(async ids => {
+      const s = COOKIES.map((_, k) => -k); ids.forEach((id, j) => s[COOKIES.findIndex(c => c.id === id)] = 100 - j);
+      familyVoters = 3; renderRank(s, true);
+      await Promise.all([...document.querySelectorAll('#podium img')].map(i => i.complete ? 0 : new Promise(r => i.onload = r)));
+      await new Promise(r => requestAnimationFrame(r));
+      return [...document.querySelectorAll('#podium .pod')].map(p => { const i = p.querySelector('img'), b = p.querySelector('.photo');
+        return { area: i.offsetWidth * i.offsetHeight, fits: i.offsetWidth <= b.clientWidth + 0.5 && i.offsetHeight <= b.clientHeight + 0.5 }; });
+    }, ids);
+    ok(sizes[0].area > sizes[1].area && sizes[1].area > sizes[2].area, `${ids}: 1st > 2nd > 3rd by area (${sizes.map(x => x.area)})`);
+    ok(sizes.every(x => x.fits), `${ids}: every cookie fits its box`);
+  }
+  // two cookies sharing 1st: the same size (both round-ish, so neither is held back by its box)
+  const tie = await page.evaluate(async () => {
+    const s = COOKIES.map((_, k) => -k); s[COOKIES.findIndex(c => c.id === 'stol')] = 100; s[COOKIES.findIndex(c => c.id === 'komp')] = 100; s[COOKIES.findIndex(c => c.id === 'isl')] = 90;
+    renderRank(s, true); await new Promise(r => requestAnimationFrame(r));
+    return [...document.querySelectorAll('#podium .pod')].map(p => [p.dataset.place, p.querySelector('img').offsetWidth * p.querySelector('img').offsetHeight]);
+  });
+  eq(tie.map(t => t[0]), ['1', '1', '3'], 'shared 1st');
+  ok(tie[1][1] <= tie[0][1] && tie[1][1] > tie[2][1], `shared 1st not shrunk like a 2nd (${tie.map(t => t[1])})`);
+  noErrors(page);
+});
+
 test('Kompletní pořadí: all 14 cookies, podium three included, as one sheet', async url => {
   const { page } = await launch({ viewport: { width: 390, height: 844 } });
   await results(page, url);

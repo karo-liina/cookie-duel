@@ -136,6 +136,12 @@ test('twin cards by voter count', async url => {
     if (oppWait) eq(await page.textContent('#opp .sub'), 'Ukáže se, až bude hlasovat víc lidí.', 'opposite waiting text');
     if (twinWait) eq(await page.textContent('#twin .big'), '?', 'a ? for the name');
     if (n === 1) assert((await page.textContent('#twin')).includes('Babička'), 'twin is the one other voter');
+    if (n === 2) { // the twin compares *your* ranking: Moje pořadí only
+      await familyTab(page); await page.waitForTimeout(300);
+      eq([await visible(page, '#twin'), await visible(page, '#opp')], [false, false], 'no twin cards with Celkové pořadí');
+      await page.click('.tabs button[data-tab="mine"]'); await page.waitForTimeout(300);
+      eq([await visible(page, '#twin'), await visible(page, '#opp')], [true, true], 'back with Moje pořadí');
+    }
     noErrors(page);
   }
 });
@@ -148,6 +154,7 @@ test('signal drops at the end', async url => {
   eq([await visible(page, '#twin'), await visible(page, '#opp')], [false, false], 'twins hidden');
   await familyTab(page);
   eq(await page.textContent('#voters'), 'Celkové pořadí se nepodařilo načíst, zkontroluj připojení a zkus to znovu.', 'family failure note');
+  eq(await visible(page, '#rank'), false, 'no empty white sheet');
   state.down = false;
   await page.reload();
   await until(() => state.posts.length === 1, 8000, 'POST after signal returns');
@@ -293,6 +300,7 @@ test('a malformed row does not freeze the family view', async url => {
   await begin(page, url); await voteAll(page);
   await familyTab(page);
   await until(async () => /^Počet hlasujících: \d+$/.test(await page.textContent('#voters')), 6000, 'family loaded, not stuck on Načítám');
+  await page.click('.tabs button[data-tab="mine"]'); // the twin cards live with Moje pořadí
   await until(() => visible(page, '#twin'), 4000, 'twin');
   assert((await page.textContent('#twin')).includes('Babička'), 'twin is the voter with usable votes');
   noErrors(page);
