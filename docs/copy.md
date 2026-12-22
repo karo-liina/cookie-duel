@@ -99,8 +99,9 @@ are your own texts, so change them only if you want to.
     →
 31. **Opposite match:** shoda jen 23 %
     →
-32. **When nobody else has voted yet:** Chuťové dvojče se ukáže, až bude hlasovat víc lidí.
-    →
+32. **Waiting cards** (too few voters: the same card with a **?** for the name)
+    → *Owner (2026-12-22, settled):* twin card: Ukáže se, až bude hlasovat někdo další.
+      opposite card: Ukáže se, až bude hlasovat víc lidí.
 
 ### The full list
 

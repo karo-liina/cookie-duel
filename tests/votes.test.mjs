@@ -120,7 +120,8 @@ test('family uses real ballots', async url => {
 });
 
 test('twin cards by voter count', async url => {
-  for (const [n, twin, opp, note] of [[0, false, false, true], [1, true, false, false], [2, true, true, false]]) {
+  // n other voters → [twin waiting?, opposite waiting?]; both cards always show
+  for (const [n, twinWait, oppWait] of [[0, true, true], [1, false, true], [2, false, false]]) {
     const { page, state } = await launch({ state: { down: false } });
     await page.goto(url);
     state.rows = [];
@@ -128,8 +129,12 @@ test('twin cards by voter count', async url => {
     await begin(page, url); await voteAll(page);
     await until(() => state.posts.length === 1, 8000, 'POST');
     await page.waitForTimeout(600);
-    eq([await visible(page, '#twin'), await visible(page, '#opp'), await visible(page, '#twinNote')], [twin, opp, note], `${n} other voters: twin/opp/note`);
-    if (note) eq(await page.textContent('#twinNote'), 'Chuťové dvojče se ukáže, až bude hlasovat víc lidí.', 'note text');
+    eq([await visible(page, '#twin'), await visible(page, '#opp')], [true, true], `${n} other voters: both cards`);
+    const wait = sel => page.$eval(sel, e => e.classList.contains('wait'));
+    eq([await wait('#twin'), await wait('#opp')], [twinWait, oppWait], `${n} other voters: waiting cards`);
+    if (twinWait) eq(await page.textContent('#twin .sub'), 'Ukáže se, až bude hlasovat někdo další.', 'twin waiting text');
+    if (oppWait) eq(await page.textContent('#opp .sub'), 'Ukáže se, až bude hlasovat víc lidí.', 'opposite waiting text');
+    if (twinWait) eq(await page.textContent('#twin .big'), '?', 'a ? for the name');
     if (n === 1) assert((await page.textContent('#twin')).includes('Babička'), 'twin is the one other voter');
     noErrors(page);
   }

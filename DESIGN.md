@@ -255,7 +255,7 @@ A 4th screen, also reachable as `#keksar`. Reached from a quiet "Listovat Keksá
 - **Ingredients:** plain text, 16px, in muted #46604f (secondary information, quieter than name and description, ≈5:1; owner 2026-12-19), always its own paragraph under photo and description, starting with a bold muted "Složení:". Never pills: pills there looked like the tappable filters (owner). Missing description reads "Popis brzy doplním."
 
 ### Quiet notes
-Calm muted 16px centred lines carry every waiting or failure state, never an alarm colour: "Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál." under the thanks, "Rodinné pořadí se teď nepodařilo načíst." in the family view, "Chuťové dvojče se ukáže, až bude hlasovat víc lidí." in place of the twin cards.
+Calm muted 16px centred lines carry every waiting or failure state, never an alarm colour: "Tvůj hlas se zatím neodeslal – zkusím to znovu, až bude signál." under the thanks, "Rodinné pořadí se teď nepodařilo načíst." in the family view. The twin and opposite cards never shrink to a line: with too few voters they keep their full size and show a muted "?" for the name and when it will appear.
 
 ## Do's and Don'ts
 

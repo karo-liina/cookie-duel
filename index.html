@@ -122,7 +122,6 @@
   .voted p { font-size: 19px; font-weight: 700; text-align: center; margin: 0; }
   .voted .btn { margin-top: 14px; }
   .again { text-align: center; margin: 28px 0 0; }
-  #twinNote { margin-top: 16px; }
 
   /* Collage: every cookie is a cut-out photo on its own scrap of paper (a soft tint of the cookie's
      colour, --scrap), stuck down with red-and-white striped washi tape and a little crooked (--tilt).
@@ -258,6 +257,9 @@
   .twin .lbl { font-weight: 700; }
   .twin .big { font: 700 32px/1.15 var(--head); margin: 4px 0 2px; overflow-wrap: anywhere; }
   .twin.opp { background: var(--paper); color: var(--ink); }
+  /* Not enough voters yet: the same card, waiting (a ? for the name) */
+  .twin.wait .big { color: var(--muted); }
+  .twin.wait .sub { color: var(--muted); }
 
   .rank { list-style: none; padding: 0; margin: 0; }
   /* The full results: one white sheet, rows split by hairlines (a list, not a stack of buttons) */
@@ -404,7 +406,6 @@
     <p class="again" id="famRetryWrap" hidden><button class="undo" id="famRetry">Zkusit znovu</button></p>
     <div class="twin" id="twin" hidden></div>
     <div class="twin opp" id="opp" hidden></div>
-    <p class="note" id="twinNote" hidden>Chuťové dvojče se ukáže, až bude hlasovat víc lidí.</p>
     <h2 id="moreHead">Kompletní pořadí</h2>
     <label class="cmp" id="cmpWrap" hidden><span>Srovnání s loňskem</span><input type="checkbox" id="cmp" role="switch"><span class="sw" aria-hidden="true"></span></label>
     <ol class="rank" id="rank"></ol>
@@ -951,19 +952,23 @@ function familyMeta(c, now, last) {
 }
 // others: [{name, votes}] (never you), or null when the family data couldn't load.
 function renderTwins(others) {
-  const tw = $('#twin'), op = $('#opp'), note = $('#twinNote');
-  tw.hidden = op.hidden = note.hidden = true;
-  if (!others) return;
-  if (!others.length) { note.hidden = false; return; }
+  const tw = $('#twin'), op = $('#opp');
+  tw.hidden = op.hidden = true;
+  if (!others) return; // couldn't load: no cards at all, rather than a wrong "?"
+  // Too few voters: the same card, waiting, with a "?" for the name (same size, so nothing jumps later)
+  const card = (el, label, name, sub, wait) => {
+    el.innerHTML = `<div class="lbl">${label}</div><div class="big">${name}</div><div class="sub">${sub}</div>`;
+    el.classList.toggle('wait', wait); el.hidden = false;
+  };
   const sims = others.map(v => ({ name: v.name, r: spearman(mine, scores(v.votes)) })).sort((a, b) => b.r - a.r);
   const pct = r => Math.round((r + 1) * 50);
   // Names always stand on their own (nominative), so Czech grammar works for any name or nickname.
   const twin = sims[0], last = sims[sims.length - 1];
-  tw.innerHTML = `<div class="lbl">Tvoje chuťové dvojče</div><div class="big">${esc(twin.name)}</div>shoda ${pct(twin.r)} %`;
-  tw.hidden = false;
-  if (others.length < 2) return; // with one other voter, twin and opposite would be the same person
-  op.innerHTML = `<div class="lbl">Tvůj chuťový protipól</div><div class="big">${esc(last.name)}</div>shoda jen ${pct(last.r)} %`;
-  op.hidden = false;
+  if (twin) card(tw, 'Tvoje chuťové dvojče', esc(twin.name), `shoda ${pct(twin.r)} %`, false);
+  else card(tw, 'Tvoje chuťové dvojče', '?', 'Ukáže se, až bude hlasovat někdo další.', true);
+  // with one other voter, twin and opposite would be the same person
+  if (others.length >= 2) card(op, 'Tvůj chuťový protipól', esc(last.name), `shoda jen ${pct(last.r)} %`, false);
+  else card(op, 'Tvůj chuťový protipól', '?', 'Ukáže se, až bude hlasovat víc lidí.', true);
 }
 async function refreshFamily() {
   const rows = await loadBallots();

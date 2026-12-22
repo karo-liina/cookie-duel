@@ -98,7 +98,9 @@ continue after launch.
   `[winnerId, loserId]` cookie-id pairs) — schema in `supabase/schema.sql`;
   the public key may only **read and insert** (update/delete refused, checked
   on the real DB). Family ranking, voter count, twin/opposite come from all
-  ballots (0 others → "Chuťové dvojče se ukáže…", 1 other → twin only).
+  ballots. Too few voters → the same-size card waits with a "?" for the name
+  (owner 2026-12-22: 0 others → both wait, 1 other → twin + waiting opposite;
+  placement stays between the podium and the list, no third tab).
   The phone keeps `cd.progress` (unfinished ballot → resumes at the same duel)
   and `cd.ballot` (finished; unsent ones retry on load / `online`, a 409
   duplicate counts as sent). Returning phone → straight to results. Typing a
