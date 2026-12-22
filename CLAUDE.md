@@ -145,12 +145,13 @@ continue after launch.
 - **Family names (step 7, 2026-12-19):** `FAMILY` = Bára, Honza, Františka,
   Jana, Zdeněk, Karel, Svatava, Jirka, Ondra, Iva, Ivka, Petra, Lukáš (from the
   owner). Suggestions ignore case and accents ("lukas" → Lukáš).
-- **Photos are cut-outs** (PNG with a transparent background) in `photos/`, set
-  per cookie with `photo: 'photos/…'`. Done so far (2026-12-18): Amaretti
-  (`amaretti.png`), Rozhodně-ne-linecké hvězdičky (`hvezdicky.png`), Ořechové
-  rožky (`orechove-rozky.png`). The owner's first cut-outs are small
-  (≈210–325px); **ask for ~800px on the long side, cookie filling the frame**.
-  Cookies without a photo show a drawn SVG star cookie (`starCookie()`; emoji
+- **Photos are cut-outs** (WebP with a transparent background) in `photos/`, set
+  per cookie with `photo: 'photos/…'`. **All 14 in (2026-12-22)**, from the
+  owner's PNGs in `~/Desktop/cukrovi`: trimmed to the cookie (+3 % air), at most
+  800px on the long side, WebP (≈800 KB for all 14 instead of ≈8 MB); loose
+  crumbs removed from the pistachio one. Amaretti, Hvězdičky and Ořechové rožky
+  are still the owner's first small cut-outs (≈165–290px, a bit soft) — a
+  bigger version would help. Cookies without a photo would show a drawn SVG star cookie (`starCookie()`; emoji
   were dropped — they mislabelled the food). `tone: [hue, sat]` tints each
   cookie's paper scrap (`scrap()`). `isNew: true` shows an ochre
   "Letošní novinka" badge — set on the 3 new cookies confirmed by the owner
@@ -250,9 +251,7 @@ continue after launch.
 13. Kokosové stromečky
 14. Kompostové kuličky
 
-Owner has photos of most from previous years; **3 are new** and get
-placeholders until the owner provides photos (**by Dec 21 at the latest**).
-The 3 new ones (confirmed 2026-12-18): Rozhodně-ne-linecké hvězdičky,
+All 14 have photos (2026-12-22). The 3 new ones (confirmed 2026-12-18): Rozhodně-ne-linecké hvězdičky,
 Štoličky, Pařížské cinnamon latté.
 **No** one-line description under cookie names in the duels (owner, 2026-12-18).
 Instead, a separate **cookie atlas** feature is planned, named **"Keksář"**
@@ -284,8 +283,7 @@ into `main` and pushed; owner checked it on their phone (looks good). Open with 
 the real rate (changes the list in 5–25 % of ballots, the podium in 0.5–2.4 %).
 
 Owner's 8-step session plan: 1 git pull ✅ · 2 browser test + fixes ✅ ·
-3 Vercel ✅ · 4 phone design review ✅ · **5 photos ← in progress (3 of 14 in,
-collage look built)** · 6 Supabase ✅ (2026-12-19: real votes, real family
+3 Vercel ✅ · 4 phone design review ✅ · 5 photos ✅ (2026-12-22, all 14) · 6 Supabase ✅ (2026-12-19: real votes, real family
 ranking + twin, soft "already voted", progress on device, tap guard) ·
 Keksář ✅ v1 + all texts (2026-12-19; fine-tune with the owner) · 7 real family names ✅ ·
 8 final phone test + owner view to see results / clear test votes.
@@ -309,11 +307,10 @@ and push to `main`.
   placeholders + "Letošní novinka" badge, background discs removed, visible
   snow. Then a full restyle from the owner's tree moodboard (see Visual style
   above). Owner checked it on their own phone (Samsung S24 FE): "looks nice,
-  a good base to build further on". **Step 5 (photos) in progress:** collage look
-  built with the first 3 cut-outs; waiting for the owner's phone check and the
-  remaining photos (the 3 new cookies by Dec 21).
-- Open questions to remind the owner of when relevant: photos by Dec 21
-  (the 3 new cookies have none yet); higher-res cut-outs (~800px). Keksář fine-tuning with the owner.
+  a good base to build further on". **Step 5 (photos) done 2026-12-22:** all 14
+  cut-outs in the collage look.
+- Open questions to remind the owner of when relevant: bigger cut-outs
+  of Amaretti, Hvězdičky and Ořechové rožky (~800px). Keksář fine-tuning with the owner.
 
 ## Plan / next steps
 
