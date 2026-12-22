@@ -279,7 +279,13 @@ rough version, to fine-tune with the owner). **All 14 texts, ingredients and
 marks filled in 2026-12-19** (descriptions in the owner's words), so the
 filters are now visible.
 
-## ▶ Resume here (updated 2026-12-19: Keksář complete, family names in, Finále live; next: photos, step 8)
+## ▶ Resume here (updated 2026-12-22: Keksář home + results polish live; next: step 8)
+
+**Keksář home live (2026-12-22):** `keksar-home` merged into `main` (the book is the
+landing page, Souboj cukroví a popup over it, Keksář · Výsledky tabs; plan/spec
+`docs/superpowers/*/2026-12-20-keksar-home*`), together with the results polish
+(waiting twin cards, twins with Moje pořadí only, podium sized by area). Owner
+chose to stop this iteration there and ship it; next adjustments go in a new round.
 
 **Finále live (2026-12-19):** the owner ran the Supabase ALTER (checked from the
 app's key: 21–28 duels accepted, 20 and 29 refused), then `finale` was merged
