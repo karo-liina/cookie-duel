@@ -228,6 +228,8 @@ A two-way switch on a frost-line track; the active half is a raised white pill w
 ### Cards / Containers
 - **Duel card:** a tinted paper scrap with a strip of striped tape; the cut-out photo fills the upper part (`object-fit: contain`, never cropped) and the name is written below it in ink, centred. A cookie without a photo yet shows a drawn star cookie in the same place. "Letošní novinka" is a mint pill in the top-left corner. Picked: straightens up, grows to 102%, gets a 4px berry-red outline. The other card fades to 40%.
 - **Twin card:** matte mint, centred: label, big serif name, "shoda X %". **Opposite card:** the same in white.
+- **Family score:** under each name in Celkové pořadí, an 8px rounded bar (#5f8a72 on the hairline colour, never berry red) and a bold whole percentage on the right.
+- **Unfolding text button:** the underlined text button plus a chevron that flips when open ("Zobrazit kompletní srovnání", "Jak se to počítá?"). The chevron means "opens here"; links that leave the page have none.
 - **Rank row:** white, 54px minimum, position number in serif, 46px paper-scrap thumbnail with the cut-out, bold name.
 
 ### Ripening Twig (signature)

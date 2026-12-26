@@ -147,7 +147,9 @@ test('1st always looks biggest: podium cookies are sized by area, shared places 
   // two cookies sharing 1st: the same size (both round-ish, so neither is held back by its box)
   const tie = await page.evaluate(async () => {
     const s = COOKIES.map((_, k) => -k); s[COOKIES.findIndex(c => c.id === 'stol')] = 100; s[COOKIES.findIndex(c => c.id === 'komp')] = 100; s[COOKIES.findIndex(c => c.id === 'isl')] = 90;
-    renderRank(s, true); await new Promise(r => requestAnimationFrame(r));
+    renderRank(s, true);
+    await Promise.all([...document.querySelectorAll('#podium img')].map(i => i.complete ? 0 : new Promise(r => i.onload = r))); // sizes are set once the pictures load
+    await new Promise(r => requestAnimationFrame(r));
     return [...document.querySelectorAll('#podium .pod')].map(p => [p.dataset.place, p.querySelector('img').offsetWidth * p.querySelector('img').offsetHeight]);
   });
   eq(tie.map(t => t[0]), ['1', '1', '3'], 'shared 1st');

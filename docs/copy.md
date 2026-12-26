@@ -162,3 +162,11 @@ are your own texts, so change them only if you want to.
     →
 56. **Results page, not voted yet (button):** Zapojit se
     →
+
+## 6. New texts: family score and full comparison (settled 2026-12-26)
+
+57. **Under the twin and opposite cards (Moje pořadí):** Zobrazit kompletní srovnání / Skrýt kompletní srovnání
+58. **Above the list (Celkové pořadí):** Procenta ukazují, kolik duelů by cukroví vyhrálo, kdyby se utkalo se všemi ostatními.
+59. **Unfolds the explanation:** Jak se to počítá?
+60. **Explanation:** Každé cukroví dostalo v duelech jiné soupeře a některé mělo těžší los. Nestačí proto spočítat výhry, záleží i na tom, proti komu byly. Ze všech duelů se vypočítá síla každého cukroví a z ní podíl duelů, které by vyhrálo, kdyby se se všemi ostatními utkalo stejně často. Průměr je vždy 50 %.
+61. **Explanation, last line:** Pro fajnšmekry: Bradleyho–Terryho model (anglicky), blízký příbuzný šachového Ela (česky).

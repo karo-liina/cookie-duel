@@ -192,6 +192,16 @@ continue after launch.
   Košíčky s ořechy a rumem → Ořechové košíčky, Makové s citronovou polevou →
   Makové formičkové (owner confirmed). Family view shows
   "Počet hlasujících: N".
+- **Family score + full comparison (2026-12-26, asked for by the family after 12 votes):**
+  Celkové pořadí shows a bar + whole % per cookie = `winShare()`: the share of duels it
+  would win if it met every other cookie equally often (from the Bradley–Terry scores, so
+  it always matches the ranking; average exactly 50). Not raw wins (they contradict the
+  order), not Pub Meeple points (winner always 100). Never call it "šance" (reads as the
+  chance of winning the contest). "Jak se to počítá?" unfolds the explanation, with links to
+  English Wikipedia (Bradley–Terry; no credible Czech page found) and Czech Wikipedia (Elo).
+  Moje pořadí: "Zobrazit kompletní srovnání" under the twin/opposite cards unfolds everyone's
+  "shoda X %", most similar first (only with 3+ other voters). A chevron marks anything that
+  unfolds on the page (owner), a plain underline is a link. Tests: `node tests/score.test.mjs`.
 - **Voice: neutral (owner, 2026-12-20).** The app never speaks as "I" (no
   "ukážu", "zkusím", "doplním"): it sounded odd to the owner. It still
   addresses the visitor informally as "ty". All visible texts are listed in
@@ -279,7 +289,7 @@ rough version, to fine-tune with the owner). **All 14 texts, ingredients and
 marks filled in 2026-12-19** (descriptions in the owner's words), so the
 filters are now visible.
 
-## ▶ Resume here (updated 2026-12-22: Keksář home + results polish live; next: step 8)
+## ▶ Resume here (updated 2026-12-26: family score + full comparison live; 12 real votes in, 2–3 more expected)
 
 **Keksář home live (2026-12-22):** `keksar-home` merged into `main` (the book is the
 landing page, Souboj cukroví a popup over it, Keksář · Výsledky tabs; plan/spec
